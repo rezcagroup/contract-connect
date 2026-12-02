@@ -224,7 +224,7 @@ const callJobs = () => jobs.filter(j=>j.c4);
 const stageLabel = () => A.stage==='pre'?'before a permit':A.stage==='permit'?'with a permit issued':'still open';
 function ticker(){
   const stale=daysAgo(PULLED);
-  $('#ticker').innerHTML=`Pulled ${fdate(PULLED)}${stale>3?` <b style="color:var(--bad)">(${stale} days ago; the daily update is behind)</b>`:''} · <b>${fmtN(jobs.length)}</b> DOB filings read ·${PREV?` <b>${callJobs().filter(j=>j.fresh).length}</b> on the list since your last visit (${fdate(PREV)}) ·`:''} <b>${callJobs().length}</b> on the call list (${A.boro||(BOROS.length===5?'all boroughs':ALLB())}, last ${A.days} days) · $${A.psf}/sq ft where no cost is filed · ${TS().n} at ${Math.round(TS().s*100)}% of cost`;
+  $('#ticker').innerHTML=`Pulled ${fdate(PULLED)}${stale>3?` <b class="warn">(${stale} days ago; the daily update is behind)</b>`:''} · <b>${fmtN(jobs.length)}</b> DOB filings read ·${PREV?` <b>${callJobs().filter(j=>j.fresh).length}</b> on the list since your last visit (${fdate(PREV)}) ·`:''} <b>${callJobs().length}</b> on the call list (${A.boro||(BOROS.length===5?'all boroughs':ALLB())}, last ${A.days} days) · $${A.psf}/sq ft where no cost is filed · ${TS().n} at ${Math.round(TS().s*100)}% of cost`;
 }
 const sum=(l,k)=>l.reduce((a,j)=>a+j[k],0);
 function home(){

@@ -37,7 +37,7 @@ section{padding:64px 0}
 @supports (corner-shape:squircle){.glass-p,.kv,.kv div,.step,.lock,.price,.estimate{corner-shape:squircle}}
 
 /* Example lead card */
-.card{position:relative;overflow:clip;transition:transform .5s var(--ease)}
+.card{position:relative;overflow:clip;transition:transform .5s var(--ease);container-type:inline-size}
 .card:hover{transform:translateY(-3px) rotate(-.3deg)}
 .card .head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px var(--gap) 0}
 .tag{display:inline-flex;align-items:center;font:600 11px/1 var(--body);letter-spacing:.02em;padding:5px 9px;border-radius:999px;background:color-mix(in srgb,currentColor 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 28%,transparent)}
@@ -50,7 +50,7 @@ section{padding:64px 0}
 .kv div{background:var(--well);border:1px solid var(--line);border-radius:calc(var(--r) - var(--gap) + 2px);padding:10px 12px}
 .kv small{display:block;font-size:var(--t-s);color:var(--mute)}
 .kv b{font:600 var(--t-l)/1.15 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-@media (max-width:520px){.kv b{font-size:var(--t-m)}.kv div{padding:9px 10px}}
+@container (max-width:470px){.kv b{font-size:var(--t-m)}.kv div{padding:9px 10px}}
 .kv div.yours{background:linear-gradient(180deg,rgba(245,166,35,.16),rgba(245,166,35,.06));border-color:rgba(245,166,35,.4)}
 .ph{display:inline-block;height:.7em;border-radius:6px;background:var(--line-2);vertical-align:middle}
 .rows{font-size:var(--t-s)}

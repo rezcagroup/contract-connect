@@ -210,7 +210,8 @@ html.cc-booting main>*:not(.cc-loading),html.cc-booting footer,html.cc-booting #
 .cc-tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 20px;border-radius:var(--r-ctl);background:var(--well);box-shadow:inset 0 0 0 1px var(--line)}
 .cc-tabs button{font:600 var(--t-m)/1 var(--body);background:none;border:0;color:var(--mute);padding:11px;border-radius:calc(var(--r-ctl) - 4px);cursor:pointer;transition:all .25s var(--ease)}
 .cc-tabs button:hover{color:var(--ink)}
-.cc-tabs button.on{background:var(--glass-solid);color:var(--ink);box-shadow:var(--glass-hi),0 2px 8px rgba(0,0,0,.25)}
+.cc-tabs button.on{background:rgba(255,255,255,.1);color:var(--ink);box-shadow:var(--glass-hi),inset 0 0 0 1px var(--line-2),0 2px 10px rgba(0,0,0,.35)}
+[data-theme="light"] .cc-tabs button.on{background:#fff;box-shadow:0 1px 2px rgba(20,22,26,.08),0 4px 12px rgba(20,22,26,.08)}
 .cc-field{display:block;margin-bottom:14px}
 .cc-field span{display:block;font:500 var(--t-s)/1.4 var(--body);color:var(--mute);margin-bottom:6px}
 .cc-field input{width:100%;font:inherit;color:var(--ink);background:var(--well);border:1px solid var(--line);padding:12px 14px;border-radius:var(--r-ctl);transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
