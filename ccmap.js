@@ -5,14 +5,20 @@
 //   m.setItems([{id, lat, lng, v, hot, title, sub, val}]);   // v = dollars for sizing, hot = on the call list
 //   m.fitArea('Brooklyn') / m.fitMine()
 (function(){
-const COL = {water:'#12171e', land:'#191f27', landMine:'#283445', edge:'#262e39', edgeMine:'#5d7189', edgeHover:'#c3ccd8',
-  label:'#6f7b8b', labelMine:'#e3e8ee', hot:'rgba(245,166,35,.86)', hotEdge:'#141a22', cold:'rgba(120,144,170,.42)', coldEdge:'rgba(18,23,30,.7)'};
+// Colors come from the theme's --map-* tokens in cc.css, read each paint so light / dark switches redraw correctly.
+let COL = {};
+const TOK = {water:'--map-water', land:'--map-land', landMine:'--map-mine', edge:'--map-edge', edgeMine:'--map-edge-mine', edgeHover:'--map-edge-hover',
+  label:'--map-label', labelMine:'--map-label-mine', halo:'--map-halo', cold:'--map-cold', panel:'--glass-solid', line:'--line'};
+const readCol = el => { const cs = getComputedStyle(el); COL = {hot:'rgba(245,166,35,.9)', hotEdge:'rgba(255,214,150,.9)', coldEdge:'transparent'};
+  for(const k in TOK) COL[k] = cs.getPropertyValue(TOK[k]).trim() || '#888'; };
+const MAPS = new Set();
+addEventListener('cc-theme', () => MAPS.forEach(m => m.draw()));
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MONO = '"IBM Plex Mono",ui-monospace,monospace';
+const MONO = '"Geist Mono",ui-monospace,monospace', SANS = '"Instrument Sans",system-ui,sans-serif';
 
 class CCMap {
   constructor(box, opt){
-    this.box = box; box.ccmap = this; this.opt = opt; this.items = []; this.hover = null; this.hoverArea = null; this.pinned = null;
+    this.box = box; box.ccmap = this; MAPS.add(this); this.opt = opt; this.items = []; this.hover = null; this.hoverArea = null; this.pinned = null;
     this.mine = new Set(opt.mine||[]);
     box.classList.add('ccmap');
     box.innerHTML = `<canvas aria-label="Map of projects; circle size shows estimated value"></canvas>
@@ -82,7 +88,8 @@ class CCMap {
     const cv=this.cv, [W,H]=this.size(); if(!W) return;
     const dpr=window.devicePixelRatio||1; if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr;}
     const g=cv.getContext('2d'), v=this.view;
-    g.setTransform(dpr,0,0,dpr,0,0); g.fillStyle=COL.water; g.fillRect(0,0,W,H);
+    readCol(this.box);
+    g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
     g.setTransform(dpr*v.s,0,0,dpr*v.s,dpr*v.tx,dpr*v.ty);
     g.lineJoin='round';
     for(const pass of [0,1]) this.areas.forEach(a => {
@@ -98,8 +105,10 @@ class CCMap {
       const [x,y]=this.toScreen(it.lng,it.lat), r=this.radius(it.v);
       if(x<-r||y<-r||x>W+r||y>H+r) continue;
       g.beginPath(); g.arc(x,y,r,0,Math.PI*2);
-      g.fillStyle = it.hot ? COL.hot : COL.cold; g.fill();
-      g.lineWidth = it===this.hover||it===this.pinned ? 2.2 : 1; g.strokeStyle = it===this.hover||it===this.pinned ? '#fff' : it.hot ? COL.hotEdge : COL.coldEdge; g.stroke();
+      const on = it===this.hover||it===this.pinned;
+      if(it.hot){ g.shadowColor='rgba(245,166,35,.55)'; g.shadowBlur=on?18:10; }
+      g.fillStyle = it.hot ? COL.hot : COL.cold; g.fill(); g.shadowBlur=0;
+      g.lineWidth = on ? 2.2 : 1; g.strokeStyle = on ? COL.labelMine : it.hot ? COL.hotEdge : COL.coldEdge; g.stroke();
       this.drawn.push({it,x,y,r});
     }
     // Area names: the user's areas always, others once zoomed in; skip any that would overlap.
@@ -108,10 +117,10 @@ class CCMap {
     [...this.areas].sort((a,b)=>b.mine-a.mine).forEach(a => {
       if(!a.mine && !zoomed && this.areas.length>6) return;
       const x=a.lp[0]*v.s+v.tx, y=a.lp[1]*v.s+v.ty; if(x<0||y<0||x>W||y>H) return;
-      g.font = `${a.mine?600:500} 11px ${MONO}`;
+      g.font = `${a.mine?600:500} 11.5px ${SANS}`;
       const w=g.measureText(a.name).width+8, b=[x-w/2,y-8,x+w/2,y+8];
       if(boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])) return; boxes.push(b);
-      g.lineWidth=3; g.strokeStyle='rgba(20,26,34,.85)'; g.strokeText(a.name,x,y);
+      g.lineWidth=3; g.strokeStyle=COL.halo; g.strokeText(a.name,x,y);
       g.fillStyle = a.mine ? COL.labelMine : COL.label; g.fillText(a.name,x,y);
     });
     this.legend(g,W,H);
@@ -121,13 +130,13 @@ class CCMap {
     const nice=x=>{const p=Math.pow(10,Math.floor(Math.log10(x))),m=x/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p};
     const steps=[...new Set([this.vref/12,this.vref/3,this.vref].map(nice))];
     const f=x=>x>=1e6?'$'+(x/1e6).toFixed(x%1e6?1:0)+'M':'$'+Math.round(x/1e3)+'K';
-    g.font=`500 10px ${MONO}`; g.textBaseline='middle'; g.textAlign='left';
+    g.font=`500 11px ${SANS}`; g.textBaseline='middle'; g.textAlign='left';
     const rs=steps.map(s=>this.radius(s)), rmax=Math.max(...rs);
-    const w=Math.max(g.measureText('CIRCLE SIZE = EST. VALUE').width, steps.reduce((a,s,i)=>a+2*rs[i]+g.measureText(f(s)).width+18,0))+16;
-    const h=2*rmax+30, top=H-h-6;
-    g.fillStyle='rgba(14,18,24,.86)'; g.fillRect(6,top,w,h);
-    g.fillStyle=COL.label; g.fillText('CIRCLE SIZE = EST. VALUE',14,top+12);
-    let x=14; const y=top+20+rmax;
+    const w=Math.max(g.measureText('Circle size = estimated value').width, steps.reduce((a,s,i)=>a+2*rs[i]+g.measureText(f(s)).width+18,0))+16;
+    const h=2*rmax+30, top=H-h-8;
+    g.beginPath(); g.roundRect ? g.roundRect(8,top,w,h,12) : g.rect(8,top,w,h); g.fillStyle=COL.panel; g.fill(); g.strokeStyle=COL.line; g.lineWidth=1; g.stroke();
+    g.fillStyle=COL.label; g.fillText('Circle size = estimated value',18,top+13);
+    let x=18; const y=top+20+rmax;
     steps.forEach((s,i)=>{ const r=rs[i]; g.beginPath(); g.arc(x+r,y,r,0,Math.PI*2); g.fillStyle=COL.hot; g.fill(); g.strokeStyle=COL.hotEdge; g.lineWidth=1; g.stroke();
       g.fillStyle=COL.labelMine; g.fillText(f(s),x+2*r+5,y); x+=2*r+g.measureText(f(s)).width+18; });
   }

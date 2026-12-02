@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Log in · Contract Connect</title>
+<script>(function(d){var t;try{t=localStorage.getItem("cc-theme")}catch(e){}d.dataset.theme=t==="light"?"light":"dark"})(document.documentElement)</script>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<meta name="theme-color" content="#141a22">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cc.css?v=5de4f3e58b">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="cc.css?v=941dac7cb4">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="cc.js?v=9b73854a38"></script>
+<script src="cc.js?v=e9e192d438"></script>
 
 </head>
 <body class="cc-page">
-<div class="cc-center">
+<a class="cc-skip" href="#main">Skip to content</a>
+<div class="cc-center" id="main">
   <div class="cc-card">
     <div id="brand"></div>
 
@@ -33,6 +33,7 @@
       <form id="f-auth" novalidate>
         <label class="cc-field"><span>Email</span><input type="email" id="email" autocomplete="email" required></label>
         <label class="cc-field"><span>Password</span><input type="password" id="pw" required minlength="8"></label>
+        <label class="cc-agree" id="agree-row"><input type="checkbox" id="agree"><span>I'm 18 or older and agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
         <button class="cc-btn block" id="a-go" type="submit"></button>
       </form>
       <div class="cc-small" id="forgot-row"><button type="button" class="cc-linkbtn" id="forgot">Forgot your password?</button></div>
@@ -86,6 +87,7 @@
     $('#a-go').textContent = m==='signup' ? 'Create account' : 'Log in';
     $('#pw').autocomplete = m==='signup' ? 'new-password' : 'current-password';
     $('#forgot-row').classList.toggle('hide', m==='signup');
+    $('#agree-row').classList.toggle('hide', m!=='signup');
     $('#a-msg').classList.add('hide');
     history.replaceState(null, '', location.pathname + location.search + (m==='signup' ? '#signup' : ''));
   }
@@ -113,6 +115,7 @@
     const email = $('#email').value.trim(), password = $('#pw').value, btn = $('#a-go'), label = btn.textContent;
     if(!/^\S+@\S+\.\S+$/.test(email)) return say($('#a-msg'), 'Enter a valid email address.');
     if(password.length < 8) return say($('#a-msg'), 'Passwords need at least 8 characters.');
+    if(mode === 'signup' && !$('#agree').checked) return say($('#a-msg'), 'Please confirm you\'re 18 or older and agree to the Terms and Privacy Policy.');
     busy(btn, true, mode==='signup' ? 'Creating account…' : 'Logging in…');
     try {
       if(mode === 'signup'){

@@ -9,7 +9,7 @@ CC.configured = /^https:\/\//.test(SB_URL) && SB_KEY.length > 20;
 CC.sb = CC.configured && window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, {global:{fetch:(u,o={})=>fetch(u, o.method==='PATCH' ? {...o, keepalive:true} : o)}}) : null;
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 CC.esc = esc;
-CC.STACK = '<a class="cc-mark stack" href="index.html" aria-label="Contract Connect home"><img class="cc-ic" src="assets/icon.png" alt=""><span class="c1">Contract</span><span class="c2">Connect</span><span class="cc-tag">FIND\nBID\nWIN</span></a>';
+CC.STACK = '<a class="cc-mark stack" href="index.html" aria-label="Contract Connect home"><img class="cc-ic" src="assets/icon.png" alt="" width="512" height="512"><span class="c1">Contract</span><span class="c2">Connect</span><span class="cc-tag">FIND\nBID\nWIN</span></a>';
 CC.REGIONS = {wc:{name:'Westchester', short:'Westchester', page:'westchester.html', unit:'towns'}, nyc:{name:'New York City', short:'NYC', page:'nyc.html', unit:'boroughs'}};
 
 function notReady(){
@@ -114,22 +114,72 @@ CC.accountBar = (current, profile) => {
   bar.className = 'cc-bar';
   const n = r => profile.areas.filter(a=>a.startsWith(r+':')).length;
   bar.innerHTML = `<div class="wrap cc-bar-in">
-    <a class="cc-mark" href="${CC.home(profile.areas)}" aria-label="Contract Connect home"><img class="cc-ic" src="assets/icon.png" alt=""><span class="c1">Contract</span><span class="c2">Connect</span></a>
+    <a class="cc-mark" href="${CC.home(profile.areas)}" aria-label="Contract Connect home"><img class="cc-ic" src="assets/icon.png" alt="" width="512" height="512"><span class="c1">Contract</span><span class="c2">Connect</span></a>
     <nav>${Object.entries(CC.REGIONS).map(([k,r])=>`<a href="${r.page}" class="${k===current?'on':''}"><span class="lg">${r.name}</span><span class="sm">${r.short}</span><i>${n(k)}</i></a>`).join('')}
       <a href="areas.html" class="${current==='areas'?'on':''}"><span class="lg">Trades &amp; areas</span><span class="sm">Areas</span></a>
-      <button type="button" id="cc-out">Log out</button></nav></div>`;
-  document.body.prepend(bar);
+      <button type="button" id="cc-out">Log out</button>${CC.THEME_BTN}</nav></div>`;
+  const skip = document.querySelector('.cc-skip');
+  skip ? skip.after(bar) : document.body.prepend(bar);
   bar.querySelector('#cc-out').onclick = CC.signOut;
+  CC.themeButton(bar.querySelector('.cc-theme'));
 };
+
+// Light / dark. The <head> script sets data-theme before paint; this flips it, remembers it, and tells the map to redraw.
+CC.THEME_BTN = `<button type="button" class="cc-theme" aria-label="Switch light or dark mode" title="Light / dark">
+  <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg></button>`;
+CC.themeButton = btn => {
+  if(!btn) return;
+  btn.onclick = () => {
+    const d = document.documentElement, next = d.dataset.theme === 'light' ? 'dark' : 'light';
+    d.classList.add('cc-theming'); d.dataset.theme = next;
+    try { localStorage.setItem('cc-theme', next); } catch(e){}
+    dispatchEvent(new Event('cc-theme'));
+    setTimeout(() => d.classList.remove('cc-theming'), 400);
+  };
+};
+
+// Segmented tabs: one lit pill that slides to whichever tab has class "on" (the app scripts set it).
+CC.segment = nav => {
+  if(!nav || nav.querySelector('.ind')) return;
+  const ind = document.createElement('span'); ind.className = 'ind'; ind.setAttribute('aria-hidden', 'true');
+  nav.prepend(ind);
+  const place = () => {
+    const on = nav.querySelector('a.on');
+    if(!on){ ind.style.width = '0'; return; }
+    ind.style.width = on.offsetWidth + 'px'; ind.style.transform = `translateX(${on.offsetLeft}px)`;
+    if(nav.scrollWidth > nav.clientWidth) on.scrollIntoView({block:'nearest', inline:'nearest'});
+  };
+  new MutationObserver(place).observe(nav, {subtree:true, attributes:true, attributeFilter:['class']});
+  addEventListener('resize', place);
+  if(document.fonts) document.fonts.ready.then(place);
+  nav.classList.add('slide'); place();
+};
+
+// Preloader: a glass skeleton of the dashboard while sign-in and data load.
+const preloader = () => {
+  const el = document.createElement('div');
+  el.className = 'cc-loading'; el.setAttribute('role', 'status');
+  el.innerHTML = `<div class="cc-pl"><img src="assets/icon.png" alt="" width="512" height="512"><span>Loading your projects…</span></div>
+    <div class="cc-sk h"></div><div class="cc-sk-row"><div class="cc-sk"></div><div class="cc-sk"></div></div>
+    <div class="cc-sk-tiles"><div class="cc-sk"></div><div class="cc-sk"></div><div class="cc-sk"></div><div class="cc-sk"></div></div>`;
+  return el;
+};
+const booted = () => document.documentElement.classList.remove('cc-booting');
+CC.preloader = preloader; CC.booted = booted;
 
 function message(title, html){
   const main = document.querySelector('main') || document.body;
   main.innerHTML = `<div class="cc-empty"><h2>${title}</h2>${html}</div>`;
+  booted();
   document.querySelectorAll('header.top nav, #tradebar, #ticker').forEach(e=>e.remove());
 }
 
 // Start an app page: check the sign-in and the user's areas, load only their rows, then run the app.
 CC.boot = async (region, start) => {
+  const main = document.querySelector('main');
+  const loading = preloader();
+  main.prepend(loading);
   let user, profile;
   try { user = await CC.requireUser(); profile = await CC.profile(); }
   catch(e){ if(e.message!=='not configured' && e.message!=='signed out') message('Something went wrong', `<p>${esc(e.message)}</p>`); return; }
@@ -141,10 +191,7 @@ CC.boot = async (region, start) => {
   if(!mine.length) return message(`No ${R.name} areas picked`, `<p>Turn on the ${R.unit} you work in to see projects here.</p><p><a class="cc-btn" href="areas.html">Pick ${R.unit}</a></p>`);
   const scope = document.getElementById('cc-scope');
   if(scope) scope.textContent += ` · your ${mine.length} ${mine.length===1?R.unit.replace(/s$/,''):R.unit}`;
-  const main = document.querySelector('main');
-  const loading = document.createElement('div');
-  loading.className = 'cc-loading'; loading.textContent = 'Loading your projects…';
-  main.prepend(loading);
+  CC.segment(document.querySelector('nav.tabs'));
   try {
     const rows = await all('projects', 'payload', q => q.eq('region', region).order('id'));
     const D = {areas: mine, trades: profile.trades};
@@ -158,9 +205,10 @@ CC.boot = async (region, start) => {
     } else {
       D.NYC = Object.assign({pulled:'', since:'', altMinCost:500000}, await CC.meta('nyc'), {rows: rows.map(r=>r.payload)});
     }
-    loading.remove();
+    loading.remove(); booted();
     if(!rows.length) return message('No projects yet', `<p>There are no current filings in your ${R.unit}. Add more ${R.unit} or check back after tomorrow morning's update.</p><p><a class="cc-btn" href="areas.html">Change ${R.unit}</a></p>`);
     start(D);
+    CC.segment(document.querySelector('nav.tabs'));
   } catch(e){
     loading.remove();
     message('Could not load projects', `<p>${esc(e.message||e)}</p><p><a href="">Try again</a></p>`);

@@ -1,4 +1,5 @@
 <body>
+<a class="cc-skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap">
     <div class="brand"><div><h1>New York City</h1><small id="cc-scope">Department of Buildings filings</small></div></div>
@@ -12,14 +13,13 @@
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="main">
   <div class="tradebar" id="tradebar"></div>
   <div class="tradebar" id="borobar"></div>
   <div class="ticker" id="ticker"></div>
 
   <div id="v-home" class="view">
     <section>
-      <div class="eyebrow" id="h-eyebrow"></div>
       <h2>Private jobs just filed with the Department of Buildings, worth an estimated</h2>
       <div class="big" id="h-big"></div>
       <p class="lede" id="h-lede"></p>
@@ -31,7 +31,7 @@
           <div class="legend"><span><i style="background:var(--accent)"></i>Call list</span></div>
         </div>
         <div id="map"></div>
-        <div class="pad note" style="padding-top:0" id="map-hint">Circle size is the estimate for your trades. Click a circle to open the project, or a borough to zoom in. Drag to move; hold ⌘/Ctrl and scroll to zoom.</div>
+        <div class="note" id="map-hint">Click a circle to open the project, or a borough to zoom in. Drag to move, ⌘/Ctrl + scroll to zoom.</div>
       </div>
       <div class="panel funnel" id="funnel"></div>
     </div>
@@ -58,7 +58,7 @@
   </div>
 
   <div id="v-jobs" class="view hide">
-    <section><div class="eyebrow">Every filing in the pull</div><h2>All filings</h2></section>
+    <section><h2>All filings</h2><p class="lede">Every filing in the pull.</p></section>
     <div class="panel">
       <div class="controls">
         <div class="ctl"><label for="f-q">Search</label><input type="search" id="f-q" placeholder="Address, owner, architect, GC, job number"></div>
@@ -75,7 +75,6 @@
 
   <div id="v-people" class="view hide">
     <section>
-      <div class="eyebrow">One relationship, several jobs</div>
       <h2>Repeat players</h2>
       <p class="lede">Owners, design firms and general contractors with more than one job on the current call list. One good call here is worth several cold ones.</p>
     </section>
@@ -86,7 +85,6 @@
 
   <div id="v-how" class="view hide">
     <section class="prose">
-      <div class="eyebrow">Method, assumptions, sources</div>
       <h2>How it works</h2>
       <h3>1 · Pull</h3>
       <p>Every construction job in the five boroughs starts as a job filing with the Department of Buildings, in the DOB NOW system. The city publishes those filings every day, with the owner, the architect or engineer, the size and a description. <span id="how-pull"></span> Follow-on filings for the same job (plumbing, sprinklers and so on) are folded into the first one.</p>
