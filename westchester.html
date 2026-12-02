@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#0b0c0f">
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="cc.css?v=941dac7cb4">
+<link rel="stylesheet" href="cc.css?v=543916bd24">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="cc.js?v=e9e192d438"></script>
 <script src="ccmap.js?v=b7f31ac333"></script>
@@ -52,6 +52,7 @@ nav.tabs .ind{position:absolute;z-index:0;top:4px;bottom:4px;left:0;width:0;bord
 .tbtn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 6px 16px -8px rgba(245,166,35,.8)}
 .ticker{font:400 var(--t-s)/1.6 var(--body);color:var(--mute);padding:4px 0 0}
 .ticker b{color:var(--ink);font:500 var(--t-s) var(--mono)}
+.ticker b.warn{color:var(--bad);font-family:var(--body)}
 
 /* Type. Four sizes. Headlines a touch smaller than you'd expect; the numbers do the shouting. */
 .eyebrow{font:500 var(--t-s)/1.4 var(--body);color:var(--mute)}
@@ -184,7 +185,9 @@ footer{padding:28px 0 48px;color:var(--mute);font-size:var(--t-s)}
 .steps div.on{border-color:var(--accent);color:var(--ink)}
 @media (max-width:600px){.steps{grid-template-columns:1fr}}
 table.mini td{padding:7px 8px}
+@media (max-width:480px){.prose table.mini,.panel table.mini{display:block;overflow-x:auto}}
 table.mini tr:hover td{background:none}
+@media (min-width:1700px){.wrap{max-width:1400px}header.top .wrap{max-width:1356px}}
 </style>
 
 </head>

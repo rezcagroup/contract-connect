@@ -8,6 +8,7 @@ copy step in .github/workflows/refresh.yml):
   westchester.html  Westchester app (County Planning Board referrals)
   nyc.html          NYC app (Department of Buildings filings)
   privacy.html, terms.html, accessibility.html   legal pages (contact email from site_config.json)
+  404.html          page-not-found, served by GitHub Pages for any missing address
   cc.js, cc.css     shared sign-in code and styles
   ccmap.js          the outline map both apps use (shapes from data/shapes.json, see pull_shapes.py)
 
@@ -118,7 +119,7 @@ landing = (SRC / "landing.html").read_text()
 # The landing page lists every Westchester area customers can pick (from the county map; public names only).
 landing = landing.replace("__WC_TOWNS__", json.dumps(sorted(SHAPES.get("wc", {}))))
 write("index.html", site_page(landing, SHARE))
-for page in ("privacy.html", "terms.html", "accessibility.html"):
+for page in ("privacy.html", "terms.html", "accessibility.html", "404.html"):
     write(page, site_page((SRC / page).read_text()))
 for page in ("login.html", "areas.html"):
     write(page, (SRC / page).read_text().replace("<!--CC_HEAD-->", CC_HEAD).replace("__CONTACT_LINK__", CONTACT_LINK))

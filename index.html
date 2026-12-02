@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#0b0c0f">
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="cc.css?v=941dac7cb4">
+<link rel="stylesheet" href="cc.css?v=543916bd24">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Contract Connect">
 <meta property="og:title" content="Contract Connect: find the job before everyone else bids it">
@@ -29,6 +29,7 @@ html{scroll-behavior:smooth}
 body{margin:0;color:var(--ink)}
 a{color:var(--accent-text)}
 .wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+@media (min-width:1700px){.wrap{max-width:1400px}}
 h1,h2,h3{font-family:var(--display);margin:0}
 h2{font-weight:600;font-size:var(--t-l);line-height:1.15;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance;max-width:30ch}
 h3{font-weight:600;font-size:var(--t-m);line-height:1.3;margin:0 0 6px}
@@ -53,7 +54,7 @@ section{padding:64px 0}
 @supports (corner-shape:squircle){.glass-p,.kv,.kv div,.step,.lock,.price,.estimate{corner-shape:squircle}}
 
 /* Example lead card */
-.card{position:relative;overflow:clip;transition:transform .5s var(--ease)}
+.card{position:relative;overflow:clip;transition:transform .5s var(--ease);container-type:inline-size}
 .card:hover{transform:translateY(-3px) rotate(-.3deg)}
 .card .head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px var(--gap) 0}
 .tag{display:inline-flex;align-items:center;font:600 11px/1 var(--body);letter-spacing:.02em;padding:5px 9px;border-radius:999px;background:color-mix(in srgb,currentColor 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 28%,transparent)}
@@ -66,7 +67,7 @@ section{padding:64px 0}
 .kv div{background:var(--well);border:1px solid var(--line);border-radius:calc(var(--r) - var(--gap) + 2px);padding:10px 12px}
 .kv small{display:block;font-size:var(--t-s);color:var(--mute)}
 .kv b{font:600 var(--t-l)/1.15 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-@media (max-width:520px){.kv b{font-size:var(--t-m)}.kv div{padding:9px 10px}}
+@container (max-width:470px){.kv b{font-size:var(--t-m)}.kv div{padding:9px 10px}}
 .kv div.yours{background:linear-gradient(180deg,rgba(245,166,35,.16),rgba(245,166,35,.06));border-color:rgba(245,166,35,.4)}
 .ph{display:inline-block;height:.7em;border-radius:6px;background:var(--line-2);vertical-align:middle}
 .rows{font-size:var(--t-s)}

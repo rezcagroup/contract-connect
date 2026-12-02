@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#0b0c0f">
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="cc.css?v=941dac7cb4">
+<link rel="stylesheet" href="cc.css?v=543916bd24">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="cc.js?v=e9e192d438"></script>
 
@@ -23,7 +23,7 @@
 .region{--r:var(--r-panel);--gap:16px;border-radius:var(--r);background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line);box-shadow:var(--glass-hi),var(--shadow);margin-bottom:18px;overflow:clip}
 .region-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 20px 14px;border-bottom:1px solid var(--line)}
 .region-head h2{font:600 var(--t-l)/1.1 var(--display);letter-spacing:-.02em;margin:0}
-.region-head h2 small{font:500 var(--t-s) var(--mono);color:var(--mute);margin-left:10px;letter-spacing:0}
+.region-head h2 small{font:400 var(--t-s) var(--body);color:var(--mute);margin-left:10px;letter-spacing:0}
 .region-head .acts{display:flex;gap:6px}
 .region-head .acts button{font:500 var(--t-s)/1 var(--body);background:var(--well);border:1px solid var(--line);color:var(--mute);min-height:34px;padding:0 12px;border-radius:999px;cursor:pointer;transition:all .2s var(--ease)}
 .region-head .acts button:hover{color:var(--ink);border-color:var(--line-2)}
@@ -53,6 +53,8 @@
 .savebar .msg.err{color:var(--bad)}
 .savebar .msg.ok{color:var(--good)}
 .acct{font-size:var(--t-s);color:var(--mute);margin:24px 0 0}.acct a{color:var(--mute)}.acct a:hover{color:var(--ink)}
+.savebar .msg:empty{display:none}
+@media (max-width:600px){.region-head h2 small{display:block;margin:4px 0 0}.savebar{bottom:8px;padding:0 8px}.savebar .in{padding:8px 8px 8px 14px;gap:10px;flex-wrap:nowrap}.savebar .sum{min-width:0;font-size:11.5px;line-height:1.35}.savebar .cc-btn{flex:none;padding:0 14px}}
 </style>
 </head>
 <body class="cc-page">
