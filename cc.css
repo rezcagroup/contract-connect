@@ -317,3 +317,24 @@ html.cc-booting main>*:not(.cc-loading),html.cc-booting footer,html.cc-booting #
 .legal td{color:var(--mute);padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
 .legal code{font:var(--t-s) var(--mono);color:var(--ink)}
 @media (max-width:600px){.legal .doc{padding:24px 20px}}
+
+/* ---- Every device ---- */
+/* Phones: 16px text in fields, or iOS zooms the page when you tap one */
+@media (max-width:760px),(pointer:coarse){input,select,textarea{font-size:16px!important}}
+/* Touch screens: no hover lift that sticks after a tap */
+@media (hover:none){.tile:hover,.box:hover,a.card:hover,.card:hover,.cc-btn:hover,[data-theme] .btn:hover,.cc-theme:hover{transform:none}
+  .cc-btn:hover:before,[data-theme] .btn:hover:before{left:-60%}}
+/* Small phones: account bar keeps every item on screen (counts hide, padding tightens) */
+@media (max-width:430px){.cc-bar nav i{display:none}.cc-bar nav a,.cc-bar nav button:not(.cc-theme){padding:9px 7px}.cc-theme{width:32px;height:32px}}
+/* Login card: logo and padding scale down on narrow phones */
+@media (max-width:420px){.cc-center{padding:20px 12px}.cc-card{--gap:18px;padding:24px var(--gap) var(--gap)}.cc-card .cc-mark.stack{font-size:clamp(32px,10.5vw,46px)}}
+/* Tablets: short labels in the account bar so nothing wraps */
+.cc-bar nav a,.cc-bar nav button{white-space:nowrap}
+@media (max-width:900px){.cc-bar .lg{display:none}.cc-bar .sm{display:inline}}
+/* Wide screens: use more of the width, but keep text lines readable */
+@media (min-width:1700px){
+  :root{--t-xl:80px}
+  .wrap,.cc-bar .wrap,.cc-page .wrap{max-width:1400px}
+  .cc-bar .wrap.cc-bar-in,header.top .wrap{max-width:1356px}
+  .site-bar{max-width:1356px!important}
+}

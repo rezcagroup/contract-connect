@@ -168,5 +168,7 @@ footer{padding:28px 0 48px;color:var(--mute);font-size:var(--t-s)}
 .steps div.on{border-color:var(--accent);color:var(--ink)}
 @media (max-width:600px){.steps{grid-template-columns:1fr}}
 table.mini td{padding:7px 8px}
+@media (max-width:480px){.prose table.mini,.panel table.mini{display:block;overflow-x:auto}}
 table.mini tr:hover td{background:none}
+@media (min-width:1700px){.wrap{max-width:1400px}header.top .wrap{max-width:1356px}}
 </style>
