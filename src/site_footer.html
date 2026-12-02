@@ -1,0 +1,31 @@
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-brand">
+      <a class="cc-mark stack" href="index.html" aria-label="Contract Connect home"><img class="cc-ic" src="assets/icon.png" alt="" width="512" height="512"><span class="c1">Contract</span><span class="c2">Connect</span><span class="cc-tag">FIND
+BID
+WIN</span></a>
+    </div>
+    <nav class="foot-links" aria-label="Legal">
+      <a href="privacy.html">Privacy</a>
+      <a href="privacy.html#cookies">Cookies</a>
+      <a href="terms.html">Terms</a>
+      <a href="terms.html#refunds">Refunds</a>
+      <a href="accessibility.html">Accessibility</a>
+      <a href="privacy.html#delete">Delete my data</a>
+    </nav>
+    <div class="foot-biz">
+      <p>© <span class="cc-yr">2026</span> Contract Connect · New York · __CONTACT_LINK__</p>
+      <p>Built from public Westchester County Planning Board and NYC Department of Buildings records. Estimates are for choosing which jobs to chase, not for bidding.</p>
+    </div>
+  </div>
+</footer>
+<script>
+// Footer year, and the light / dark switch for pages that don't load cc.js.
+document.querySelectorAll('.cc-yr').forEach(e => e.textContent = new Date().getFullYear());
+document.querySelectorAll('.site-top .cc-theme').forEach(btn => btn.onclick = () => {
+  const d = document.documentElement, next = d.dataset.theme === 'light' ? 'dark' : 'light';
+  d.classList.add('cc-theming'); d.dataset.theme = next;
+  try { localStorage.setItem('cc-theme', next); } catch(e){}
+  setTimeout(() => d.classList.remove('cc-theming'), 400);
+});
+</script>

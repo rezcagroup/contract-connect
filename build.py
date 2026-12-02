@@ -1,11 +1,13 @@
 """Build the Contract Connect site from src/. Run: python3 build.py
 
-Pages (written to the repo root and published by the daily GitHub job):
+Pages (written to the repo root and published by the daily GitHub job; new pages must also be added to the
+copy step in .github/workflows/refresh.yml):
   index.html        public landing page
   login.html        sign up, log in, password reset
   areas.html        pick towns and boroughs
   westchester.html  Westchester app (County Planning Board referrals)
   nyc.html          NYC app (Department of Buildings filings)
+  privacy.html, terms.html, accessibility.html   legal pages (contact email from site_config.json)
   cc.js, cc.css     shared sign-in code and styles
   ccmap.js          the outline map both apps use (shapes from data/shapes.json, see pull_shapes.py)
 
@@ -16,12 +18,15 @@ import base64, hashlib, json, re
 from pathlib import Path
 R = Path(__file__).parent
 SRC = R / "src"
-FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-         '<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">\n')
+# Fonts are self-hosted in assets/fonts (declared in cc.css); no request goes to a font CDN. Preload the main face.
+FONTS = '<link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>\n'
+# Theme before first paint (no flash of the wrong theme on refresh). Login and area pages get it through CC_HEAD.
+THEME = ('<script>(function(d){var t;try{t=localStorage.getItem("cc-theme")}catch(e){}'
+         'd.dataset.theme=t==="light"?"light":"dark"})(document.documentElement)</script>\n')
 SB = '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="cc.js"></script>\n'
 ICONS = ('<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">\n'
          '<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">\n'
-         '<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">\n<meta name="theme-color" content="#141a22">\n')
+         '<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">\n<meta name="theme-color" content="#0b0c0f">\n')
 SITE = "https://rezcagroup.github.io/contract-connect/"
 # Link previews (texts, Slack, social posts) for the landing page.
 SHARE = ('<meta property="og:type" content="website">\n<meta property="og:site_name" content="Contract Connect">\n'
@@ -30,7 +35,9 @@ SHARE = ('<meta property="og:type" content="website">\n<meta property="og:site_n
          f'<meta property="og:url" content="{SITE}">\n<meta property="og:image" content="{SITE}assets/og-image.png">\n'
          '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
          '<meta name="twitter:card" content="summary_large_image">\n')
-CC_HEAD = ICONS + FONTS + '<link rel="stylesheet" href="cc.css">\n' + SB
+CC_HEAD = THEME + ICONS + FONTS + '<link rel="stylesheet" href="cc.css">\n' + SB
+# Landing and legal pages: same look, no sign-in code.
+SITE_HEAD = THEME + ICONS + FONTS + '<link rel="stylesheet" href="cc.css">\n'
 
 
 VERSIONS = {}  # shared file -> short hash of its contents, so pages ask for the matching copy after an update
@@ -61,8 +68,7 @@ def app(out, title, body, script, region, swaps):
     if "__PULLED__" in body_html:
         body_html = body_html.replace("__PULLED__", re.search(r'const PULLED = "([^"]*)";', js).group(1))
     head = (SRC / "head.html").read_text().replace("Westchester Construction Lead Machine", title)
-    head = head.replace("family=Barlow+Condensed:wght@600;700;800&", "family=Barlow+Condensed:wght@600;700;800;900&")
-    head += ICONS + '<link rel="stylesheet" href="cc.css">\n' + SB + '<script src="ccmap.js"></script>\n'
+    head += ICONS + FONTS + '<link rel="stylesheet" href="cc.css">\n' + SB + '<script src="ccmap.js"></script>\n'
     # Town / borough outlines for the map (public boundary data, not project data).
     head += '<script>window.CC_SHAPES=' + json.dumps(SHAPES.get(region, {}), separators=(',', ':')) + ';</script>\n'
     write(out, head + (SRC / "css.txt").read_text() + "\n</head>\n" + body_html
@@ -83,6 +89,24 @@ def is_secret(k):
     return False
 
 
+# Business contact for the footer and legal pages. Fill "contact_email" in site_config.json.
+contact = cfg.get("contact_email", "").strip()
+if contact and not re.fullmatch(r"[^@\s<>\"']+@[^@\s<>\"']+\.[a-z]{2,}", contact, re.I):
+    raise SystemExit(f"site_config.json contact_email doesn't look like an email: {contact!r}")
+CONTACT_LINK = (f'<a href="mailto:{contact}">{contact}</a>' if contact
+                else '<span class="cc-todo">our contact email (coming soon)</span>')
+if not contact:
+    print("Note: site_config.json has no contact_email yet; legal pages and the footer show a placeholder.")
+HEADER = (SRC / "site_header.html").read_text()
+FOOTER = (SRC / "site_footer.html").read_text()
+
+
+def site_page(text, extra_head=""):
+    """Landing and legal pages: shared head, header and footer, contact filled in."""
+    text = text.replace("<!--SITE_HEAD-->", SITE_HEAD + extra_head).replace("<!--SITE_HEADER-->", HEADER).replace("<!--SITE_FOOTER-->", FOOTER)
+    return text.replace("__CONTACT_LINK__", CONTACT_LINK)
+
+
 if is_secret(key):
     raise SystemExit("site_config.json holds a SECRET key. Use the publishable (anon) key; the secret key belongs only in GitHub secrets.")
 if not (url and key):
@@ -93,10 +117,11 @@ write("ccmap.js", (SRC / "ccmap.js").read_text())
 landing = (SRC / "landing.html").read_text()
 # The landing page lists every Westchester area customers can pick (from the county map; public names only).
 landing = landing.replace("__WC_TOWNS__", json.dumps(sorted(SHAPES.get("wc", {}))))
-landing = landing.replace('<link rel="stylesheet" href="cc.css">', ICONS + SHARE + '<link rel="stylesheet" href="cc.css">', 1)
-write("index.html", landing.replace("family=Barlow+Condensed:wght@600;700;800&", "family=Barlow+Condensed:wght@600;700;800;900&"))
+write("index.html", site_page(landing, SHARE))
+for page in ("privacy.html", "terms.html", "accessibility.html"):
+    write(page, site_page((SRC / page).read_text()))
 for page in ("login.html", "areas.html"):
-    write(page, (SRC / page).read_text().replace("<!--CC_HEAD-->", CC_HEAD))
+    write(page, (SRC / page).read_text().replace("<!--CC_HEAD-->", CC_HEAD).replace("__CONTACT_LINK__", CONTACT_LINK))
 app("westchester.html", "Westchester · Contract Connect", "body.html", "script.js", "wc", [
     ("const RAW = __DATA__;", "const RAW = D.RAW;"), ("const CONTACTS = __CONTACTS__;", "const CONTACTS = D.CONTACTS;"),
     ("const ATT = __ATT__;", "const ATT = D.ATT;"), ("const TEAM = __TEAM__;", "const TEAM = D.TEAM;"),

@@ -1,4 +1,5 @@
 <body>
+<a class="cc-skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap">
     <div class="brand"><div><h1>Westchester</h1><small id="cc-scope">County Planning Board referrals</small></div></div>
@@ -12,13 +13,12 @@
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="main">
   <div class="tradebar" id="tradebar"><span class="lbl">Selling as</span></div>
   <div class="ticker" id="ticker"></div>
 
   <div id="v-home" class="view">
     <section>
-      <div class="eyebrow" id="h-eyebrow"></div>
       <h2>Private projects just sent to Westchester planning boards, worth an estimated</h2>
       <div class="big" id="h-big"></div>
       <p class="lede" id="h-lede"></p>
@@ -30,7 +30,7 @@
           <div class="legend"><span><i style="background:var(--accent)"></i>Call list</span><span><i style="background:var(--steel)"></i>Filtered out</span></div>
         </div>
         <div id="map"></div>
-        <div class="pad note" style="padding-top:0" id="map-hint">Circle size is the estimate for your trades. Click a circle to open the project, or a town to zoom in. Drag to move; hold ⌘/Ctrl and scroll to zoom.</div>
+        <div class="note" id="map-hint">Click a circle to open the project, or a town to zoom in. Drag to move, ⌘/Ctrl + scroll to zoom.</div>
       </div>
       <div class="panel funnel" id="funnel"></div>
     </div>
@@ -45,7 +45,6 @@
 
   <div id="v-call-list" class="view hide">
     <section>
-      <div class="eyebrow">Newest filings first</div>
       <h2>Call list</h2>
       <p class="lede">Private projects with a real building in them, sized for a local builder, newest first. Pick how far back to look. Anything filed in the last two weeks is marked NEW: these are months from a building permit, so nobody has bought out the trades yet.</p>
     </section>
@@ -56,7 +55,7 @@
   </div>
 
   <div id="v-jobs" class="view hide">
-    <section><div class="eyebrow">Every referral with construction scope, Nov 2025 to Nov 2026</div><h2>All projects</h2></section>
+    <section><h2>All projects</h2><p class="lede">Every referral with construction scope, Nov 2025 to Nov 2026.</p></section>
     <div class="panel">
       <div class="controls">
         <div class="ctl"><label for="f-q">Search</label><input type="search" id="f-q" placeholder="Project, address, description"></div>
@@ -71,7 +70,6 @@
 
   <div id="v-towns" class="view hide">
     <section>
-      <div class="eyebrow">Where the work is, and who to ask</div>
       <h2>By town</h2>
       <p class="lede">Each town's planning office holds the applicant's name, engineer and plans for every project below. One friendly call to the planner opens up the whole list.</p>
     </section>
@@ -80,7 +78,6 @@
 
   <div id="v-how" class="view hide">
     <section class="prose">
-      <div class="eyebrow">Method, assumptions, sources</div>
       <h2>How it works</h2>
       <h3>1 · Pull</h3>
       <p>Westchester has no county-wide building permit feed: each of its 40-plus cities, towns and villages runs its own permit office. But state and county law make every municipality send bigger land-use cases to the County Planning Board. That includes any site plan with 5,000 sq ft or more of new or renovated floor area, or 10,000 sq ft or more of land disturbance. The county publishes each referral with its size, units, stories and a description.</p>

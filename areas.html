@@ -4,56 +4,62 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trades &amp; areas · Contract Connect</title>
+<script>(function(d){var t;try{t=localStorage.getItem("cc-theme")}catch(e){}d.dataset.theme=t==="light"?"light":"dark"})(document.documentElement)</script>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<meta name="theme-color" content="#141a22">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="cc.css?v=5de4f3e58b">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="cc.css?v=941dac7cb4">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="cc.js?v=9b73854a38"></script>
+<script src="cc.js?v=e9e192d438"></script>
 
 <style>
-.areas-wrap{max-width:1000px;margin:0 auto;padding:36px 20px 120px}
-.eyebrow{font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
-.areas-wrap h1{font:800 clamp(32px,4.5vw,46px)/1 var(--display);text-transform:uppercase;margin:8px 0 10px}
+/* Area picker. Glass panels from cc.css; corners concentric: panel 24 -> 16px inset -> tiles 10. */
+.areas-wrap{max-width:1000px;margin:0 auto;padding:36px 20px 140px}
+.eyebrow{font:500 var(--t-s)/1.4 var(--body);color:var(--accent-text)}
+.areas-wrap h1{font:600 clamp(30px,4vw,40px)/1.05 var(--display);letter-spacing:-.025em;margin:8px 0 10px}
 .areas-wrap .lede{color:var(--mute);max-width:60ch;margin:0 0 30px}
-.region{background:var(--panel);border:1px solid var(--line);margin-bottom:22px}
-.region-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 18px;border-bottom:1px solid var(--line)}
-.region-head h2{font:800 24px/1 var(--display);text-transform:uppercase;margin:0}
-.region-head h2 small{font:500 12px var(--mono);letter-spacing:.08em;color:var(--mute);margin-left:10px}
+.region{--r:var(--r-panel);--gap:16px;border-radius:var(--r);background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line);box-shadow:var(--glass-hi),var(--shadow);margin-bottom:18px;overflow:clip}
+.region-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 20px 14px;border-bottom:1px solid var(--line)}
+.region-head h2{font:600 var(--t-l)/1.1 var(--display);letter-spacing:-.02em;margin:0}
+.region-head h2 small{font:500 var(--t-s) var(--mono);color:var(--mute);margin-left:10px;letter-spacing:0}
 .region-head .acts{display:flex;gap:6px}
-.region-head .acts button{font:600 13px var(--display);letter-spacing:.07em;text-transform:uppercase;background:none;border:1px solid var(--line);color:var(--mute);padding:6px 10px;cursor:pointer}
-.region-head .acts button:hover{color:var(--ink);border-color:var(--ink)}
-.filter{padding:12px 18px 0}
-.filter input{width:100%;max-width:320px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:9px 11px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;padding:14px 18px 18px}
-.tog{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);background:var(--bg);padding:10px 12px;cursor:pointer;user-select:none}
-.tog:hover{border-color:var(--mute)}
+.region-head .acts button{font:500 var(--t-s)/1 var(--body);background:var(--well);border:1px solid var(--line);color:var(--mute);min-height:34px;padding:0 12px;border-radius:999px;cursor:pointer;transition:all .2s var(--ease)}
+.region-head .acts button:hover{color:var(--ink);border-color:var(--line-2)}
+.filter{padding:14px var(--gap) 0}
+.filter input{width:100%;max-width:320px;font:inherit;color:var(--ink);background:var(--well);border:1px solid var(--line);padding:10px 14px;border-radius:var(--r-ctl)}
+.filter input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px rgba(245,166,35,.16)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;padding:14px var(--gap) var(--gap)}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);background:var(--well);padding:11px 12px 11px 14px;border-radius:calc(var(--r) - var(--gap) + 2px);cursor:pointer;user-select:none;transition:border-color .2s var(--ease),background-color .2s var(--ease),transform .2s var(--ease)}
+.tog:hover{border-color:var(--line-2)}
+.tog:active{transform:scale(.98)}
 .tog input{position:absolute;opacity:0;pointer-events:none}
-.tog .nm{font:700 16px/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase}
-.tog .ct{display:block;font:500 11px var(--mono);color:var(--mute);margin-top:3px}
-.tog .sw{flex:none;width:36px;height:20px;border-radius:10px;background:var(--line);position:relative;transition:background .15s}
-.tog .sw:after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--mute);transition:transform .15s,background .15s}
-.tog.on{border-color:var(--accent)}
+.tog .nm{font:500 var(--t-m)/1.2 var(--body)}
+.tog .ct{display:block;font:400 var(--t-s) var(--mono);color:var(--mute);margin-top:2px}
+.tog .sw{flex:none;width:38px;height:22px;border-radius:11px;background:var(--line-2);position:relative;transition:background .25s var(--ease)}
+.tog .sw:after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .3s var(--ease)}
+.tog.on{border-color:rgba(245,166,35,.45);background:rgba(245,166,35,.08)}
 .tog.on .sw{background:var(--accent)}
-.tog.on .sw:after{transform:translateX(16px);background:var(--accent-ink)}
+.tog.on .sw:after{transform:translateX(16px)}
 .tog:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
-.savebar{position:fixed;left:0;right:0;bottom:0;background:#0e1218;border-top:1px solid var(--line);z-index:5}
-.savebar .in{max-width:1000px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.savebar .sum{color:var(--mute);font-size:14px}
+.savebar{position:fixed;left:0;right:0;bottom:14px;z-index:5;padding:0 14px}
+.savebar .in{max-width:1000px;margin:0 auto;padding:10px 10px 10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-radius:var(--r-shell);
+  background:var(--glass-solid);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line);box-shadow:var(--glass-hi),var(--shadow)}
+.savebar .cc-btn{border-radius:calc(var(--r-shell) - 10px)}
+.savebar .sum{color:var(--mute);font-size:var(--t-s)}
 .savebar .sum b{color:var(--ink)}
-.savebar .msg{font-size:14px}
-.savebar .msg.err{color:#ffb4ad}
-.savebar .msg.ok{color:#bff0d2}
+.savebar .msg{font-size:var(--t-s)}
+.savebar .msg.err{color:var(--bad)}
+.savebar .msg.ok{color:var(--good)}
+.acct{font-size:var(--t-s);color:var(--mute);margin:24px 0 0}.acct a{color:var(--mute)}.acct a:hover{color:var(--ink)}
 </style>
 </head>
 <body class="cc-page">
-<div class="areas-wrap" id="page">
+<a class="cc-skip" href="#main">Skip to content</a>
+<main class="areas-wrap" id="page">
   <div class="cc-loading">Loading…</div>
-</div>
+</main>
 <script>
 (async function(){
   const $ = s => document.querySelector(s), esc = CC.esc;
@@ -92,6 +98,7 @@
     </section>
     ${region('nyc', 'New York City', 'boroughs', list.nyc||[], false)}
     ${region('wc', 'Westchester County', 'towns', list.wc||[], true)}
+    <p class="acct">${first ? '' : '<a href="privacy.html#delete">Delete my account and data</a> · '}<a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="accessibility.html">Accessibility</a></p>
     <div class="savebar"><div class="in">
       <span class="sum" id="sum"></span><span class="msg" id="msg" role="status"></span>
       <button class="cc-btn" id="save" type="button">${first ? 'Save and see my projects' : 'Save changes'}</button>

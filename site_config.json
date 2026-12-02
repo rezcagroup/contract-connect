@@ -1,5 +1,7 @@
 {
   "_note": "Public settings for the website. The publishable key is safe to share; NEVER put the secret key here.",
   "supabase_url": "https://oalgkxghwxosmmjirzti.supabase.co",
+  "contact_email": "",
+  "_contact_note": "Email shown on the privacy, terms and accessibility pages and in the footer. Leave empty to show a placeholder.",
   "supabase_publishable_key": "sb_publishable_D1Kdu9-RiZa8eXasvXWlCw_G2Dnq-uz"
 }
