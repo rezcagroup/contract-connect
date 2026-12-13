@@ -10,7 +10,14 @@ CC.sb = CC.configured && window.supabase ? window.supabase.createClient(SB_URL, 
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 CC.esc = esc;
 CC.STACK = '<a class="cc-mark stack" href="index.html" aria-label="Contract Connect home"><img class="cc-ic" src="assets/icon.png" alt="" width="512" height="512"><span class="c1">Contract</span><span class="c2">Connect</span><span class="cc-tag">FIND\nBID\nWIN</span></a>';
-CC.REGIONS = {wc:{name:'Westchester', short:'Westchester', page:'westchester.html', unit:'towns'}, nyc:{name:'New York City', short:'NYC', page:'nyc.html', unit:'boroughs'}};
+// Every region the site knows. build.py fills ["wc"] from "hidden_regions" in site_config.json: a hidden region keeps its
+// code and data but drops out of the navigation, the area picker and sign-in routing (its page isn't published).
+CC.ALL_REGIONS = {nyc:{name:'New York City', short:'NYC', page:'nyc.html', unit:'boroughs', one:'borough'},
+  atx:{name:'Austin', short:'Austin', page:'austin.html', unit:'council districts', one:'council district'},
+  wc:{name:'Westchester', short:'Westchester', page:'westchester.html', unit:'towns', one:'town'}};
+CC.HIDDEN = ["wc"];
+CC.REGIONS = Object.fromEntries(Object.entries(CC.ALL_REGIONS).filter(([k])=>!CC.HIDDEN.includes(k)));
+CC.ASSUME_KEYS = ['wcl-assume','nyc-assume','atx-assume'];  // each app's saved settings in this browser
 
 function notReady(){
   document.body.className = 'cc-page';
@@ -53,7 +60,7 @@ CC.saveAreas = (user, areas, trades) => CC.saveProfile(user, trades ? {areas, tr
 // Called by the apps' trade picker. Both apps' local settings update at once; the account is saved after a short pause
 // (several clicks in a row make one save), or right away if the user leaves the page first.
 CC.saveTrades = trades => {
-  for(const key of ['wcl-assume','nyc-assume']){ try{ const a=JSON.parse(localStorage.getItem(key)||'null')||{}; a.trades=trades; delete a.trade; localStorage.setItem(key, JSON.stringify(a)); }catch(e){} }
+  for(const key of CC.ASSUME_KEYS){ try{ const a=JSON.parse(localStorage.getItem(key)||'null')||{}; a.trades=trades; delete a.trade; localStorage.setItem(key, JSON.stringify(a)); }catch(e){} }
   CC._pending = trades; clearTimeout(CC._tt); CC._tt = setTimeout(CC.flushTrades, 300);
 };
 CC.flushTrades = () => {
@@ -91,7 +98,7 @@ CC.meta = async key => {
   return data ? data.payload : null;
 };
 // Where to go after signing in: the first region the user picked something in, else the area picker.
-CC.home = areas => (areas||[]).some(a=>a.startsWith('wc:')) ? 'westchester.html' : (areas||[]).some(a=>a.startsWith('nyc:')) ? 'nyc.html' : 'areas.html';
+CC.home = areas => { const r = Object.keys(CC.REGIONS).find(k=>(areas||[]).some(a=>a.startsWith(k+':'))); return r ? CC.REGIONS[r].page : 'areas.html'; };
 
 // All rows the database lets this user see, 1000 at a time.
 async function all(table, cols, filter){
@@ -185,12 +192,12 @@ CC.boot = async (region, start) => {
   catch(e){ if(e.message!=='not configured' && e.message!=='signed out') message('Something went wrong', `<p>${esc(e.message)}</p>`); return; }
   CC.user = user;
   CC.accountBar(region, profile);
-  const R = CC.REGIONS[region];
+  const R = CC.ALL_REGIONS[region];
   const mine = profile.areas.filter(a=>a.startsWith(region+':')).map(a=>a.slice(region.length+1));
   if(!profile.has_access) return message('Your access is paused', '<p>Contact us to turn your account back on.</p>');
   if(!mine.length) return message(`No ${R.name} areas picked`, `<p>Turn on the ${R.unit} you work in to see projects here.</p><p><a class="cc-btn" href="areas.html">Pick ${R.unit}</a></p>`);
   const scope = document.getElementById('cc-scope');
-  if(scope) scope.textContent += ` · your ${mine.length} ${mine.length===1?R.unit.replace(/s$/,''):R.unit}`;
+  if(scope) scope.textContent += ` · your ${mine.length} ${mine.length===1?R.one:R.unit}`;
   CC.segment(document.querySelector('nav.tabs'));
   try {
     const rows = await all('projects', 'payload', q => q.eq('region', region).order('id'));
@@ -203,7 +210,9 @@ CC.boot = async (region, start) => {
       });
       (await all('area_info', 'area,payload', q => q.like('area', 'wc:%'))).forEach(r => D.CONTACTS[r.area.slice(3)] = r.payload);
     } else {
-      D.NYC = Object.assign({pulled:'', since:'', altMinCost:500000}, await CC.meta('nyc'), {rows: rows.map(r=>r.payload)});
+      // NYC and Austin: the pull info lives in meta under the region's key, one row per project in projects.
+      D.SRC = Object.assign({pulled:'', since:'', altMinCost:500000, minCost:500000}, await CC.meta(region), {rows: rows.map(r=>r.payload)});
+      D.NYC = D.SRC;
     }
     loading.remove(); booted();
     if(!rows.length) return message('No projects yet', `<p>There are no current filings in your ${R.unit}. Add more ${R.unit} or check back after tomorrow morning's update.</p><p><a class="cc-btn" href="areas.html">Change ${R.unit}</a></p>`);

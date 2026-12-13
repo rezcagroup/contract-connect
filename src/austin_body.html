@@ -1,0 +1,118 @@
+<body>
+<a class="cc-skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><div><h1>Austin</h1><small id="cc-scope">Site plans and building permits</small></div></div>
+    <nav class="tabs" id="tabs">
+      <a href="#home" data-v="home">Home</a>
+      <a href="#call-list" data-v="call-list">Call list</a>
+      <a href="#jobs" data-v="jobs">All projects</a>
+      <a href="#people" data-v="people">Repeat players</a>
+      <a href="#how" data-v="how">How it works</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <div class="tradebar" id="tradebar"></div>
+  <div class="tradebar" id="borobar"></div>
+  <div class="ticker" id="ticker"></div>
+
+  <div id="v-home" class="view">
+    <section>
+      <h2>Private projects just filed or permitted in Austin, worth an estimated</h2>
+      <div class="big" id="h-big"></div>
+      <p class="lede" id="h-lede"></p>
+    </section>
+    <div class="grid2">
+      <div class="panel">
+        <div class="maphead">
+          <h3 style="margin:0">Every job, by value and location</h3>
+          <div class="legend"><span><i style="background:var(--accent)"></i>Call list</span></div>
+        </div>
+        <div id="map"></div>
+        <div class="note" id="map-hint">Click a circle to open the project, or a district to zoom in. Drag to move, ⌘/Ctrl + scroll to zoom.</div>
+      </div>
+      <div class="panel funnel" id="funnel"></div>
+    </div>
+    <section><div class="tiles" id="tiles"></div></section>
+    <section style="padding-top:0">
+      <div class="panel">
+        <div class="maphead"><h3 style="margin:0">Top of the call list</h3><a href="#call-list" class="sub">Full call list →</a></div>
+        <div class="tablewrap"><table id="top5"></table></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="v-call-list" class="view hide">
+    <section>
+      <div class="eyebrow" id="call-count"></div>
+      <h2>Call list</h2>
+      <p class="lede">Private projects with real scope, sized for a local builder, ranked by score. Pick a council district at the top, then how far back to look and which stage you want. "Site plan, no permit yet" is the earliest look: the owner and civil engineer are named, and no contractor is on record.</p>
+    </section>
+    <div class="panel">
+      <div class="controls" id="assume1"></div>
+      <div class="tablewrap"><table id="calltable"></table></div>
+      <div id="callmore"></div>
+    </div>
+  </div>
+
+  <div id="v-jobs" class="view hide">
+    <section><h2>All projects</h2><p class="lede">Every site plan and building permit in the pull.</p></section>
+    <div class="panel">
+      <div class="controls">
+        <div class="ctl"><label for="f-q">Search</label><input type="search" id="f-q" placeholder="Address, project, owner, engineer, GC, case or permit number"></div>
+        <div class="ctl"><label for="f-b">District</label><select id="f-b"><option value="">All</option></select></div>
+        <div class="ctl"><label for="f-s">Type</label><select id="f-s"><option value="">All</option></select></div>
+        <div class="ctl"><label for="f-st">Stage</label><select id="f-st"><option value="">All</option></select></div>
+        <div class="ctl"><label for="f-c">Show</label><select id="f-c"><option value="">Everything</option><option value="1">Call list only</option></select></div>
+        <div class="sub" id="f-count"></div>
+      </div>
+      <div class="tablewrap"><table id="alltable"></table></div>
+      <div id="allmore"></div>
+    </div>
+  </div>
+
+  <div id="v-people" class="view hide">
+    <section>
+      <h2>Repeat players</h2>
+      <p class="lede">Owners, engineering firms and general contractors with more than one project on the current call list. One good call here is worth several cold ones.</p>
+    </section>
+    <div class="panel" style="margin-bottom:20px"><div class="maphead"><h3 style="margin:0">Owners and developers</h3></div><div class="tablewrap"><table id="ownertable"></table></div></div>
+    <div class="panel" style="margin-bottom:20px"><div class="maphead"><h3 style="margin:0">Civil engineers and site plan applicants</h3></div><div class="tablewrap"><table id="protable"></table></div></div>
+    <div class="panel"><div class="maphead"><h3 style="margin:0">General contractors on building permits</h3></div><div class="tablewrap"><table id="gctable"></table></div></div>
+  </div>
+
+  <div id="v-how" class="view hide">
+    <section class="prose">
+      <h2>How it works</h2>
+      <h3>1 · Pull</h3>
+      <p>Austin publishes two records that together cover a project from its first filing to its permits. <b>Site plans</b> come first: any commercial or multifamily project that builds on a site files one with Development Services before it can get a building permit. A site plan names the owner and the applicant, usually the civil engineer, each with a phone number. <b>Building permits</b> come months later, with the construction value, floor area, units and stories, the general contractor, and the electrical, mechanical and plumbing permits with each trade contractor.</p>
+      <p><span id="how-pull"></span> A building permit on a property with an earlier site plan is shown as one project, so it keeps the owner and engineer from the site plan. Several buildings or phases permitted on one property are added together.</p>
+      <h3>2 · Cut</h3>
+      <ul>
+        <li><b>Private work.</b> Projects for the City of Austin, school districts, the county, the state, universities and other public owners come out. They go to public bid. Withdrawn, expired and rejected cases come out too.</li>
+        <li><b>A real job.</b> Building permits need 5,000 sq ft of work, 5 homes, or $500,000 of stated value. Site plans count when they are for buildings and site work, not for extensions, boat docks or utility lines. Site plans state no size, so they carry no dollar figure until the building permit.</li>
+        <li><b>Local-builder size.</b> Under 250,000 sq ft and under $50M.</li>
+        <li><b>Still open.</b> The latest step (site plan filed, or building permit issued) falls inside the window you pick, and the permit is not yet finaled. The stage setting narrows it to site plans with no permit yet, or to permitted jobs.</li>
+      </ul>
+      <h3>3 · Stage</h3>
+      <p>Each project's stage comes from the city's status: site plan filed (intake and completeness check), in review, approved, building permit issued, finaled.</p>
+      <h3>4 · Rank</h3>
+      <p>Score = freshness (up to 35, falling to 0 at the edge of the window) + size (up to 35, log scale of estimated value; a site plan counts as mid-size) + type of work (site plan with no permit yet 25, new building 22, addition 15, remodel or finish-out 10) + 5 for housing units.</p>
+      <h3>5 · Estimate</h3>
+      <p>Building permits carry a valuation the applicant states, and the page uses it. Applicants often state it low, so treat it as a floor. Where a permit gives floor area but no valuation, the value is floor area × cost per sq ft: base $300 (change it on the Call list tab), 75% for houses, 115% for 7 stories and up. Each trade's slice is a rule-of-thumb share; a general contractor sees the full cost.</p>
+      <table class="mini" id="sharetable"></table>
+      <p class="note">These are rough numbers for qualifying leads, not estimates to bid from.</p>
+      <h3>6 · Who to contact</h3>
+      <p>Austin publishes phone numbers with its records. Site plans give the owner's and the applicant's. Building permits give the general contractor's and the permit applicant's, and the trade permits give each electrical, mechanical and plumbing contractor's. If your trade's permit is already pulled, the project page says so.</p>
+      <h3>7 · What's new</h3>
+      <p>The page remembers the date of your last visit in your browser and marks projects with a new step since then. Every project links to its record in the city's Austin Build + Connect portal, where the plans and review comments are.</p>
+      <p>Source: City of Austin Open Data, <a href="https://data.austintexas.gov/d/mavg-96ck">Site Plan Cases</a> and <a href="https://data.austintexas.gov/d/3syk-w9eu">Issued Construction Permits</a>, updated every morning.</p>
+    </section>
+  </div>
+
+  <div id="v-job" class="view hide"></div>
+</main>
+
+<footer><div class="wrap">Built from public City of Austin site plan and building permit records on Austin Open Data. Dollar values are estimates; see How it works.</div></footer>

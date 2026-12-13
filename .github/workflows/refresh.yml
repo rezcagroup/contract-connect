@@ -1,4 +1,4 @@
-# Pulls fresh NYC DOB filings and Westchester County referrals every morning (the schedule fires several times a day because GitHub delays cron runs),
+# Pulls fresh NYC DOB filings, Austin site plans and permits, and Westchester County referrals every morning (the schedule fires several times a day because GitHub delays cron runs),
 # uploads them to Supabase (where signed-in users read only the areas they picked), rebuilds the Contract Connect pages and publishes them with GitHub Pages.
 # The published pages hold no project data.
 # Needs repository secrets SUPABASE_URL and SUPABASE_SECRET_KEY (Settings -> Secrets and variables -> Actions).
@@ -43,10 +43,22 @@ jobs:
         env:
           NYC_APP_TOKEN: ${{ secrets.NYC_APP_TOKEN }}
         run: python3 pull_nyc.py
+      - name: Pull Austin site plans and building permits
+        # If Austin Open Data is down, publish with the Austin data already in the repo.
+        continue-on-error: true
+        env:
+          AUSTIN_APP_TOKEN: ${{ secrets.AUSTIN_APP_TOKEN }}
+        run: python3 pull_austin.py
       - name: Pull Westchester County referrals
+        # Skipped while Westchester is in "hidden_regions" in site_config.json.
         # If the county service is down, publish with the Westchester data already in the repo.
         continue-on-error: true
-        run: python3 pull_westchester.py
+        run: |
+          if python3 -c "import json,sys; sys.exit('wc' in json.load(open('site_config.json')).get('hidden_regions', []))"; then
+            python3 pull_westchester.py
+          else
+            echo "Westchester is hidden; not pulled"
+          fi
       - name: Upload data to Supabase
         # If Supabase is unreachable, users keep yesterday's data and the pages still publish.
         continue-on-error: true
@@ -55,11 +67,8 @@ jobs:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: python3 push_supabase.py
       - name: Build pages
-        run: |
-          python3 build.py
-          mkdir _site
-          cp index.html login.html areas.html westchester.html nyc.html privacy.html terms.html accessibility.html 404.html cc.js cc.css ccmap.js _site/
-          cp -r assets _site/
+        # build.py copies the pages to publish into _site, leaving out any region in "hidden_regions".
+        run: python3 build.py --site _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
