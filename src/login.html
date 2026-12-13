@@ -89,7 +89,7 @@
 
   async function goIn(){
     const p = await CC.profile();
-    location.replace(safeNext && p.areas.length ? safeNext : CC.home(p.areas));
+    location.replace(safeNext && CC.setUp(p) ? safeNext : CC.home(p));
   }
 
   // Coming back from a password-reset email: Supabase signs the user in and says so.

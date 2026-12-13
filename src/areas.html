@@ -71,6 +71,10 @@
 </main>
 <script>
 // Sign-up flow: step 1 picks the cities (choosing one saves all its areas to the profile), step 2 narrows each city to the
+// boroughs, districts or towns the user works in and picks their trades. Cities are picked only during sign-up: once the
+// page is left, a later visit shows only the areas inside the user's cities and their trades. A sign-up left after step 1
+// (cities saved, no trades yet) comes back to step 2, without the way back to the cities.
+//
 // boroughs, districts or towns the user works in and picks their trades. Returning users get both on one page.
 (async function(){
   const $ = s => document.querySelector(s), esc = CC.esc;
@@ -90,7 +94,9 @@
   const cities = new Set(REG.filter(k => [...picked].some(a => regionOf(a) === k)));
   const local = () => { for(const key of CC.ASSUME_KEYS){ try{ const a=JSON.parse(localStorage.getItem(key)||'null'); if(a){ const t=Array.isArray(a.trades)?a.trades:a.trade?[a.trade]:[]; const ok=t.filter(k=>CC.TRADES[k]); if(ok.length) return ok; } }catch(e){} } return []; };
   const first = !picked.size;
-  let step = first ? 1 : 0;   // 1 and 2 = the sign-up steps; 0 = returning user, everything on one page
+  // 1 and 2 = the sign-up steps; 0 = returning user, who narrows their areas and trades but doesn't re-pick cities.
+  let step = first ? 1 : !profile.trades.length ? 2 : 0;
+  let canGoBack = first;
   let trades = profile.trades.length ? profile.trades : first ? [] : local();
   const count = k => (list[k]||[]).reduce((s,a)=>s+a.count,0);
   const plural = (n, one, many) => `${n.toLocaleString()} ${n===1?one:many}`;
@@ -128,13 +134,13 @@
     const chosen = REG.filter(k => cities.has(k));
     const head = step===1 ? ['Step 2 of 3', 'Pick your cities', 'Turn on every city you take work in. Next you can narrow each one down to the areas you cover.']
       : step===2 ? ['Step 3 of 3', 'Narrow it down', `Your profile is set to all of ${chosen.map(k=>CC.REGIONS[k].name).join(' and ')}. Turn off any ${chosen.map(k=>CC.REGIONS[k].unit).join(' or ')} you don't work in, and pick what you sell.`]
-      : ['Your account', 'My cities, areas and trades', 'Turn cities on or off, then pick the areas inside each one and what you sell. Your call list and estimates follow these.'];
+      : ['Your account', 'My areas and trades', `Pick the ${chosen.map(k=>CC.REGIONS[k].unit).join(' and ')} you work in and what you sell. Your call list and estimates follow these.`];
     $('#page').innerHTML = `
-      ${step===2 ? '<button type="button" class="back" id="back">← Back to cities</button>' : ''}
+      ${step===2 && canGoBack ? '<button type="button" class="back" id="back">← Back to cities</button>' : ''}
       <div class="eyebrow">${head[0]}</div>
       <h1>${head[1]}</h1>
       <p class="lede">${head[2]}</p>
-      ${step!==2 ? cityCards() : ''}
+      ${step===1 ? cityCards() : ''}
       ${step!==1 ? tradeChips() + chosen.map(grid).join('') : ''}
       <p class="acct">${first ? '' : '<a href="privacy.html#delete">Delete my account and data</a> · '}<a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="accessibility.html">Accessibility</a></p>
       <div class="savebar"><div class="in">
@@ -189,7 +195,7 @@
     if(step!==1){
       if(!trades.length){ err('Pick at least one trade you sell.'); document.querySelector('[data-r=trades]').scrollIntoView({behavior:'smooth',block:'center'}); return; }
       const empty = REG.filter(k => cities.has(k) && !shown.some(a => regionOf(a)===k));
-      if(empty.length) return err(`Turn on at least one ${CC.REGIONS[empty[0]].one} in ${CC.REGIONS[empty[0]].name}, or turn the city off.`);
+      if(empty.length) return err(`Turn on at least one ${CC.REGIONS[empty[0]].one} in ${CC.REGIONS[empty[0]].name}.`);
     }
     btn.disabled = true;
     try {
@@ -200,7 +206,7 @@
       if(step===1){ step = 2; render(); window.scrollTo(0,0); return; }
       for(const key of CC.ASSUME_KEYS){ try{ const a=JSON.parse(localStorage.getItem(key)||'null')||{}; a.trades=trades; delete a.trade; localStorage.setItem(key, JSON.stringify(a)); }catch(e){} }
       profile.trades = trades;
-      if(step===2) return location.replace(CC.home(areas));
+      if(step===2) return location.replace(CC.home(profile));
       msg.className = 'msg ok'; msg.textContent = 'Saved.';
       document.querySelectorAll('.cc-bar').forEach(b=>b.remove());
       CC.accountBar('areas', profile);

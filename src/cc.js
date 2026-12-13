@@ -98,7 +98,10 @@ CC.meta = async key => {
   return data ? data.payload : null;
 };
 // Where to go after signing in: the first region the user picked something in, else the area picker.
-CC.home = areas => { const r = Object.keys(CC.REGIONS).find(k=>(areas||[]).some(a=>a.startsWith(k+':'))); return r ? CC.REGIONS[r].page : 'areas.html'; };
+// A profile is set up once it has an area in a shown region and at least one trade. Until then (sign-up left after picking
+// cities), every app page sends the user back to the area picker to finish.
+CC.setUp = p => !!p && (p.trades||[]).length > 0 && (p.areas||[]).some(a=>CC.REGIONS[a.split(':')[0]]);
+CC.home = p => { if(!CC.setUp(p)) return 'areas.html'; const r = Object.keys(CC.REGIONS).find(k=>p.areas.some(a=>a.startsWith(k+':'))); return CC.REGIONS[r].page; };
 
 // All rows the database lets this user see, 1000 at a time.
 async function all(table, cols, filter){
@@ -121,7 +124,7 @@ CC.accountBar = (current, profile) => {
   bar.className = 'cc-bar';
   const n = r => profile.areas.filter(a=>a.startsWith(r+':')).length;
   bar.innerHTML = `<div class="wrap cc-bar-in">
-    <a class="cc-mark" href="${CC.home(profile.areas)}" aria-label="Contract Connect home"><img class="cc-ic" src="assets/icon.png" alt="" width="512" height="512"><span class="c1">Contract</span><span class="c2">Connect</span></a>
+    <a class="cc-mark" href="${CC.home(profile)}" aria-label="Contract Connect home"><img class="cc-ic" src="assets/icon.png" alt="" width="512" height="512"><span class="c1">Contract</span><span class="c2">Connect</span></a>
     <nav>${Object.entries(CC.REGIONS).map(([k,r])=>`<a href="${r.page}" class="${k===current?'on':''}"><span class="lg">${r.name}</span><span class="sm">${r.short}</span><i>${n(k)}</i></a>`).join('')}
       <a href="areas.html" class="${current==='areas'?'on':''}"><span class="lg">Trades &amp; areas</span><span class="sm">Areas</span></a>
       <button type="button" id="cc-out">Log out</button>${CC.THEME_BTN}</nav></div>`;
@@ -191,6 +194,7 @@ CC.boot = async (region, start) => {
   try { user = await CC.requireUser(); profile = await CC.profile(); }
   catch(e){ if(e.message!=='not configured' && e.message!=='signed out') message('Something went wrong', `<p>${esc(e.message)}</p>`); return; }
   CC.user = user;
+  if(!CC.setUp(profile)) return location.replace('areas.html');
   CC.accountBar(region, profile);
   const R = CC.ALL_REGIONS[region];
   const mine = profile.areas.filter(a=>a.startsWith(region+':')).map(a=>a.slice(region.length+1));
