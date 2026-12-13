@@ -6,7 +6,8 @@ Sources (public, no key):
   Westchester  Municipal Boundaries, Westchester County GIS (all 45 cities, towns and villages;
         a town's polygon excludes its villages, and the names match the referral data, e.g. "Ossining Village")
   Austin  City of Austin Council District Boundaries, Austin Open Data dataset w3v2-cj58 ("District 1" to "District 10")
-Writes data/shapes.json: {"nyc": {"Brooklyn": [[ring, ...], ...]}, "wc": {...}, "atx": {...}} with rings as [[lng, lat], ...],
+  San Francisco  Current Supervisor Districts, DataSF dataset cqbw-m5m3 (named "District 1" to "District 11")
+Writes data/shapes.json: {"nyc": {"Brooklyn": [[ring, ...], ...]}, "wc": {...}, "atx": {...}, "sf": {...}} with rings as [[lng, lat], ...],
 simplified to about 40 m and rounded to 5 decimals (about 1 m), small islands dropped. build.py puts it in the pages.
 """
 import json, math, sys, urllib.request
@@ -18,7 +19,9 @@ SOURCES = {
     "wc": ("https://giswww.westchestergov.com/arcgis/rest/services/MunicipalBoundaries/MapServer/0/query"
            "?where=1%3D1&outFields=NAME&outSR=4326&f=geojson", "NAME"),
     "atx": ("https://data.austintexas.gov/resource/w3v2-cj58.geojson", "district_name"),
+    "sf": ("https://data.sf.gov/resource/cqbw-m5m3.geojson", "sup_dist"),
 }
+NAME = {"sf": lambda v: f"District {int(float(v))}"}  # how a region's area names are written, where the source differs
 TOL = 0.0004          # simplification tolerance in degrees of latitude (~40 m)
 MIN_AREA = 2e-6       # drop islands smaller than this (square degrees, ~0.02 sq km)
 
@@ -72,6 +75,7 @@ def main():
         shapes, npts = {}, 0
         for f in fetch(url)["features"]:
             name, geom = f["properties"][field], f["geometry"]
+            name = NAME[region](name) if region in NAME else name
             if not geom:
                 continue
             for poly in polygons(geom):
