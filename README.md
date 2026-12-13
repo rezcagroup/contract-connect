@@ -1,6 +1,6 @@
 # Contract Connect
 
-Early construction leads for Westchester County and New York City. Public landing page, sign-up, each user picks the towns and boroughs they work in, then sees the call lists, project pages and trade estimates for those areas only.
+Early construction leads for New York City and Austin, Texas (Westchester County is built but hidden for now; see "Hiding a region"). Public landing page, sign-up, each user picks the boroughs, districts and towns they work in, then sees the call lists, project pages and trade estimates for those areas only.
 
 ## Pages
 
@@ -8,21 +8,26 @@ Early construction leads for Westchester County and New York City. Public landin
 |---|---|
 | `index.html` | Public landing page |
 | `login.html` | Sign up, log in, password reset |
-| `areas.html` | Pick towns and boroughs (first step after sign-up; "My areas" afterwards) |
-| `westchester.html` | Westchester app: County Planning Board referrals |
+| `areas.html` | Pick areas (first step after sign-up; "My areas" afterwards) |
 | `nyc.html` | NYC app: Department of Buildings filings |
+| `austin.html` | Austin app: site plans and building permits |
+| `westchester.html` | Westchester app: County Planning Board referrals (hidden for now) |
+
+## Hiding a region
+
+`"hidden_regions"` in `site_config.json` lists regions to hide: `wc` (Westchester), `nyc`, `atx` (Austin). Westchester is hidden for now. A hidden region's page is not built or published, it drops out of the menus, the area picker, the landing page and sign-in routing, and the daily job skips its pull and upload. Its code and data stay in the repo, its rows already in Supabase are left alone, and users keep the areas they picked there (saving the area picker doesn't drop them). To bring it back, take it out of the list and push to `main`.
 
 Sources are in `src/`; `python3 build.py` writes the pages above plus `cc.js` and `cc.css`. **The built pages contain no project data.** After sign-in, the app pages load data from Supabase, and the database returns only rows in the areas the user picked.
 
 ## Map and trades
 
-- **Map** (`src/ccmap.js`, used by both apps): town and borough outlines, the user's areas lit up, one circle per project sized by the estimate for the user's trades (orange = call list, gray = filtered out). Zoom with the +/− buttons, Ctrl/⌘ + scroll, a double-click or two fingers; drag to move; click a town or borough to zoom to it. Outlines are in `data/shapes.json`, made by `python3 pull_shapes.py` from NYC Open Data (borough boundaries) and Westchester County GIS (municipal boundaries). Boundaries rarely change, so run it only if they do.
+- **Map** (`src/ccmap.js`, used by both apps): town and borough outlines, the user's areas lit up, one circle per project sized by the estimate for the user's trades (orange = call list, gray = filtered out). Zoom with the +/− buttons, Ctrl/⌘ + scroll, a double-click or two fingers; drag to move; click a town or borough to zoom to it. Outlines are in `data/shapes.json`, made by `python3 pull_shapes.py` from NYC Open Data (borough boundaries), Westchester County GIS (municipal boundaries) and Austin Open Data (council districts). Boundaries rarely change, so run it only if they do.
 - **Trades**: each account can sell several trades. Estimates, tables and emails add up the selected trades; with one trade everything reads as before. Users pick trades at sign-up (on the areas page) and switch them with the "Selling" menu in the apps. They are saved in `profiles.trades` (add the column with `supabase/2026-11-add-trades.sql` on a database set up before this change).
 
 ## How access works
 
 - **Supabase** handles accounts and stores the data. Tables and rules: `supabase/schema.sql`.
-- `profiles.areas` holds each user's picks (`wc:Yonkers`, `nyc:Brooklyn`, ...) and `profiles.trades` the trades they sell. Users can change only those two columns.
+- `profiles.areas` holds each user's picks (`nyc:Brooklyn`, `atx:District 9`, `wc:Yonkers`, ...) and `profiles.trades` the trades they sell. Users can change only those two columns.
 - `profiles.has_access` is the paywall switch. It is `true` for everyone for now; payments will set it later. Users cannot change it.
 - `projects` and `area_info` (town contacts) can be read only by signed-in users with access, and only for their areas. Signed-out visitors can read nothing.
 - `push_supabase.py` uploads the data with the secret key. The daily job runs it after the pulls.
@@ -42,10 +47,11 @@ To look up a user or switch off someone's access: Supabase **Table Editor -> pro
 
 # Data sources and the two apps
 
-Two pages, same idea: find private construction jobs at the earliest public moment, size each trade's slice, and show who to contact.
+Three pages, same idea: find private construction jobs at the earliest public moment, size each trade's slice, and show who to contact.
 
-- `westchester.html`: Westchester County, from County Planning Board referrals (described below).
-- `nyc.html`: New York City's five boroughs, from Department of Buildings filings (see "NYC" at the end).
+- `westchester.html`: Westchester County, from County Planning Board referrals (described below; hidden for now).
+- `nyc.html`: New York City's five boroughs, from Department of Buildings filings (see "NYC").
+- `austin.html`: Austin's ten council districts, from site plans and building permits (see "Austin" at the end).
 
 ## Westchester
 
@@ -103,7 +109,7 @@ There is no automated lookup: citysquared.com blocks automated browsers, so perm
 
 ## Automatic refresh
 
-`.github/workflows/refresh.yml` runs every morning at 10:17 UTC (about 5 to 6 am New York), on every push to `main`, and on demand from the Actions tab. It pulls fresh NYC filings (`pull_nyc.py`) and Westchester referrals (`pull_westchester.py`), rebuilds both pages and publishes them to GitHub Pages at https://rezcagroup.github.io/contract-connect/. Nothing is committed back; the fresh data goes only to the published site. If the county service is down, the Westchester page is published from the data already in the repo. Running the pull scripts by hand and committing is only needed to update the copies in the repo.
+`.github/workflows/refresh.yml` runs every morning at 10:17 UTC (about 5 to 6 am New York), on every push to `main`, and on demand from the Actions tab. It pulls fresh NYC filings (`pull_nyc.py`), Austin site plans and permits (`pull_austin.py`) and, unless Westchester is hidden, Westchester referrals (`pull_westchester.py`), uploads them to Supabase, rebuilds the pages and publishes them to GitHub Pages at https://rezcagroup.github.io/contract-connect/. Nothing is committed back; the fresh data goes only to the published site. If the county service is down, the Westchester page is published from the data already in the repo. Running the pull scripts by hand and committing is only needed to update the copies in the repo.
 
 ## Estimates
 
@@ -148,3 +154,33 @@ Source files: `src/nyc_body.html`, `src/nyc_script.js` (placeholder `__NYC__`); 
 ## Approval guide
 
 `docs/how-projects-get-approved.pdf` is a 10-page flowchart of how a private project gets approved and built, Westchester on pages 1-5 and NYC on pages 6-10. It was last checked against the law in November 2026; re-check it before publishing any of it to customers, since the rules change. It is the template for researching a new market: find that area's earliest public filing and the steps after it. The source is `docs/how-projects-get-approved.html`: edit the `PAGES` list in the script near the top of that file, then run `node docs/print_pdf.cjs` (needs Playwright) to reprint the PDF.
+
+## Austin
+
+`austin.html` is built from two City of Austin Open Data datasets (Socrata API, no key needed):
+
+- `mavg-96ck` Site Plan Cases: the earliest public step. Every commercial or multifamily project that builds on a site files a site plan before it can get a building permit. It names the owner and the applicant (usually the civil engineer), each with a phone number. It states no size or cost.
+- `3syk-w9eu` Issued Construction Permits: building permits (BP) with valuation, floor area, housing units and floors, the general contractor with phone, and the electrical, mechanical and plumbing permits (EP, MP, PP) with each trade contractor and phone. A trade permit has the building permit's number with a different suffix (`2026-012345 BP` / `2026-012345 EP`).
+
+Refresh (needs network access to `data.austintexas.gov`):
+
+```
+python3 pull_austin.py     # building permits issued in the last 180 days; site plans filed in the last 365
+python3 build.py
+```
+
+`pull_austin.py` writes `data/austin.json`, one project per property (Travis Central Appraisal District id):
+
+- **Permitted projects.** Building permits for new buildings, additions, shells and remodels with $500,000+ valuation, 5,000+ sq ft or 5+ homes. Several permits on one property (buildings, phases) are added together. If the property had a site plan filed before the permit was applied for (up to 5 years back), the project keeps its owner and engineer.
+- **Site plans with no building permit yet.** Site plans for buildings and site work (not extensions, boat docks or utility lines) filed in the last year. These are the early leads; they have no dollar figure until a permit states one.
+
+Only projects inside the ten council districts are kept (the city's extraterritorial jurisdiction is left out). Set `AUSTIN_APP_TOKEN` to avoid rate limits.
+
+How the Austin page differs from NYC:
+
+- **Stage.** Site plan filed (intake and completeness check), in review, approved, building permit issued, finaled.
+- **Contacts.** Phone numbers come with the records: owner and engineer from the site plan, GC and permit applicant from the building permit, each trade contractor from the trade permits. When the selected trade's permit is already pulled, the project page says so.
+- **Value.** The permit's stated valuation; where there is none, floor area x cost per sq ft (default $300, scaled 75% for houses and 115% for 7+ stories).
+- **Public work.** City, school district, county, state, university and other public owners are cut, as are site plans for public/civic land use.
+
+Source files: `src/austin_body.html`, `src/austin_script.js` (placeholder `__AUSTIN__`).

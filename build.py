@@ -1,12 +1,16 @@
-"""Build the Contract Connect site from src/. Run: python3 build.py
+"""Build the Contract Connect site from src/. Run: python3 build.py [--site DIR]
+(--site also copies the pages to publish into DIR; the daily GitHub job publishes that folder)
 
-Pages (written to the repo root and published by the daily GitHub job; new pages must also be added to the
-copy step in .github/workflows/refresh.yml):
+Pages (written to the repo root and published by the daily GitHub job; a new page must also be added to the
+"pages" list at the bottom of this file):
   index.html        public landing page
   login.html        sign up, log in, password reset
-  areas.html        pick towns and boroughs
+  areas.html        pick towns, boroughs and districts
   westchester.html  Westchester app (County Planning Board referrals)
   nyc.html          NYC app (Department of Buildings filings)
+  austin.html       Austin app (site plans and building permits)
+
+Regions listed in "hidden_regions" in site_config.json are not built or published, and drop out of the menus.
   privacy.html, terms.html, accessibility.html   legal pages (contact email from site_config.json)
   404.html          page-not-found, served by GitHub Pages for any missing address
   cc.js, cc.css     shared sign-in code and styles
@@ -15,7 +19,7 @@ copy step in .github/workflows/refresh.yml):
 No project data goes into these files. The app pages load it after sign-in from Supabase, which returns only the
 areas the user picked (see supabase/schema.sql and push_supabase.py). Supabase settings come from site_config.json.
 """
-import base64, hashlib, json, re
+import base64, hashlib, json, re, shutil, sys
 from pathlib import Path
 R = Path(__file__).parent
 SRC = R / "src"
@@ -32,7 +36,7 @@ SITE = "https://rezcagroup.github.io/contract-connect/"
 # Link previews (texts, Slack, social posts) for the landing page.
 SHARE = ('<meta property="og:type" content="website">\n<meta property="og:site_name" content="Contract Connect">\n'
          '<meta property="og:title" content="Contract Connect: find the job before everyone else bids it">\n'
-         '<meta property="og:description" content="Early private construction leads for Westchester and NYC, sized for your trade, with who to call.">\n'
+         '<meta property="og:description" content="Early private construction leads for New York City and Austin, sized for your trade, with who to call.">\n'
          f'<meta property="og:url" content="{SITE}">\n<meta property="og:image" content="{SITE}assets/og-image.png">\n'
          '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
          '<meta name="twitter:card" content="summary_large_image">\n')
@@ -77,6 +81,10 @@ def app(out, title, body, script, region, swaps):
 
 
 cfg = json.loads((R / "site_config.json").read_text())
+HIDDEN = [r for r in cfg.get("hidden_regions", []) if r in ("wc", "nyc", "atx")]
+APPS = {"nyc": "nyc.html", "atx": "austin.html", "wc": "westchester.html"}
+if len(HIDDEN) == len(APPS):
+    raise SystemExit("site_config.json hides every region; leave at least one out of hidden_regions.")
 url, key = cfg.get("supabase_url", "").strip(), cfg.get("supabase_publishable_key", "").strip()
 def is_secret(k):
     if k.startswith("sb_secret_"):
@@ -112,23 +120,48 @@ if is_secret(key):
     raise SystemExit("site_config.json holds a SECRET key. Use the publishable (anon) key; the secret key belongs only in GitHub secrets.")
 if not (url and key):
     print("Note: site_config.json has no Supabase URL/key yet; sign-in pages will say accounts aren't switched on.")
-write("cc.js", (SRC / "cc.js").read_text().replace("__SB_URL__", url).replace("__SB_KEY__", key))
+write("cc.js", (SRC / "cc.js").read_text().replace("__SB_URL__", url).replace("__SB_KEY__", key)
+      .replace("__HIDDEN__", json.dumps(HIDDEN)))
 write("cc.css", (SRC / "cc.css").read_text())
 write("ccmap.js", (SRC / "ccmap.js").read_text())
 landing = (SRC / "landing.html").read_text()
-# The landing page lists every Westchester area customers can pick (from the county map; public names only).
-landing = landing.replace("__WC_TOWNS__", json.dumps(sorted(SHAPES.get("wc", {}))))
+# The landing page lists every area customers can pick in the regions not hidden (from the maps; public names only).
+AREA_GROUPS = {
+    "nyc": ("New York City", "5 boroughs", ["Manhattan", "Brooklyn", "Queens", "The Bronx", "Staten Island"]),
+    "atx": ("Austin, Texas", "10 city council districts", [f"District {n}" for n in range(1, 11)]),
+    "wc": ("Westchester County", "all 45 cities, towns and villages", sorted(SHAPES.get("wc", {}))),
+}
+landing = landing.replace("__AREA_GROUPS__", "\n".join(
+    f'      <h3>{t} <span class="count">{c}</span></h3>\n      <div class="chips" style="margin:10px 0 28px">'
+    + "".join(f'<span class="chip">{a}</span>' for a in areas) + "</div>"
+    for r, (t, c, areas) in AREA_GROUPS.items() if r not in HIDDEN))
 write("index.html", site_page(landing, SHARE))
 for page in ("privacy.html", "terms.html", "accessibility.html", "404.html"):
     write(page, site_page((SRC / page).read_text()))
 for page in ("login.html", "areas.html"):
     write(page, (SRC / page).read_text().replace("<!--CC_HEAD-->", CC_HEAD).replace("__CONTACT_LINK__", CONTACT_LINK))
-app("westchester.html", "Westchester · Contract Connect", "body.html", "script.js", "wc", [
+if "wc" not in HIDDEN:
+  app("westchester.html", "Westchester · Contract Connect", "body.html", "script.js", "wc", [
     ("const RAW = __DATA__;", "const RAW = D.RAW;"), ("const CONTACTS = __CONTACTS__;", "const CONTACTS = D.CONTACTS;"),
     ("const ATT = __ATT__;", "const ATT = D.ATT;"), ("const TEAM = __TEAM__;", "const TEAM = D.TEAM;"),
     ("const EV = __EV__;", "const EV = D.EV;"), ("const PERMITS = __PERMITS__;", "const PERMITS = D.PERMITS;")])
-app("nyc.html", "New York City · Contract Connect", "nyc_body.html", "nyc_script.js", "nyc", [
+if "nyc" not in HIDDEN:
+  app("nyc.html", "New York City · Contract Connect", "nyc_body.html", "nyc_script.js", "nyc", [
     ("const SRC = __NYC__;", "const SRC = D.NYC;"),
     # The borough buttons show only the boroughs this user picked.
     ("const BOROS = ['Manhattan','Brooklyn','Queens','Bronx','Staten Island'];",
      "const BOROS = ['Manhattan','Brooklyn','Queens','Bronx','Staten Island'].filter(b=>D.areas.includes(b));")])
+if "atx" not in HIDDEN:
+  app("austin.html", "Austin · Contract Connect", "austin_body.html", "austin_script.js", "atx", [
+    ("const SRC = __AUSTIN__;", "const SRC = D.SRC;")])
+
+# The published site: shared files, the landing, sign-in and legal pages, and the app of every region not hidden.
+if "--site" in sys.argv:
+    out = R / sys.argv[sys.argv.index("--site") + 1]
+    out.mkdir(exist_ok=True)
+    pages = ["index.html", "login.html", "areas.html", "privacy.html", "terms.html", "accessibility.html", "404.html",
+             "cc.js", "cc.css", "ccmap.js"] + [p for r, p in APPS.items() if r not in HIDDEN]
+    for p in pages:
+        shutil.copy(R / p, out / p)
+    shutil.copytree(R / "assets", out / "assets", dirs_exist_ok=True)
+    print("Copied", len(pages), "pages and assets/ to", out)

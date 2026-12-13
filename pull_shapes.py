@@ -1,13 +1,15 @@
-"""Download and simplify the outline shapes for the maps. Run rarely (boundaries hardly change): python3 pull_shapes.py
+"""Download and simplify the outline shapes for the maps. Run rarely (boundaries hardly change): python3 pull_shapes.py [region ...]
+(name regions, e.g. "python3 pull_shapes.py atx", to refresh only those and keep the rest of data/shapes.json)
 
 Sources (public, no key):
   NYC   Borough Boundaries, clipped to the shoreline, NYC Open Data dataset gthc-hcne
   Westchester  Municipal Boundaries, Westchester County GIS (all 45 cities, towns and villages;
         a town's polygon excludes its villages, and the names match the referral data, e.g. "Ossining Village")
-Writes data/shapes.json: {"nyc": {"Brooklyn": [[ring, ...], ...]}, "wc": {...}} with rings as [[lng, lat], ...],
+  Austin  City of Austin Council District Boundaries, Austin Open Data dataset w3v2-cj58 ("District 1" to "District 10")
+Writes data/shapes.json: {"nyc": {"Brooklyn": [[ring, ...], ...]}, "wc": {...}, "atx": {...}} with rings as [[lng, lat], ...],
 simplified to about 40 m and rounded to 5 decimals (about 1 m), small islands dropped. build.py puts it in the pages.
 """
-import json, math, urllib.request
+import json, math, sys, urllib.request
 from pathlib import Path
 
 R = Path(__file__).parent
@@ -15,6 +17,7 @@ SOURCES = {
     "nyc": ("https://data.cityofnewyork.us/resource/gthc-hcne.geojson", "boroname"),
     "wc": ("https://giswww.westchestergov.com/arcgis/rest/services/MunicipalBoundaries/MapServer/0/query"
            "?where=1%3D1&outFields=NAME&outSR=4326&f=geojson", "NAME"),
+    "atx": ("https://data.austintexas.gov/resource/w3v2-cj58.geojson", "district_name"),
 }
 TOL = 0.0004          # simplification tolerance in degrees of latitude (~40 m)
 MIN_AREA = 2e-6       # drop islands smaller than this (square degrees, ~0.02 sq km)
@@ -60,8 +63,12 @@ def polygons(geom):
 
 
 def main():
-    out = {}
+    path = R / "data" / "shapes.json"
+    only = sys.argv[1:]
+    out = json.loads(path.read_text()) if only and path.exists() else {}
     for region, (url, field) in SOURCES.items():
+        if only and region not in only:
+            continue
         shapes, npts = {}, 0
         for f in fetch(url)["features"]:
             name, geom = f["properties"][field], f["geometry"]
@@ -81,7 +88,6 @@ def main():
                     npts += sum(len(r) for r in rings)
         out[region] = dict(sorted(shapes.items()))
         print(f"{region}: {len(shapes)} areas, {npts} points")
-    path = R / "data" / "shapes.json"
     path.write_text(json.dumps(out, separators=(",", ":")))
     print("Wrote", path, path.stat().st_size, "bytes")
 

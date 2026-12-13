@@ -11,3 +11,6 @@ Thumbs.db
 # Local secrets (the Supabase secret key belongs only in GitHub secrets)
 .env
 .env.*
+
+# Local copies of the published site (build.py --site)
+_site*/
