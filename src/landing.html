@@ -73,8 +73,10 @@ section{padding:64px 0}
 
 /* Card grids */
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid3.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1100px){.grid3.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media (max-width:860px){.grid3,.grid2{grid-template-columns:1fr}}
+@media (max-width:860px){.grid3,.grid3.four,.grid2{grid-template-columns:1fr}}
 .box{padding:22px;transition:transform .35s var(--ease),border-color .35s var(--ease)}
 .box:hover{transform:translateY(-2px);border-color:var(--line-2)}
 .box .n{font:500 var(--t-s) var(--mono);color:var(--accent-text);margin-bottom:22px}
@@ -175,11 +177,12 @@ details p{color:var(--mute);margin:10px 0 0;max-width:70ch}
 
   <section id="how">
     <div class="wrap">
-      <h2>Three steps to a call list</h2>
-      <div class="grid3" style="margin-top:24px">
+      <h2>Four steps to a call list</h2>
+      <div class="grid3 four" style="margin-top:24px">
         <div class="box glass-p"><div class="n">01</div><h3>Sign up</h3><p>Create an account in under a minute with your email.</p></div>
-        <div class="box glass-p"><div class="n">02</div><h3>Pick your areas</h3><p>Toggle the NYC boroughs and Austin districts you actually work in. Change them any time.</p></div>
-        <div class="box glass-p"><div class="n">03</div><h3>Work the list</h3><p>New projects show up every morning, sized for your trade, with the team, their phone numbers where public, and an email you can send.</p></div>
+        <div class="box glass-p"><div class="n">02</div><h3>Pick your cities</h3><p>Turn on New York City, Austin, or both. Your account is set to every area in them.</p></div>
+        <div class="box glass-p"><div class="n">03</div><h3>Narrow it down</h3><p>Keep only the boroughs and districts you actually work in. Change them any time.</p></div>
+        <div class="box glass-p"><div class="n">04</div><h3>Work the list</h3><p>New projects show up every morning, sized for your trade, with the team, their phone numbers where public, and an email you can send.</p></div>
       </div>
     </div>
   </section>

@@ -74,7 +74,7 @@
     $('#t-signup').classList.toggle('on', m==='signup'); $('#t-login').classList.toggle('on', m==='login');
     $('#t-signup').setAttribute('aria-selected', m==='signup'); $('#t-login').setAttribute('aria-selected', m==='login');
     $('#a-title').textContent = m==='signup' ? 'Create your account' : 'Welcome back';
-    $('#a-sub').textContent = m==='signup' ? 'Then pick the areas you work in.' : 'Log in to see your call list.';
+    $('#a-sub').textContent = m==='signup' ? 'Step 1 of 3. Next you pick your cities, then the areas in them.' : 'Log in to see your call list.';
     $('#a-go').textContent = m==='signup' ? 'Create account' : 'Log in';
     $('#pw').autocomplete = m==='signup' ? 'new-password' : 'current-password';
     $('#forgot-row').classList.toggle('hide', m==='signup');
