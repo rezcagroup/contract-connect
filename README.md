@@ -1,6 +1,6 @@
 # Contract Connect
 
-Early construction leads for New York City, San Francisco and Austin, Texas (Westchester County is built but hidden for now; see "Hiding a region"). Public landing page, sign-up, each user picks the boroughs, districts and towns they work in, then sees the call lists, project pages and trade estimates for those areas only.
+Early construction leads for New York City, Chicago, San Francisco and Austin, Texas (Westchester County is built but hidden for now; see "Hiding a region"). Public landing page, sign-up, each user picks the boroughs, districts and towns they work in, then sees the call lists, project pages and trade estimates for those areas only.
 
 ## Pages
 
@@ -12,17 +12,18 @@ Early construction leads for New York City, San Francisco and Austin, Texas (Wes
 | `nyc.html` | NYC app: Department of Buildings filings |
 | `austin.html` | Austin app: site plans and building permits |
 | `sf.html` | San Francisco app: Department of Building Inspection filings |
+| `chicago.html` | Chicago app: Department of Buildings permits |
 | `westchester.html` | Westchester app: County Planning Board referrals (hidden for now) |
 
 ## Hiding a region
 
-`"hidden_regions"` in `site_config.json` lists regions to hide: `wc` (Westchester), `nyc`, `atx` (Austin), `sf` (San Francisco). Westchester is hidden for now. A hidden region's page is not built or published, it drops out of the menus, the area picker, the landing page and sign-in routing, and the daily job skips its pull and upload. Its code and data stay in the repo, its rows already in Supabase are left alone, and users keep the areas they picked there (saving the area picker doesn't drop them). To bring it back, take it out of the list and push to `main`.
+`"hidden_regions"` in `site_config.json` lists regions to hide: `wc` (Westchester), `nyc`, `atx` (Austin), `sf` (San Francisco), `chi` (Chicago). Westchester is hidden for now. A hidden region's page is not built or published, it drops out of the menus, the area picker, the landing page and sign-in routing, and the daily job skips its pull and upload. Its code and data stay in the repo, its rows already in Supabase are left alone, and users keep the areas they picked there (saving the area picker doesn't drop them). To bring it back, take it out of the list and push to `main`.
 
 Sources are in `src/`; `python3 build.py` writes the pages above plus `cc.js` and `cc.css`. **The built pages contain no project data.** After sign-in, the app pages load data from Supabase, and the database returns only rows in the areas the user picked.
 
 ## Map and trades
 
-- **Map** (`src/ccmap.js`, used by both apps): town and borough outlines, the user's areas lit up, one circle per project sized by the estimate for the user's trades (orange = call list, gray = filtered out). Zoom with the +/− buttons, Ctrl/⌘ + scroll, a double-click or two fingers; drag to move; click a town or borough to zoom to it. Outlines are in `data/shapes.json`, made by `python3 pull_shapes.py` from NYC Open Data (borough boundaries), Westchester County GIS (municipal boundaries) and Austin Open Data (council districts) and DataSF (supervisor districts). Boundaries rarely change, so run it only if they do.
+- **Map** (`src/ccmap.js`, used by both apps): town and borough outlines, the user's areas lit up, one circle per project sized by the estimate for the user's trades (orange = call list, gray = filtered out). Zoom with the +/− buttons, Ctrl/⌘ + scroll, a double-click or two fingers; drag to move; click a town or borough to zoom to it. Outlines are in `data/shapes.json`, made by `python3 pull_shapes.py` from NYC Open Data (borough boundaries), Westchester County GIS (municipal boundaries) and Austin Open Data (council districts) DataSF (supervisor districts) and the Chicago Data Portal (community areas). Boundaries rarely change, so run it only if they do.
 - **Trades**: each account can sell several trades. Estimates, tables and emails add up the selected trades; with one trade everything reads as before. Users pick trades at sign-up (on the areas page) and switch them with the "Selling" menu in the apps. They are saved in `profiles.trades` (add the column with `supabase/2026-11-add-trades.sql` on a database set up before this change).
 
 ## How access works
@@ -48,12 +49,13 @@ To look up a user or switch off someone's access: Supabase **Table Editor -> pro
 
 # Data sources and the two apps
 
-Four pages, same idea: find private construction jobs at the earliest public moment, size each trade's slice, and show who to contact.
+Five pages, same idea: find private construction jobs at the earliest public moment, size each trade's slice, and show who to contact.
 
 - `westchester.html`: Westchester County, from County Planning Board referrals (described below; hidden for now).
 - `nyc.html`: New York City's five boroughs, from Department of Buildings filings (see "NYC").
 - `austin.html`: Austin's ten council districts, from site plans and building permits (see "Austin").
-- `sf.html`: San Francisco's eleven supervisor districts, from Department of Building Inspection filings (see "San Francisco" at the end).
+- `sf.html`: San Francisco's eleven supervisor districts, from Department of Building Inspection filings (see "San Francisco").
+- `chicago.html`: Chicago's 77 community areas, from Department of Buildings permits (see "Chicago" at the end).
 
 New cities are added only where the city publishes its permit filings as a live, daily-updated API, as NYC does.
 
@@ -113,7 +115,7 @@ There is no automated lookup: citysquared.com blocks automated browsers, so perm
 
 ## Automatic refresh
 
-`.github/workflows/refresh.yml` runs every morning at 10:17 UTC (about 5 to 6 am New York), on every push to `main`, and on demand from the Actions tab. It pulls fresh NYC filings (`pull_nyc.py`), Austin site plans and permits (`pull_austin.py`), San Francisco filings (`pull_sf.py`) and, unless Westchester is hidden, Westchester referrals (`pull_westchester.py`), uploads them to Supabase, rebuilds the pages and publishes them to GitHub Pages at https://rezcagroup.github.io/contract-connect/. Nothing is committed back; the fresh data goes only to the published site. If the county service is down, the Westchester page is published from the data already in the repo. Running the pull scripts by hand and committing is only needed to update the copies in the repo.
+`.github/workflows/refresh.yml` runs every morning at 10:17 UTC (about 5 to 6 am New York), on every push to `main`, and on demand from the Actions tab. It pulls fresh NYC filings (`pull_nyc.py`), Austin site plans and permits (`pull_austin.py`), San Francisco filings (`pull_sf.py`), Chicago permits (`pull_chicago.py`) and, unless Westchester is hidden, Westchester referrals (`pull_westchester.py`), uploads them to Supabase, rebuilds the pages and publishes them to GitHub Pages at https://rezcagroup.github.io/contract-connect/. Nothing is committed back; the fresh data goes only to the published site. If the county service is down, the Westchester page is published from the data already in the repo. Running the pull scripts by hand and committing is only needed to update the copies in the repo.
 
 ## Estimates
 
@@ -212,3 +214,27 @@ How the San Francisco page differs from NYC:
 - **Public work.** DBI doesn't publish owners, so public work is cut where the description or the firms name a public agency.
 
 Source files: `src/sf_body.html`, `src/sf_script.js` (placeholder `__SF__`).
+
+## Chicago
+
+`chicago.html` is built from the City of Chicago Data Portal (Socrata API, no key needed):
+
+- `ydr8-5enu` Building Permits: every permit the Department of Buildings issues, with the reported cost, the work description, community area, ward and property PIN, and up to 15 contacts (owner, architect, general contractor, electrical, plumbing, HVAC and masonry contractors, expediter), each with a city. No floor area, no phone numbers.
+- `igwz-8jzy` Boundaries - Community Areas: the names and outlines of the 77 community areas, which users pick as their areas.
+
+Refresh (needs network access to `data.cityofchicago.org`):
+
+```
+python3 pull_chicago.py    # last 180 days; pass a number for a different window
+python3 build.py
+```
+
+`pull_chicago.py` keeps new construction, renovation/alteration and express permits issued in the window with $500,000+ reported cost or 5+ new homes, groups permits at one address into one project (taking the largest cost, since phases repeat it), reads stories and units from the description where stated, and writes `data/chicago.json`. Set `CHICAGO_APP_TOKEN` to avoid rate limits.
+
+How the Chicago page differs from NYC:
+
+- **Later stage.** Chicago publishes permits once issued, not while in review. Stage is permit issued, under inspection, complete.
+- **The whole team is named.** Owner, architect, GC and the electrical, plumbing, HVAC and masonry contractors are usually on the permit. Each row shows whether the selected trade is still open (no contractor of that trade on the permit) or already named, and the project page warns when it's named. Trades the city doesn't list (concrete, framing, site work, roofing, windows, painting) are always open.
+- **Areas.** 77 community areas; the app shows a dropdown instead of buttons when a user has more than six.
+
+Source files: `src/chicago_body.html`, `src/chicago_script.js` (placeholder `__CHICAGO__`).

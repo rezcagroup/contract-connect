@@ -1,6 +1,6 @@
-"""Upload the Westchester, NYC, Austin and San Francisco data to Supabase, where signed-in users can read only the areas they picked.
+"""Upload the Westchester, NYC, Austin, San Francisco and Chicago data to Supabase, where signed-in users can read only the areas they picked.
 
-Run after pull_westchester.py / pull_nyc.py / pull_austin.py / pull_sf.py:  python3 push_supabase.py
+Run after pull_westchester.py / pull_nyc.py / pull_austin.py / pull_sf.py / pull_chicago.py:  python3 push_supabase.py
 Regions listed in "hidden_regions" in site_config.json are skipped: their rows already in Supabase are left as they are.
 Needs two environment variables (in GitHub they are repository secrets):
   SUPABASE_URL         e.g. https://abcd1234.supabase.co
@@ -9,9 +9,9 @@ Without them it prints a note and exits without error, so the rest of the daily 
 
 Tables (see supabase/schema.sql):
   projects   one row per referral / filing / project: region, id, area ('wc:<town>', 'nyc:<borough>' or
-             'atx:District <n>', 'sf:District <n>'), payload
+             'atx:District <n>', 'sf:District <n>', 'chi:<community area>'), payload
   area_info  town contacts, keyed by area
-  meta       NYC, Austin and San Francisco pull info, and the list of areas with project counts for the area picker
+  meta       NYC, Austin, San Francisco and Chicago pull info, and the list of areas with project counts for the area picker
 Each run stamps its rows with a run id, then deletes rows of that region left over from older runs.
 """
 import json, os, sys, time, urllib.request, urllib.error, urllib.parse
@@ -101,21 +101,22 @@ def nyc():
     return counts
 
 
-def districts(region, file, label):
-    """Austin and San Francisco: one row per project, keyed by "District <n>"; pull info goes to meta under the region."""
+def districts(region, file, label, key="dist"):
+    """Austin, San Francisco and Chicago: one row per project, keyed by its district or community area (row[key]);
+    pull info goes to meta under the region."""
     src = load(file, {})
     rows = src.get("rows", [])
     if not rows:
         print(f"{label}: no rows in data/{file}, skipped")
         return {}
-    projects = [{"region": region, "id": r["id"], "area": region + ":" + r["dist"], "payload": r, "run": RUN} for r in rows]
+    projects = [{"region": region, "id": r["id"], "area": region + ":" + r[key], "payload": r, "run": RUN} for r in rows]
     upsert("projects", projects, "region,id")
     api("DELETE", f"projects?region=eq.{region}&run=neq.{RUN}")
     upsert("meta", [{"key": region, "payload": {k: v for k, v in src.items() if k != "rows"}}], "key")
     counts = {}
     for r in rows:
-        counts[r["dist"]] = counts.get(r["dist"], 0) + 1
-    print(f"{label}: {len(projects)} projects in {len(counts)} districts")
+        counts[r[key]] = counts.get(r[key], 0) + 1
+    print(f"{label}: {len(projects)} projects in {len(counts)} areas")
     return counts
 
 
@@ -127,6 +128,7 @@ def main():
     nyc_counts = nyc() if "nyc" not in HIDDEN else {}
     atx_counts = districts("atx", "austin.json", "Austin") if "atx" not in HIDDEN else {}
     sf_counts = districts("sf", "sf.json", "San Francisco") if "sf" not in HIDDEN else {}
+    chi_counts = districts("chi", "chicago.json", "Chicago", key="area") if "chi" not in HIDDEN else {}
     # The area picker's list: every area on the county map (43 areas covering all 45 municipalities), so people can
     # pick a town before its next project is filed. Towns with no current projects show 0.
     towns = sorted(set(wc_counts) | set(load("contacts.json", {})) | set(load("shapes.json", {}).get("wc", {})))
@@ -137,8 +139,10 @@ def main():
         "nyc": [{"area": "nyc:" + b, "name": b, "count": nyc_counts.get(b, 0)} for b in boros],
         "atx": [{"area": "atx:" + d, "name": d, "count": atx_counts.get(d, 0)} for d in dists],
         "sf": [{"area": "sf:" + d, "name": d, "count": sf_counts.get(d, 0)} for d in (f"District {n}" for n in range(1, 12))],
+        # All 77 community areas from the map, so people can pick one before its next permit.
+        "chi": [{"area": "chi:" + a, "name": a, "count": chi_counts.get(a, 0)} for a in sorted(set(chi_counts) | set(load("shapes.json", {}).get("chi", {})))],
     }
-    if wc_counts or nyc_counts or atx_counts or sf_counts:
+    if wc_counts or nyc_counts or atx_counts or sf_counts or chi_counts:
         upsert("meta", [{"key": "areas", "payload": areas}], "key")
     print("Uploaded to", urllib.parse.urlparse(URL).netloc)
 

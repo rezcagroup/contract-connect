@@ -7,7 +7,8 @@ Sources (public, no key):
         a town's polygon excludes its villages, and the names match the referral data, e.g. "Ossining Village")
   Austin  City of Austin Council District Boundaries, Austin Open Data dataset w3v2-cj58 ("District 1" to "District 10")
   San Francisco  Current Supervisor Districts, DataSF dataset cqbw-m5m3 (named "District 1" to "District 11")
-Writes data/shapes.json: {"nyc": {"Brooklyn": [[ring, ...], ...]}, "wc": {...}, "atx": {...}, "sf": {...}} with rings as [[lng, lat], ...],
+  Chicago  Boundaries - Community Areas, Chicago Data Portal dataset igwz-8jzy (the 77 community areas, title case)
+Writes data/shapes.json: {"nyc": {"Brooklyn": [[ring, ...], ...]}, "wc": {...}, "atx": {...}, "sf": {...}, "chi": {...}} with rings as [[lng, lat], ...],
 simplified to about 40 m and rounded to 5 decimals (about 1 m), small islands dropped. build.py puts it in the pages.
 """
 import json, math, sys, urllib.request
@@ -20,8 +21,9 @@ SOURCES = {
            "?where=1%3D1&outFields=NAME&outSR=4326&f=geojson", "NAME"),
     "atx": ("https://data.austintexas.gov/resource/w3v2-cj58.geojson", "district_name"),
     "sf": ("https://data.sf.gov/resource/cqbw-m5m3.geojson", "sup_dist"),
+    "chi": ("https://data.cityofchicago.org/resource/igwz-8jzy.geojson", "community"),
 }
-NAME = {"sf": lambda v: f"District {int(float(v))}"}  # how a region's area names are written, where the source differs
+NAME = {"sf": lambda v: f"District {int(float(v))}", "chi": lambda v: " ".join(w.capitalize() for w in v.split())}  # how a region's area names are written, where the source differs
 TOL = 0.0004          # simplification tolerance in degrees of latitude (~40 m)
 MIN_AREA = 2e-6       # drop islands smaller than this (square degrees, ~0.02 sq km)
 
