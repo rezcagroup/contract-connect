@@ -91,6 +91,8 @@ The account bar shows only the cities a user picked (cities are chosen once, at 
 
 New cities are added only where the city publishes its permit filings as a live, daily-updated API, as NYC does.
 
+The landing page's city list, city counts and "before the permit" cities come from `AREA_GROUPS` and `CITY_INFO` in `build.py` (region, whether the records show projects before the permit is issued, the records used, and who they name). A new city needs a line in both; the build stops if `CITY_INFO` is missing one.
+
 ## Westchester
 
 A single-page lead tool built from Westchester County Planning Board referrals. Every town in the county must send bigger land-use cases (site plans with 5,000+ sq ft of floor area, or 10,000+ sq ft of land disturbance) to the County Planning Board, so the referral list is a county-wide feed of new construction projects, months before a building permit.

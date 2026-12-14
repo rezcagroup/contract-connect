@@ -58,7 +58,7 @@ SITE = "https://rezcagroup.github.io/contract-connect/"
 # Link previews (texts, Slack, social posts) for the landing page.
 SHARE = ('<meta property="og:type" content="website">\n<meta property="og:site_name" content="Contract Connect">\n'
          '<meta property="og:title" content="Contract Connect: find the job before everyone else bids it">\n'
-         '<meta property="og:description" content="Early private construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge, Denver, Fort Worth, Louisville, Columbus and Minneapolis, sized for your trade, with who to call.">\n'
+         '<meta property="og:description" content="Early private construction leads in __CITY_COUNT__ US cities, from New York to Los Angeles, sized for your trade, with who to call.">\n'
          f'<meta property="og:url" content="{SITE}">\n<meta property="og:image" content="{SITE}assets/og-image.png">\n'
          '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
          '<meta name="twitter:card" content="summary_large_image">\n')
@@ -177,10 +177,65 @@ AREA_GROUPS = {
     "mpls": ("Minneapolis", "13 wards", [f"Ward {n}" for n in range(1, 14)]),
     "wc": ("Westchester County", "all 45 cities, towns and villages", sorted(SHAPES.get("wc", {}))),
 }
-landing = landing.replace("__AREA_GROUPS__", "\n".join(
-    f'      <h3>{t} <span class="count">{c}</span></h3>\n      <div class="chips" style="margin:10px 0 28px">'
-    + "".join(f'<span class="chip">{a}</span>' for a in areas) + "</div>"
-    for r, (t, c, areas) in AREA_GROUPS.items() if r not in HIDDEN))
+# What each city's leads come from, for the landing page's city list: US region, whether its records show a project
+# before the permit is issued (True) or once it is (False), the records used, and who they name.
+CITY_INFO = {
+    "nyc": ("Northeast", True, "Department of Buildings job filings", "Owner, architect or engineer, filing rep, and the GC once a permit is pulled"),
+    "bos": ("Northeast", False, "Approved building permits", "Owner, applicant and trade contractors"),
+    "pgh": ("Northeast", False, "Issued building permits", "Owner's mailing address and trade contractors"),
+    "wc": ("Northeast", True, "County Planning Board referrals", "Developer, architect, engineer and town planning contacts"),
+    "mia": ("Southeast", False, "County building permits as issued", "Owner, architect and contractor with phone"),
+    "orl": ("Southeast", True, "Permit applications from the day processed", "Owner, contractor with phone, and trade contractors"),
+    "ral": ("Southeast", False, "Building permits as issued", "Owner and contractor with phone"),
+    "nash": ("Southeast", True, "Permit applications in plans review", "Permit contact and trade contractors"),
+    "lou": ("Southeast", False, "Active construction permits", "Contractor where named, and trade contractors"),
+    "atx": ("Texas and the Gulf", True, "Site plans, then building permits", "Owner and civil engineer with phones, then the GC and trade contractors"),
+    "sa": ("Texas and the Gulf", True, "Commercial project applications", "Applicant contact, person and company"),
+    "ftw": ("Texas and the Gulf", True, "Permit applications from the day filed", "Owner, often before the permit is issued"),
+    "nola": ("Texas and the Gulf", False, "Issued building permits", "Owner, applicant, contractor and trade contractors"),
+    "btr": ("Texas and the Gulf", False, "Parish building permits as issued", "Owner, applicant and contractor"),
+    "chi": ("Midwest", False, "Department of Buildings permits", "Owner, architect, GC and each trade contractor"),
+    "cin": ("Midwest", False, "Issued building permits", "Contractor and trade contractors"),
+    "cbus": ("Midwest", False, "Building permits as issued", "Applicant and trade contractors"),
+    "mpls": ("Midwest", False, "Building permits as issued", "Owner, contractor and often the architect"),
+    "la": ("West", True, "LADBS permit submissions", "Owner of record from county parcel records"),
+    "sf": ("West", True, "DBI permit applications from the day filed", "Architect, engineer, permit expediter and contractor"),
+    "sea": ("West", True, "Building permit and land use applications", "Owner of record from county parcel records"),
+    "lv": ("West", False, "Building permits as issued", "Owner and applicant"),
+    "mesa": ("West", True, "Building permits from the day opened", "Contractor, often with phone"),
+    "den": ("West", False, "Construction permits as issued", "Owner and contractor"),
+}
+assert set(CITY_INFO) == set(AREA_GROUPS), "every region needs a CITY_INFO line for the landing page"
+SHOWN = [r for r in AREA_GROUPS if r not in HIDDEN]
+SHORT = {"atx": "Austin", "mia": "Miami-Dade", "mesa": "Mesa", "cbus": "Columbus", "wc": "Westchester"}
+short = lambda r: SHORT.get(r, AREA_GROUPS[r][0])
+def and_list(names):
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+EARLY = [r for r in SHOWN if CITY_INFO[r][1]]
+def city_card(r):
+    t, c, areas = AREA_GROUPS[r]
+    _, early, src, who = CITY_INFO[r]
+    stage = ('<span class="tag early">Before the permit</span>' if early else '<span class="tag issued">At permit issue</span>')
+    return (f'        <details class="city"><summary><span class="city-h"><b>{t}</b><span class="city-m">{c}</span></span>{stage}</summary>\n'
+            f'          <dl><dt>Leads from</dt><dd>{src}</dd><dt>Who\'s named</dt><dd>{who}</dd></dl>\n'
+            '          <div class="chips">' + "".join(f'<span class="chip">{a}</span>' for a in areas) + '</div>\n        </details>')
+def region_block(name):
+    rs = sorted((r for r in SHOWN if CITY_INFO[r][0] == name), key=lambda r: AREA_GROUPS[r][0])
+    if not rs:
+        return ""
+    return (f'      <div class="region"><h3>{name} <span class="count">{len(rs)} {"city" if len(rs) == 1 else "cities"}</span></h3>\n'
+            '      <div class="cities">\n' + "\n".join(city_card(r) for r in rs) + "\n      </div></div>")
+REGION_ORDER = ["Northeast", "Southeast", "Texas and the Gulf", "Midwest", "West"]
+assert {v[0] for v in CITY_INFO.values()} <= set(REGION_ORDER)
+CITY_COUNT = str(len(SHOWN))
+landing = (landing.replace("__AREA_GROUPS__", "\n".join(b for b in map(region_block, REGION_ORDER) if b))
+           .replace("__CITY_LIST__", and_list([AREA_GROUPS[r][0] for r in SHOWN]))
+           .replace("__EARLY_LIST__", and_list([short(r) for r in EARLY]))
+           .replace("__EARLY_COUNT__", str(len(EARLY)))
+           .replace("__AREA_COUNT__", str(sum(len(AREA_GROUPS[r][2]) for r in SHOWN)))
+           .replace("__CITY_COUNT__", CITY_COUNT))
+SHARE = SHARE.replace("__CITY_COUNT__", CITY_COUNT)
+FOOTER = FOOTER.replace("__CITY_COUNT__", CITY_COUNT)
 write("index.html", site_page(landing, SHARE))
 for page in ("privacy.html", "terms.html", "accessibility.html", "404.html"):
     write(page, site_page((SRC / page).read_text()))
