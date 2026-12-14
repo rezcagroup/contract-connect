@@ -128,6 +128,19 @@ a.cc-mark.light,.cc-mark.light{color:var(--accent-ink)}
 .cc-bar .sm{display:none}
 /* Many cities: short labels (NYC, LA, SF) so the bar fits. */
 .cc-bar nav.many .lg{display:none}.cc-bar nav.many .sm{display:inline}
+/* The "Cities" menu (more than 4 cities). Positioned against the bar, not the nav, so the nav's phone scrolling doesn't clip it. */
+.cc-bar-in{position:relative}
+.cc-cities>summary{list-style:none;display:flex;align-items:center;font:500 var(--t-m)/1 var(--body);color:var(--mute);padding:10px 12px;border-radius:calc(var(--r-shell) - 8px);cursor:pointer;white-space:nowrap}
+.cc-cities>summary::-webkit-details-marker{display:none}
+.cc-cities>summary:hover,.cc-cities[open]>summary{color:var(--ink);background:var(--hover)}
+.cc-cities.on>summary{color:var(--ink);background:var(--hover);box-shadow:inset 0 0 0 1px var(--line)}
+.cc-cities.on>summary i{background:var(--accent);color:var(--accent-ink)}
+.cc-cities>summary b{font-weight:400;margin-left:6px;font-size:.8em}
+.cc-cities-menu{position:absolute;right:8px;top:calc(100% + 6px);z-index:20;width:min(560px,calc(100vw - 32px));max-height:min(70vh,520px);overflow:auto;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:2px;padding:8px;border-radius:var(--r-shell);
+  background:linear-gradient(var(--glass-solid),var(--glass-solid)),var(--bg);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.35)}  /* opaque: a menu inside the frosted bar cannot blur the page behind it */
+.cc-cities-menu a{display:flex;justify-content:space-between;align-items:center;gap:8px;white-space:nowrap}
+.cc-cities-menu a i{margin-left:0}
 @media (max-width:680px){
   .cc-bar{padding-top:8px}
   .cc-bar .wrap{padding:0 10px}
