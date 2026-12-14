@@ -131,6 +131,7 @@ def main():
     rows = [r for r in query(f"File_Date >= DATE '{since}' AND Permit_Type IN ('Commercial Building Permit','Residential Building Permit') "
                              f"AND Permit_SubType IN ('New','Addition','Remodel')")
             if num(r.get("JobValue")) >= MIN_COST and clean(r.get("Current_Status")) in STAGE]
+    rows = list({clean(r.get("Permit_No")): r for r in reversed(rows)}.values())[::-1]  # one record per permit (the city repeats a few)
     # One project, several building permits (apartment buildings, clubhouse, garages): one row, values added up.
     groups = {}
     for r in rows:
