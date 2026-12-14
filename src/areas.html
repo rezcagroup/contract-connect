@@ -132,9 +132,13 @@
 
   function render(){
     const chosen = REG.filter(k => cities.has(k));
+    // "A, B and C"; and each kind of area named once ("districts, wards and neighborhoods"), not once per city.
+    const list = (xs, w) => xs.length < 2 ? xs.join('') : xs.slice(0,-1).join(', ')+' '+w+' '+xs[xs.length-1];
+    const units = w => { const u = [...new Set(chosen.map(k=>CC.REGIONS[k].unit.replace(/^(council|supervisor|commission|commissioner|Metro Council) /,'')))];
+      return u.length ? list(u, w) : 'areas'; };
     const head = step===1 ? ['Step 2 of 3', 'Pick your cities', 'Turn on every city you take work in. Next you can narrow each one down to the areas you cover.']
-      : step===2 ? ['Step 3 of 3', 'Narrow it down', `Your profile is set to all of ${chosen.map(k=>CC.REGIONS[k].name).join(' and ')}. Turn off any ${chosen.map(k=>CC.REGIONS[k].unit).join(' or ')} you don't work in, and pick what you sell.`]
-      : ['Your account', 'My areas and trades', `Pick the ${chosen.map(k=>CC.REGIONS[k].unit).join(' and ')} you work in and what you sell. Your call list and estimates follow these.`];
+      : step===2 ? ['Step 3 of 3', 'Narrow it down', `Your profile is set to all of ${chosen.length>4 ? `your ${chosen.length} cities` : list(chosen.map(k=>CC.REGIONS[k].name), 'and')}. Turn off any ${units('or')} you don't work in, and pick what you sell.`]
+      : ['Your account', 'My areas and trades', `Pick the ${units('and')} you work in and what you sell. Your call list and estimates follow these.`];
     $('#page').innerHTML = `
       ${step===2 && canGoBack ? '<button type="button" class="back" id="back">← Back to cities</button>' : ''}
       <div class="eyebrow">${head[0]}</div>

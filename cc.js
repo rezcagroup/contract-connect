@@ -139,6 +139,14 @@ async function all(table, cols, filter){
 
 CC.signOut = async () => { await CC.sb.auth.signOut(); location.href = 'index.html'; };
 
+// More than 4 cities don't fit in the bar: one "Cities" menu instead, showing the city you're in and listing the rest.
+function cityMenu(shown, current, n){
+  const cur = shown.find(([k])=>k===current);
+  const label = cur ? `<span class="lg">${cur[1].name}</span><span class="sm">${cur[1].short}</span><i>${n(cur[0])}</i>` : `<span>Cities</span><i>${shown.length}</i>`;
+  const links = shown.map(([k,r])=>`<a href="${r.page}" class="${k===current?'on':''}"${k===current?' aria-current="page"':''}><span>${r.name}</span><i>${n(k)}</i></a>`).join('');
+  return `<details class="cc-cities${cur?' on':''}"><summary aria-label="Your cities">${label}<b aria-hidden="true">▾</b></summary><div class="cc-cities-menu" role="menu">${links}</div></details>`;
+}
+
 // The bar above every app page: brand, the user's cities (only those they picked), Trades & areas, Log out. Phones get the icon and short labels.
 CC.accountBar = (current, profile) => {
   const bar = document.createElement('div');
@@ -147,12 +155,17 @@ CC.accountBar = (current, profile) => {
   const shown = Object.entries(CC.REGIONS).filter(([k])=>n(k)>0||k===current);
   bar.innerHTML = `<div class="wrap cc-bar-in">
     <a class="cc-mark" href="${CC.home(profile)}" aria-label="Contract Connect home"><img class="cc-ic" src="assets/icon.png" alt="" width="512" height="512"><span class="c1">Contract</span><span class="c2">Connect</span></a>
-    <nav class="${shown.length>4?'many':''}">${shown.map(([k,r])=>`<a href="${r.page}" class="${k===current?'on':''}"><span class="lg">${r.name}</span><span class="sm">${r.short}</span><i>${n(k)}</i></a>`).join('')}
+    <nav>${shown.length>4 ? cityMenu(shown, current, n) : shown.map(([k,r])=>`<a href="${r.page}" class="${k===current?'on':''}"><span class="lg">${r.name}</span><span class="sm">${r.short}</span><i>${n(k)}</i></a>`).join('')}
       <a href="areas.html" class="${current==='areas'?'on':''}"><span class="lg">Trades &amp; areas</span><span class="sm">Areas</span></a>
       <button type="button" id="cc-out">Log out</button>${CC.THEME_BTN}</nav></div>`;
   const skip = document.querySelector('.cc-skip');
   skip ? skip.after(bar) : document.body.prepend(bar);
   bar.querySelector('#cc-out').onclick = CC.signOut;
+  const menu = bar.querySelector('.cc-cities');
+  if(menu){
+    document.addEventListener('click', e=>{ if(!menu.contains(e.target)) menu.open = false; });
+    document.addEventListener('keydown', e=>{ if(e.key==='Escape' && menu.open){ menu.open = false; menu.querySelector('summary').focus(); } });
+  }
   CC.themeButton(bar.querySelector('.cc-theme'));
 };
 
