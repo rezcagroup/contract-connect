@@ -16,10 +16,11 @@ CC.ALL_REGIONS = {nyc:{name:'New York City', short:'NYC', page:'nyc.html', unit:
   atx:{name:'Austin', short:'Austin', page:'austin.html', unit:'council districts', one:'council district'},
   sf:{name:'San Francisco', short:'SF', page:'sf.html', unit:'supervisor districts', one:'supervisor district'},
   chi:{name:'Chicago', short:'Chicago', page:'chicago.html', unit:'community areas', one:'community area'},
+  nash:{name:'Nashville', short:'Nashville', page:'nashville.html', unit:'council districts', one:'council district'},
   wc:{name:'Westchester', short:'Westchester', page:'westchester.html', unit:'towns', one:'town'}};
 CC.HIDDEN = __HIDDEN__;
 CC.REGIONS = Object.fromEntries(Object.entries(CC.ALL_REGIONS).filter(([k])=>!CC.HIDDEN.includes(k)));
-CC.ASSUME_KEYS = ['wcl-assume','nyc-assume','atx-assume','sf-assume','chi-assume'];  // each app's saved settings in this browser
+CC.ASSUME_KEYS = ['wcl-assume','nyc-assume','atx-assume','sf-assume','chi-assume','nash-assume'];  // each app's saved settings in this browser
 
 function notReady(){
   document.body.className = 'cc-page';
@@ -216,7 +217,7 @@ CC.boot = async (region, start) => {
       });
       (await all('area_info', 'area,payload', q => q.like('area', 'wc:%'))).forEach(r => D.CONTACTS[r.area.slice(3)] = r.payload);
     } else {
-      // NYC, Austin, San Francisco and Chicago: the pull info lives in meta under the region's key, one row per project in projects.
+      // NYC, Austin, San Francisco, Chicago and Nashville: the pull info lives in meta under the region's key, one row per project in projects.
       D.SRC = Object.assign({pulled:'', since:'', altMinCost:500000, minCost:500000}, await CC.meta(region), {rows: rows.map(r=>r.payload)});
       D.NYC = D.SRC;
     }
