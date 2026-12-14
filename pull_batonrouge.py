@@ -10,7 +10,7 @@ Source (Socrata on data.brla.gov, public, no key needed):
       Electrical, mechanical, plumbing, gas, generator and re-roof permits at the same address are listed as trade
       contractors, and an occupancy permit at the address marks the job as complete.
 
-Kept: new building, addition, remodel and shell build-out permits with $500,000+ project value.
+Kept: new building, addition, remodel and shell build-out permits with $250,000+ project value.
 Rows use the shared format read by src/fl_script.js.
 """
 import datetime, json, re, sys, time, urllib.error, urllib.parse, urllib.request
@@ -20,7 +20,7 @@ from pull_seattle import district_of
 R = Path(__file__).parent
 API = "https://data.brla.gov/resource/7fq7-8j7r.json"
 DAYS = int(sys.argv[1]) if len(sys.argv) > 1 else 180
-MIN_COST = 500000
+MIN_COST = 250000  # lower than most cities ($500K): few large permits here
 KINDS = {"New Building Permit": ["new", "New building", 25], "Existing Bldg - Addition Only": ["reno", "Addition", 12],
          "Existing Bldg - Addition & Remodel (Both)": ["reno", "Addition and remodel", 12],
          "Existing Bldg - Remodel with Addition": ["reno", "Addition and remodel", 12],

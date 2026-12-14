@@ -9,7 +9,7 @@ Source (Louisville Metro ArcGIS on services1.arcgis.com, public, no key needed):
       listed as trade contractors. Names no owner. A permit without a district is placed by its location
       (data/shapes.json "lou", from pull_shapes.py).
 
-Kept: new, addition, alteration and foundation permits (commercial and residential) with $500,000+ project cost.
+Kept: new, addition, alteration and foundation permits (commercial and residential) with $250,000+ project cost.
 Rows use the shared format read by src/fl_script.js.
 """
 import datetime, json, re, sys, time, urllib.error, urllib.parse, urllib.request
@@ -19,7 +19,7 @@ from pull_seattle import district_of
 R = Path(__file__).parent
 LAYER = "https://services1.arcgis.com/79kfd2K6fskCAkyg/arcgis/rest/services/active_construction_permits/FeatureServer/0"
 DAYS = int(sys.argv[1]) if len(sys.argv) > 1 else 180
-MIN_COST = 500000
+MIN_COST = 250000  # lower than most cities ($500K): few large permits here
 KINDS = {"Commercial New": ["new", "New commercial building", 25], "Residential New": ["new", "New house", 15],
          "Commercial Foundation": ["new", "Foundation for a new building", 20], "Commercial Addition": ["reno", "Commercial addition", 12],
          "Residential Addition": ["reno", "Home addition", 12], "Commercial Alteration": ["amend", "Commercial alteration", 10],
