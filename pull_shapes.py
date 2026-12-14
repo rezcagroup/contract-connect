@@ -15,7 +15,9 @@ Sources (public, no key):
   Miami-Dade  County Commission Districts, Miami-Dade GIS ArcGIS service (named "District 1" to "District 13");
         pull_miami.py uses them to place each permit, as Seattle does
   Orlando  City Commissioner Districts, City of Orlando ArcGIS service (named "District 1" to "District 6")
-Writes data/shapes.json: {"nyc": {"Brooklyn": [[ring, ...], ...]}, "wc": {...}, ..., "sea": {...}, "mia": {...}, "orl": {...}} with rings as [[lng, lat], ...],
+  Raleigh  Citizen Advisory Council areas, City of Raleigh ArcGIS service (18 named planning areas, "Five Points",
+        "Midtown" ...); pull_raleigh.py places each permit in one. The council-district layer is not reachable.
+Writes data/shapes.json: {"nyc": {"Brooklyn": [[ring, ...], ...]}, "wc": {...}, ..., "sea": {...}, "mia": {...}, "orl": {...}, "ral": {...}} with rings as [[lng, lat], ...],
 simplified to about 40 m and rounded to 5 decimals (about 1 m), small islands dropped. build.py puts it in the pages.
 """
 import json, math, sys, urllib.request
@@ -38,6 +40,8 @@ SOURCES = {
             "?where=1%3D1&outFields=ID&outSR=4326&f=geojson", "ID"),
     "orl": ("https://services5.arcgis.com/mMuoPCaIYD4wEgDl/arcgis/rest/services/OrlandoPoliticalCommDist/FeatureServer/0/query"
             "?where=1%3D1&outFields=CommissionerDistrictID&outSR=4326&f=geojson", "CommissionerDistrictID"),
+    "ral": ("https://services.arcgis.com/v400IkDOw1ad7Yad/arcgis/rest/services/Raleigh_Citizen_Advisory_Council/FeatureServer/0/query"
+            "?where=1%3D1&outFields=name&outSR=4326&f=geojson", "name"),
 }
 NAME = {"sf": lambda v: f"District {int(float(v))}", "nash": lambda v: f"District {int(float(v))}", "la": lambda v: f"District {int(float(v))}", "sea": lambda v: f"District {int(float(v))}", "mia": lambda v: f"District {int(float(v))}", "orl": lambda v: f"District {int(float(v))}", "chi": lambda v: " ".join(w.capitalize() for w in v.split())}  # how a region's area names are written, where the source differs
 TOL = 0.0004          # simplification tolerance in degrees of latitude (~40 m)

@@ -1,24 +1,27 @@
-// Shared app for cities whose pull scripts write the common row format (pull_miami.py, pull_orlando.py):
+// Shared app for cities whose pull scripts write the common row format (pull_miami.py, pull_orlando.py, pull_raleigh.py):
 //   {id, addr, dist, lat, lng, city, date, applied, issued, stage, status, res, kind:[k,label,weight], use, name, desc,
 //    cost, sqft, units, stories, scope:[...], contacts:[[role, name, phone, detail]], subs:[[trade, company, phone]],
 //    pub, links:[[title, what, url]]}
-// CFG (filled by build.py per city): {key, city, agency, areaWord, nAreas, stages:[...], issuedAt, early}
+// CFG (filled by build.py per city): {key, city, agency, areaWord, nAreas or areas:[...], stages:[...], issuedAt, early,
+//   florida, proRole}. florida: true adds the Florida notes (block construction, wind code, impact windows) to the trade
+//   cards. proRole: the contact role for the second Repeat players table ("Architect"...); none hides that table.
 const CFG = __CFG__;
 const SRC = __FL__;
 const PULLED = SRC.pulled, SINCE = SRC.since;
 const NOW = new Date(), TODAY = Date.UTC(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
 const gsearch = q => "https://www.google.com/search?q="+encodeURIComponent(q);
+const FL = !!CFG.florida;
 const TRADES = {
   gc:{n:'General contractor',s:1,need:'general contracting'},  // s:1 = the full construction cost
-  frame:{n:'Framing & carpentry',s:.08,need:'framing, trusses, sheathing and blocking'},
-  concrete:{n:'Concrete',s:.10,need:'foundations, block walls, tie beams, slabs and site concrete'},
+  frame:{n:'Framing & carpentry',s:FL?.08:.09,need:'framing, trusses, sheathing and blocking'},
+  concrete:{n:'Concrete',s:FL?.10:.08,need:FL?'foundations, block walls, tie beams, slabs and site concrete':'footings, slabs and site concrete'},
   site:{n:'Site work',s:.07,need:'clearing, fill, drainage and utilities'},
-  hvac:{n:'HVAC',s:.11,need:'cooling, heating and ventilation'},
+  hvac:{n:'HVAC',s:FL?.11:.10,need:'cooling, heating and ventilation'},
   elec:{n:'Electrical',s:.09,need:'service, distribution, lighting and low voltage'},
   plumb:{n:'Plumbing',s:.07,need:'domestic water, sanitary, gas, sprinklers and fixtures'},
-  roof:{n:'Roofing',s:.04,need:'roofing, flashing and waterproofing to the wind code'},
-  windows:{n:'Windows & doors',s:.06,need:'impact windows, storefront and exterior doors'},
-  paint:{n:'Painting',s:.03,need:'stucco coatings, interior and exterior painting'}
+  roof:{n:'Roofing',s:FL?.04:.03,need:FL?'roofing, flashing and waterproofing to the wind code':'roofing, flashing and waterproofing'},
+  windows:{n:'Windows & doors',s:FL?.06:.05,need:FL?'impact windows, storefront and exterior doors':'windows, storefront and exterior doors'},
+  paint:{n:'Painting',s:.03,need:FL?'stucco coatings, interior and exterior painting':'interior and exterior painting, coatings and wall finishes'}
 };
 // Trades with their own permit where the city names the contractor (Orlando): the trade name the pull writes.
 const SUBTRADE = {elec:'Electrical', plumb:'Plumbing', hvac:'Mechanical (HVAC)'};
@@ -30,7 +33,10 @@ const tdo = () => isGC() ? 'construction' : tlabel();
 const tcol = () => isGC() ? 'construction value' : tlabel();
 const sideOf = j => { const N=tradeNeeds(j); return A.trades.flatMap(k=>N[k].filter(x=>!/already holds|is the contractor|Permit issued:|still in review/.test(x)).slice(0,A.trades.length>1?1:2)); };
 
-const AREAS = [...Array(CFG.nAreas)].map((_,i)=>'District '+(i+1)).filter(a=>D.areas.includes(a));
+const ALL_AREAS = CFG.areas || [...Array(CFG.nAreas)].map((_,i)=>'District '+(i+1));
+CFG.nAreas = ALL_AREAS.length;
+const AREAS = ALL_AREAS.filter(a=>D.areas.includes(a));
+const AREA_LBL = /district/.test(CFG.areaWord) ? 'District' : 'Area';
 const ALLA = () => AREAS.length===CFG.nAreas ? CFG.city : AREAS.length===1 ? AREAS[0] : AREAS.length<=3 ? AREAS.slice(0,-1).join(', ')+' and '+AREAS[AREAS.length-1] : `your ${AREAS.length} ${CFG.areaWord}s`;
 const WINDOWS = [7,14,30,60,90,180];
 const A = {trades:['concrete'], days:30, area:'', stage:'open', res:'all'};
@@ -117,24 +123,24 @@ function tradeNeeds(j){
     j.gc?`${j.gc[1]} is the contractor on the permit${j.gc[2]?', '+j.gc[2]:''}.`:'No contractor is named yet.',
     j.stage<CFG.issuedAt?'The permit is still in review: the owner may not have bought out the trades.':'Permit issued: the contractor is buying out the trades now.',
     tall?'4+ floors usually means an elevator, sprinklers and a fire-rated stair core.':null ];
-  out.frame=[ isNew&&house?'Florida houses are mostly concrete block with wood roof trusses: roof framing, interior partitions and blocking.':isNew?'Usually a concrete or steel frame: metal-stud partitions, blocking and backing.':`${j.kind.t}: new partitions, soffits, blocking and backing.` ];
-  out.concrete=[ isNew?(foot?`Foundation and slab under a footprint of roughly ${n(foot)} sq ft, plus block walls and tie beams.`:'Foundation, slab, block walls and tie beams.'):'Plan for limited concrete, mostly pads, openings and slab patching.',
+  out.frame=[ isNew&&house?(FL?'Florida houses are mostly concrete block with wood roof trusses: roof framing, interior partitions and blocking.':'Wood-frame house: walls, floor and roof framing, sheathing and blocking.'):isNew&&j.units>=4&&!tall?'Multifamily of this size is usually wood frame: walls, floors, roof trusses and sheathing.':isNew?'Usually a concrete or steel frame: metal-stud partitions, blocking and backing.':`${j.kind.t}: new partitions, soffits, blocking and backing.` ];
+  out.concrete=[ isNew?(foot?`Foundation and slab under a footprint of roughly ${n(foot)} sq ft${FL?', plus block walls and tie beams':''}.`:FL?'Foundation, slab, block walls and tie beams.':'Footings and slab; footprint not stated.'):'Plan for limited concrete, mostly pads, openings and slab patching.',
     has(/pile|caisson/)?'Piles or caissons are mentioned.':null,
     has(/garage|parking|pool/)?'A garage, parking or pool is mentioned.':null ];
-  out.site=[ isNew?'Clearing, fill, drainage and utility connections.':'Little or no site work expected.',
+  out.site=[ isNew?(FL?'Clearing, fill, drainage and utility connections.':'Clearing, grading, erosion control and utility connections.'):'Little or no site work expected.',
     has(/demoli/)?'Demolition is part of the job.':null ];
   out.hvac=[ on('Mechanical (HVAC)'),
-    multi?`${j.units} units: usually a split system per unit, plus corridors and common areas.`:house?'Whole-house cooling and dehumidification.':`Cooling and ventilation for ${j.sqft?n(j.sqft)+' sq ft of ':''}space; Florida loads are cooling-driven.` ];
+    multi?`${j.units} units: usually a split system or heat pump per unit, plus corridors and common areas.`:house?(FL?'Whole-house cooling and dehumidification.':'Whole-house heat pump or furnace and AC.'):`Heating, cooling and ventilation for ${j.sqft?n(j.sqft)+' sq ft of ':''}space${FL?'; Florida loads are cooling-driven':''}.` ];
   out.elec=[ on('Electrical'),
     multi?`New service with ${j.units} unit meters plus a house panel.`:house?'Residential service, likely 200A or more.':`Service and distribution for ${j.sqft?n(j.sqft)+' sq ft':'the space'}.`,
     has(/generator|solar|\bev\b|battery/)?'A generator, solar, EV charging or batteries are mentioned.':null ];
   out.plumb=[ on('Plumbing'),
     multi?`${j.units} kitchens and roughly ${Math.round(j.units*1.3)} bathrooms (est.), plus laundry.`:house?'Full house plumbing: kitchen, baths, laundry.':'Restrooms and fixtures for the space.',
     on('Fire protection'), multi||tall||has(/sprinkler/)?'A sprinkler system is likely required.':null ];
-  out.roof=[ isNew?(foot?`Roughly ${n(foot)} sq ft of roof (about the footprint), built to the Florida wind code.`:'New roof built to the Florida wind code.'):(has(/roof/)?'Roof work is mentioned.':'No roof work stated.') ];
-  out.windows=[ isNew||has(/window|door|impact|storefront|glass/)?'Impact-rated windows and doors (or shutters) are required in this wind zone.':'Exterior openings not stated.',
+  out.roof=[ isNew?(foot?`Roughly ${n(foot)} sq ft of roof (about the footprint)${FL?', built to the Florida wind code':''}.`:FL?'New roof built to the Florida wind code.':'New roof; area not stated.'):(has(/roof/)?'Roof work is mentioned.':'No roof work stated.') ];
+  out.windows=[ FL&&(isNew||has(/window|door|impact|storefront|glass/))?'Impact-rated windows and doors (or shutters) are required in this wind zone.':multi?`Windows for ${j.units} units.`:house&&isNew?'Full window and exterior door package.':has(/window|door|storefront|glass/)?'Window, door or storefront work is mentioned.':'Exterior openings not stated.',
     has(/storefront|retail|restaurant|commercial/)?'Storefront glazing at street level.':null ];
-  out.paint=[ isNew?'Exterior stucco coatings, plus interior drywall: prime, two finish coats, touch-up.':'Patch, prep and repaint after demo and new partitions.' ];
+  out.paint=[ isNew?(FL?'Exterior stucco coatings, plus interior drywall: prime, two finish coats, touch-up.':'New drywall: prime, two finish coats, and touch-up at turnover.'):'Patch, prep and repaint after demo and new partitions.' ];
   for(const k in out) out[k]=out[k].filter(Boolean);
   return out;
 }
@@ -177,10 +183,10 @@ function areabar(){
   const bar=$('#borobar');
   bar.classList.toggle('hide', AREAS.length<2);
   if(AREAS.length<=6){
-    bar.innerHTML='<span class="lbl">District</span>'+[''].concat(AREAS).map(b=>`<button class="tbtn ${b===A.area?'on':''}" data-b="${esc(b)}" aria-pressed="${b===A.area}">${esc(b?b.replace('District ','D'):'All')}</button>`).join('');
+    bar.innerHTML='<span class="lbl">'+AREA_LBL+'</span>'+[''].concat(AREAS).map(b=>`<button class="tbtn ${b===A.area?'on':''}" data-b="${esc(b)}" aria-pressed="${b===A.area}">${esc(b?b.replace('District ','D'):'All')}</button>`).join('');
     bar.querySelectorAll('.tbtn').forEach(b=>b.onclick=()=>{A.area=b.dataset.b;save();areabar();refresh()});
   } else {
-    bar.innerHTML=`<label class="lbl" for="area-sel">District</label><span class="ctl" style="--r:20px;--gap:8px"><select id="area-sel">${[''].concat(AREAS).map(a=>`<option value="${esc(a)}" ${a===A.area?'selected':''}>${esc(a||`All ${AREAS.length} ${CFG.areaWord}s`)}</option>`).join('')}</select></span>`;
+    bar.innerHTML=`<label class="lbl" for="area-sel">${AREA_LBL}</label><span class="ctl" style="--r:20px;--gap:8px"><select id="area-sel">${[''].concat(AREAS).map(a=>`<option value="${esc(a)}" ${a===A.area?'selected':''}>${esc(a||`All ${AREAS.length} ${CFG.areaWord}s`)}</option>`).join('')}</select></span>`;
     $('#area-sel').onchange=e=>{A.area=e.target.value;save();refresh()};
   }
 }
@@ -264,7 +270,8 @@ function people(){
   const group=role=>{const g=new Map();c.forEach(j=>{new Set(j.contacts.filter(x=>x[0]===role).map(x=>x[1])).forEach(k=>{const p=j.contacts.find(x=>x[1]===k);const e=g.get(k)||{name:k,role:role+(p[2]?' · '+p[2]:''),jobs:[]};e.jobs.push(j);g.set(k,e)})});return [...g.values()].filter(e=>e.jobs.length>1).sort((a,b)=>b.jobs.length-a.jobs.length||sum(b.jobs,'tv')-sum(a.jobs,'tv')).slice(0,40)};
   const table=(rows,label)=>'<thead><tr><th>'+label+'</th><th class="num">Jobs on list</th><th class="num">Est. '+esc(tcol())+'</th><th>Projects</th></tr></thead><tbody>'+(rows.map(e=>`<tr><td class="addr">${esc(e.name)}<div class="sub">${esc(e.role)}</div><a class="sub" href="${esc(gsearch(e.name+' '+CFG.city))}" target="_blank" rel="noopener">Look up ↗</a></td><td class="num">${e.jobs.length}</td><td class="num">${fmt$(sum(e.jobs,'tv'))}</td><td>${e.jobs.slice(0,12).map(j=>`<a class="chip" href="#job-${esc(j.id)}">${esc(j.title)}</a>`).join('')}${e.jobs.length>12?`<span class="sub"> +${e.jobs.length-12} more</span>`:''}</td></tr>`).join('')||'<tr><td colspan="4" class="sub">Nobody has more than one job on the current call list. Widen the window.</td></tr>')+'</tbody>';
   $('#ownertable').innerHTML=table(group('Owner'),'Owner or developer');
-  $('#protable').innerHTML=table(group(CFG.key==='mia'?'Architect':'Private plan reviewer'),CFG.key==='mia'?'Architect':'Private plan reviewer');
+  if(CFG.proRole) $('#protable').innerHTML=table(group(CFG.proRole),CFG.proRole);
+  else $('#protable').closest('.panel').classList.add('hide');
   $('#gctable').innerHTML=table(group('Contractor'),'Contractor');
 }
 function shareTable(){
@@ -308,7 +315,7 @@ function jobView(id){
       </dl>
     </div>
     <div style="display:grid;gap:20px">
-      <div class="panel pad"><h3>Every trade on this job</h3><table class="mini"><tbody>${Object.entries(TRADES).map(([k,t])=>`<tr${A.trades.includes(k)?' style="color:var(--accent)"':''}><td>${t.n}</td><td class="num">${fmt$(tradeValue(j,k))}</td></tr>`).join('')}</tbody></table><p class="note">Rule-of-thumb shares of the estimated value on the permit, which is often stated low.</p></div>
+      <div class="panel pad"><h3>Every trade on this job</h3><table class="mini"><tbody>${Object.entries(TRADES).map(([k,t])=>`<tr${A.trades.includes(k)?' style="color:var(--accent)"':''}><td>${t.n}</td><td class="num">${fmt$(tradeValue(j,k))}</td></tr>`).join('')}</tbody></table><p class="note">Rule-of-thumb shares${FL?' for Florida construction':''} of the estimated value on the permit, which is often stated low.</p></div>
       ${same.length?`<div class="panel pad"><h3>Same owner, other jobs</h3>${same.map(s=>`<a class="chip" href="#job-${esc(s.id)}">${esc(s.title)}</a>`).join('')}<p class="note">One relationship, several jobs.</p></div>`:''}
     </div>
   </div>

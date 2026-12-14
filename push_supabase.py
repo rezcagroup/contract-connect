@@ -1,6 +1,6 @@
-"""Upload every region's data (NYC, Austin, San Francisco, Chicago, Nashville, Los Angeles, Seattle, Miami-Dade, Orlando, Westchester) to Supabase, where signed-in users can read only the areas they picked.
+"""Upload every region's data (NYC, Austin, San Francisco, Chicago, Nashville, Los Angeles, Seattle, Miami-Dade, Orlando, Raleigh, Westchester) to Supabase, where signed-in users can read only the areas they picked.
 
-Run after pull_westchester.py / pull_nyc.py / pull_austin.py / pull_sf.py / pull_chicago.py / pull_nashville.py / pull_la.py / pull_seattle.py / pull_miami.py / pull_orlando.py:  python3 push_supabase.py
+Run after pull_westchester.py / pull_nyc.py / pull_austin.py / pull_sf.py / pull_chicago.py / pull_nashville.py / pull_la.py / pull_seattle.py / pull_miami.py / pull_orlando.py / pull_raleigh.py:  python3 push_supabase.py
 Regions listed in "hidden_regions" in site_config.json are skipped: their rows already in Supabase are left as they are.
 Needs two environment variables (in GitHub they are repository secrets):
   SUPABASE_URL         e.g. https://abcd1234.supabase.co
@@ -9,7 +9,7 @@ Without them it prints a note and exits without error, so the rest of the daily 
 
 Tables (see supabase/schema.sql):
   projects   one row per referral / filing / project: region, id, area ('wc:<town>', 'nyc:<borough>' or
-             'atx:District <n>', 'sf:District <n>', 'chi:<community area>', 'nash:District <n>', 'la:District <n>', 'sea:District <n>', 'mia:District <n>', 'orl:District <n>'), payload
+             'atx:District <n>', 'sf:District <n>', 'chi:<community area>', 'nash:District <n>', 'la:District <n>', 'sea:District <n>', 'mia:District <n>', 'orl:District <n>', 'ral:<planning area>'), payload
   area_info  town contacts, keyed by area
   meta       each region's pull info (all but Westchester), and the list of areas with project counts for the area picker
 Each run stamps its rows with a run id, then deletes rows of that region left over from older runs.
@@ -134,6 +134,7 @@ def main():
     sea_counts = districts("sea", "seattle.json", "Seattle") if "sea" not in HIDDEN else {}
     mia_counts = districts("mia", "miami.json", "Miami-Dade") if "mia" not in HIDDEN else {}
     orl_counts = districts("orl", "orlando.json", "Orlando") if "orl" not in HIDDEN else {}
+    ral_counts = districts("ral", "raleigh.json", "Raleigh") if "ral" not in HIDDEN else {}
     # The area picker's list: every area on the county map (43 areas covering all 45 municipalities), so people can
     # pick a town before its next project is filed. Towns with no current projects show 0.
     towns = sorted(set(wc_counts) | set(load("contacts.json", {})) | set(load("shapes.json", {}).get("wc", {})))
@@ -150,9 +151,10 @@ def main():
         "sea": [{"area": "sea:" + d, "name": d, "count": sea_counts.get(d, 0)} for d in (f"District {n}" for n in range(1, 8))],
         "mia": [{"area": "mia:" + d, "name": d, "count": mia_counts.get(d, 0)} for d in (f"District {n}" for n in range(1, 14))],
         "orl": [{"area": "orl:" + d, "name": d, "count": orl_counts.get(d, 0)} for d in (f"District {n}" for n in range(1, 7))],
+        "ral": [{"area": "ral:" + a, "name": a, "count": ral_counts.get(a, 0)} for a in sorted(set(ral_counts) | set(load("shapes.json", {}).get("ral", {})))],
         "chi": [{"area": "chi:" + a, "name": a, "count": chi_counts.get(a, 0)} for a in sorted(set(chi_counts) | set(load("shapes.json", {}).get("chi", {})))],
     }
-    if wc_counts or nyc_counts or atx_counts or sf_counts or chi_counts or nash_counts or la_counts or sea_counts or mia_counts or orl_counts:
+    if wc_counts or nyc_counts or atx_counts or sf_counts or chi_counts or nash_counts or la_counts or sea_counts or mia_counts or orl_counts or ral_counts:
         upsert("meta", [{"key": "areas", "payload": areas}], "key")
     print("Uploaded to", urllib.parse.urlparse(URL).netloc)
 
