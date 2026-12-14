@@ -9,7 +9,7 @@ Source (Socrata on data.nola.gov, public, no key needed):
       type, description, land use, the property owner, the applicant and the contractor, the parcel (PIN) and location.
       Published once issued, not while in review.
 
-Kept: new construction and renovation permits with $500,000+ construction value. Electrical, mechanical, gas,
+Kept: new construction and renovation permits with $250,000+ construction value. Electrical, mechanical, gas,
 generator, elevator, roofing and hood permits at the same parcel are shown as trade contractors (their stated
 value repeats the whole project's, so they aren't rows of their own). Rows use the shared format read by src/fl_script.js.
 """
@@ -20,7 +20,7 @@ from pull_seattle import district_of
 R = Path(__file__).parent
 API = "https://data.nola.gov/resource/rcm3-fn58.json"
 DAYS = int(sys.argv[1]) if len(sys.argv) > 1 else 180
-MIN_COST = 500000
+MIN_COST = 250000  # lower than the other cities ($500K): New Orleans has few large permits
 KINDS = {"New Construction": ["new", "New construction", 25], "Renovation (Structural)": ["reno", "Structural renovation", 12],
          "Renovation (Structural or Non-structural)": ["reno", "Renovation", 10], "Renovation (Non-Structural)": ["amend", "Interior renovation", 10]}
 SUBS = {"Electrical Service / Circuit / Feeder": "Electrical", "Mechanical HVAC": "Mechanical (HVAC)", "Mechanical Fuel Gas": "Gas piping",
