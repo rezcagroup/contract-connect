@@ -72,6 +72,33 @@ CC_HEAD = THEME + ICONS + FONTS + '<link rel="stylesheet" href="cc.css">\n' + SB
 # Landing and legal pages: same look, no sign-in code.
 SITE_HEAD = THEME + ICONS + FONTS + '<link rel="stylesheet" href="cc.css">\n'
 
+# Content Security Policy. GitHub Pages can't send headers, so each page carries it in a <meta> tag, placed first in <head>.
+# Scripts may come only from this site, the pinned Supabase file and the inline scripts of that page, each allowed by its
+# SHA-256 hash (computed from the built page, so it follows any change). Network calls may go only to this site and the
+# Supabase project. Styles keep 'unsafe-inline' because the pages use inline style attributes. A meta policy can't set
+# frame-ancestors, so clickjacking protection needs a header on the host if it ever matters.
+_SB_URL = json.loads((R / "site_config.json").read_text()).get("supabase_url", "").strip()
+_SB_ORIGIN = re.match(r"https://[^/]+", _SB_URL).group(0) if re.match(r"https://[^/]+", _SB_URL) else ""
+CSP_BASE = [
+    "default-src 'self'",
+    "script-src 'self' https://cdn.jsdelivr.net",          # plus per-page hashes added in csp_meta()
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "font-src 'self'",
+    "connect-src 'self'" + (f" {_SB_ORIGIN} wss://{_SB_ORIGIN.removeprefix('https://')}" if _SB_ORIGIN else ""),
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+]
+
+
+def csp_meta(text):
+    """The <meta> tag for one page: the base policy plus a hash for each of its inline <script> blocks."""
+    hashes = sorted({"'sha256-" + base64.b64encode(hashlib.sha256(m.group(1).encode()).digest()).decode() + "'"
+                     for m in re.finditer(r"<script>(.*?)</script>", text, re.S)})
+    policy = "; ".join(CSP_BASE[:1] + [CSP_BASE[1] + " " + " ".join(hashes)] + CSP_BASE[2:])
+    return f'<meta http-equiv="Content-Security-Policy" content="{policy}">\n'
+
 
 VERSIONS = {}  # shared file -> short hash of its contents, so pages ask for the matching copy after an update
 
@@ -82,6 +109,9 @@ def write(out, text):
         # with the file makes them fetch the new copy as soon as a page from a new build loads.
         for name, v in VERSIONS.items():
             text = re.sub(r'((?:src|href)="' + re.escape(name) + r')"', r'\1?v=' + v + '"', text)
+        # Content Security Policy first in <head>, before any script runs (see CSP_BASE above).
+        assert text.count("<head>") == 1, f"{out}: expected exactly one <head>"
+        text = text.replace("<head>", "<head>\n" + csp_meta(text), 1)
     else:
         VERSIONS[out] = hashlib.sha1(text.encode()).hexdigest()[:10]
     (R / out).write_text(text)
