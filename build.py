@@ -28,7 +28,9 @@ Pages (written to the repo root and published by the daily GitHub job; a new pag
   denver.html       Denver app (residential and commercial construction permits)
   fortworth.html    Fort Worth app (building permit applications, from the day filed)
   louisville.html   Louisville app (active construction permits)
-  (miami, orlando, raleigh, sanantonio, lasvegas, boston, mesa, neworleans, pittsburgh, cincinnati, batonrouge, denver, fortworth and louisville share src/fl_body.html and src/fl_script.js, set up by FL_CITIES below)
+  columbus.html     Columbus, Ohio app (building permits)
+  minneapolis.html  Minneapolis app (building permits)
+  (miami, orlando, raleigh, sanantonio, lasvegas, boston, mesa, neworleans, pittsburgh, cincinnati, batonrouge, denver, fortworth, louisville, columbus and minneapolis share src/fl_body.html and src/fl_script.js, set up by FL_CITIES below)
 
 Regions listed in "hidden_regions" in site_config.json are not built or published, and drop out of the menus.
   privacy.html, terms.html, accessibility.html   legal pages (contact email from site_config.json)
@@ -56,7 +58,7 @@ SITE = "https://rezcagroup.github.io/contract-connect/"
 # Link previews (texts, Slack, social posts) for the landing page.
 SHARE = ('<meta property="og:type" content="website">\n<meta property="og:site_name" content="Contract Connect">\n'
          '<meta property="og:title" content="Contract Connect: find the job before everyone else bids it">\n'
-         '<meta property="og:description" content="Early private construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge, Denver, Fort Worth and Louisville, sized for your trade, with who to call.">\n'
+         '<meta property="og:description" content="Early private construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge, Denver, Fort Worth, Louisville, Columbus and Minneapolis, sized for your trade, with who to call.">\n'
          f'<meta property="og:url" content="{SITE}">\n<meta property="og:image" content="{SITE}assets/og-image.png">\n'
          '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
          '<meta name="twitter:card" content="summary_large_image">\n')
@@ -104,7 +106,7 @@ def app(out, title, body, script, region, swaps, body_swaps=()):
 
 
 cfg = json.loads((R / "site_config.json").read_text())
-APPS = {"nyc": "nyc.html", "atx": "austin.html", "sf": "sf.html", "chi": "chicago.html", "nash": "nashville.html", "la": "la.html", "sea": "seattle.html", "mia": "miami.html", "orl": "orlando.html", "ral": "raleigh.html", "sa": "sanantonio.html", "lv": "lasvegas.html", "bos": "boston.html", "mesa": "mesa.html", "nola": "neworleans.html", "pgh": "pittsburgh.html", "cin": "cincinnati.html", "btr": "batonrouge.html", "den": "denver.html", "ftw": "fortworth.html", "lou": "louisville.html", "wc": "westchester.html"}
+APPS = {"nyc": "nyc.html", "atx": "austin.html", "sf": "sf.html", "chi": "chicago.html", "nash": "nashville.html", "la": "la.html", "sea": "seattle.html", "mia": "miami.html", "orl": "orlando.html", "ral": "raleigh.html", "sa": "sanantonio.html", "lv": "lasvegas.html", "bos": "boston.html", "mesa": "mesa.html", "nola": "neworleans.html", "pgh": "pittsburgh.html", "cin": "cincinnati.html", "btr": "batonrouge.html", "den": "denver.html", "ftw": "fortworth.html", "lou": "louisville.html", "cbus": "columbus.html", "mpls": "minneapolis.html", "wc": "westchester.html"}
 HIDDEN = [r for r in cfg.get("hidden_regions", []) if r in APPS]
 if len(HIDDEN) == len(APPS):
     raise SystemExit("site_config.json hides every region; leave at least one out of hidden_regions.")
@@ -171,6 +173,8 @@ AREA_GROUPS = {
     "den": ("Denver", "11 council districts", [f"District {n}" for n in range(1, 12)]),
     "ftw": ("Fort Worth", "10 council districts", [f"District {n}" for n in range(2, 12)]),
     "lou": ("Louisville", "26 Metro Council districts", [f"District {n}" for n in range(1, 27)]),
+    "cbus": ("Columbus, Ohio", "9 council districts", [f"District {n}" for n in range(1, 10)]),
+    "mpls": ("Minneapolis", "13 wards", [f"Ward {n}" for n in range(1, 14)]),
     "wc": ("Westchester County", "all 45 cities, towns and villages", sorted(SHAPES.get("wc", {}))),
 }
 landing = landing.replace("__AREA_GROUPS__", "\n".join(
@@ -212,7 +216,7 @@ if "sea" not in HIDDEN:
   app("seattle.html", "Seattle · Contract Connect", "seattle_body.html", "seattle_script.js", "sea", [
     ("const SRC = __SEATTLE__;", "const SRC = D.SRC;")])
 
-# Miami-Dade, Orlando, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge, Denver, Fort Worth and Louisville: one shared page (src/fl_body.html, src/fl_script.js), set up per city here.
+# Miami-Dade, Orlando, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge, Denver, Fort Worth, Louisville, Columbus and Minneapolis: one shared page (src/fl_body.html, src/fl_script.js), set up per city here.
 FL_CITIES = {
   "mia": dict(out="miami.html", data="__FL__", cfg=dict(key="mia", city="Miami-Dade County", short="Miami-Dade", agency="Miami-Dade",
       areaWord="commission district", nAreas=13, stages=["Permit issued", "Under inspection", "Certificate issued"], issuedAt=0, early=False,
@@ -398,6 +402,32 @@ FL_CITIES = {
       "__HOW_CONTACT__": "About half the permits name the contractor; a few list trade contractors already holding permits at the address. No owners or phones are published; the Jefferson County PVA link shows the owner.",
       "__SOURCE__": "Louisville Metro Open Data, Active Construction Permits",
       "__FOOTER__": "Built from public Louisville Metro permit records.", "__SHARE_NOTE__": ""}),
+  "cbus": dict(out="columbus.html", data="__FL__", cfg=dict(key="cbus", city="Columbus", short="Columbus", agency="Columbus",
+      areaWord="council district", nAreas=9, stages=["Permit issued", "Final inspection approved"], issuedAt=0, early=False,
+      florida=False, proRole="", permitSearch="https://ca.columbus.gov/permits/",
+      contactsNote="The applicant is the company and person who filed the permit: often the contractor, sometimes the architect. Trade contractors are the applicants on the electrical, mechanical, plumbing and fire protection permits at the same parcel. No owners or phones are published; the Franklin County Auditor shows the owner."),
+    text={"__CITY__": "Columbus", "__SCOPE__": "Building permits",
+      "__HEADLINE__": "Private jobs just permitted by the City of Columbus, worth an estimated",
+      "__CALL_NOTE__": "Columbus publishes permits once issued, with the applicant and a link to the permit record.",
+      "__PRO_PLURAL__": "Applicants and trade contractors", "__PRO_TITLE__": "", "__CUT_NOTE__": "New structures, additions, alterations, foundations and damage repairs; roof, siding and window permits come out.",
+      "__HOW_PULL__": "The City of Columbus publishes every building permit it issues, updated daily, with the total value, type (1 to 3 family, multifamily, commercial), category, square footage, units, the applicant (company and person), the parcel and a link to the permit record. Electrical, mechanical, plumbing and fire protection permits at the same parcel name the trade contractors. Each permit is placed in one of the 9 council districts by location.",
+      "__HOW_STAGE__": "Permit issued, then final inspection approved. Columbus publishes permits once issued, not while in review.",
+      "__HOW_CONTACT__": "Nearly every permit names the applicant's company and person, and most list trade contractors already holding permits at the parcel. No owners or phones are published.",
+      "__SOURCE__": "City of Columbus Open Data, Building Permits",
+      "__FOOTER__": "Built from public City of Columbus building permit records.", "__SHARE_NOTE__": ""}),
+  "mpls": dict(out="minneapolis.html", data="__FL__", cfg=dict(key="mpls", city="Minneapolis", short="Minneapolis", agency="Minneapolis",
+      areaWord="ward", areas=[f"Ward {n}" for n in range(1, 14)], stages=["Permit issued", "Closed"], issuedAt=0, early=False,
+      florida=False, proRole="Architect", permitSearch="https://www.minneapolismn.gov/business-services/licenses-permits-inspections/",
+      contactsNote="The owner and the applicant (usually the contractor, sometimes the architect, with address) are as the city lists them on the permit. The architect or engineer comes from the plan reviewer's notes where named. Trade contractors are the applicants on the mechanical and plumbing permits at the same parcel. No phones are published."),
+    text={"__CITY__": "Minneapolis", "__SCOPE__": "Building permits",
+      "__HEADLINE__": "Private jobs just permitted by the City of Minneapolis, worth an estimated",
+      "__CALL_NOTE__": "Minneapolis publishes permits once issued, with the owner and the contractor.",
+      "__PRO_PLURAL__": "Owners, contractors and architects", "__PRO_TITLE__": "Architects", "__CUT_NOTE__": "New buildings, additions and remodels; roof and wind repair permits come out.",
+      "__HOW_PULL__": "The City of Minneapolis publishes every permit it issues, updated daily, with the value, work type, occupancy, new dwelling units, the applicant (usually the contractor) with address, the property owner, the ward and neighborhood, and the plan reviewer's notes, which often name the architect or engineer. Mechanical and plumbing permits at the same parcel name the trade contractors.",
+      "__HOW_STAGE__": "Permit issued, then closed. Minneapolis publishes permits once issued, not while in review.",
+      "__HOW_CONTACT__": "Nearly every permit names the contractor (a few name the architect who filed instead) and most name the owner; some name the architect or engineer. Trade contractors are shown where their permits are pulled. No phones are published.",
+      "__SOURCE__": "City of Minneapolis Open Data, CCS Permits",
+      "__FOOTER__": "Built from public City of Minneapolis permit records.", "__SHARE_NOTE__": ""}),
 }
 for region, c in FL_CITIES.items():
     if region not in HIDDEN:

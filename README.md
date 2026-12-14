@@ -1,6 +1,6 @@
 # Contract Connect
 
-Early construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge, Denver, Fort Worth and Louisville (Westchester County is built but hidden for now; see "Hiding a region"). Public landing page, sign-up, each user picks the boroughs, districts and towns they work in, then sees the call lists, project pages and trade estimates for those areas only.
+Early construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge, Denver, Fort Worth, Louisville, Columbus and Minneapolis (Westchester County is built but hidden for now; see "Hiding a region"). Public landing page, sign-up, each user picks the boroughs, districts and towns they work in, then sees the call lists, project pages and trade estimates for those areas only.
 
 ## Pages
 
@@ -30,11 +30,13 @@ Early construction leads for New York City, Los Angeles, Chicago, Miami-Dade, Sa
 | `denver.html` | Denver app: residential and commercial construction permits |
 | `fortworth.html` | Fort Worth app: building permit applications from the day filed |
 | `louisville.html` | Louisville app: active construction permits |
+| `columbus.html` | Columbus, Ohio app: building permits |
+| `minneapolis.html` | Minneapolis app: building permits |
 | `westchester.html` | Westchester app: County Planning Board referrals (hidden for now) |
 
 ## Hiding a region
 
-`"hidden_regions"` in `site_config.json` lists regions to hide: `wc` (Westchester), `nyc`, `atx` (Austin), `sf` (San Francisco), `chi` (Chicago), `nash` (Nashville), `la` (Los Angeles), `sea` (Seattle), `mia` (Miami-Dade), `orl` (Orlando), `ral` (Raleigh), `sa` (San Antonio), `lv` (Las Vegas), `bos` (Boston), `mesa` (Mesa), `nola` (New Orleans), `pgh` (Pittsburgh), `cin` (Cincinnati), `btr` (Baton Rouge), `den` (Denver), `ftw` (Fort Worth), `lou` (Louisville). Westchester is hidden for now. A hidden region's page is not built or published, it drops out of the menus, the area picker, the landing page and sign-in routing, and the daily job skips its pull and upload. Its code and data stay in the repo, its rows already in Supabase are left alone, and users keep the areas they picked there (saving the area picker doesn't drop them). To bring it back, take it out of the list and push to `main`.
+`"hidden_regions"` in `site_config.json` lists regions to hide: `wc` (Westchester), `nyc`, `atx` (Austin), `sf` (San Francisco), `chi` (Chicago), `nash` (Nashville), `la` (Los Angeles), `sea` (Seattle), `mia` (Miami-Dade), `orl` (Orlando), `ral` (Raleigh), `sa` (San Antonio), `lv` (Las Vegas), `bos` (Boston), `mesa` (Mesa), `nola` (New Orleans), `pgh` (Pittsburgh), `cin` (Cincinnati), `btr` (Baton Rouge), `den` (Denver), `ftw` (Fort Worth), `lou` (Louisville), `cbus` (Columbus), `mpls` (Minneapolis). Westchester is hidden for now. A hidden region's page is not built or published, it drops out of the menus, the area picker, the landing page and sign-in routing, and the daily job skips its pull and upload. Its code and data stay in the repo, its rows already in Supabase are left alone, and users keep the areas they picked there (saving the area picker doesn't drop them). To bring it back, take it out of the list and push to `main`.
 
 Sources are in `src/`; `python3 build.py` writes the pages above plus `cc.js` and `cc.css`. **The built pages contain no project data.** After sign-in, the app pages load data from Supabase, and the database returns only rows in the areas the user picked.
 
@@ -82,7 +84,8 @@ Fourteen pages, same idea: find private construction jobs at the earliest public
 - `mesa.html`, `neworleans.html`: Mesa's 6 council districts and New Orleans' 5 council districts, A to E (see "Mesa and New Orleans").
 - `pittsburgh.html`, `cincinnati.html`, `batonrouge.html`: Pittsburgh's 9 council districts, Cincinnati's 50 neighborhoods and East Baton Rouge's 12 Metro Council districts (see "Pittsburgh, Cincinnati and Baton Rouge").
 - `denver.html`: Denver's 11 council districts (see "Denver").
-- `fortworth.html`, `louisville.html`: Fort Worth's 10 council districts (2 to 11) plus "Not yet mapped", and Louisville's 26 Metro Council districts (see "Fort Worth and Louisville" at the end).
+- `fortworth.html`, `louisville.html`: Fort Worth's 10 council districts (2 to 11) plus "Not yet mapped", and Louisville's 26 Metro Council districts (see "Fort Worth and Louisville").
+- `columbus.html`, `minneapolis.html`: Columbus's 9 council districts and Minneapolis's 13 wards (see "Columbus and Minneapolis" at the end).
 
 The account bar shows only the cities a user picked (cities are chosen once, at sign-up), with short labels when there are more than four.
 
@@ -144,7 +147,7 @@ There is no automated lookup: citysquared.com blocks automated browsers, so perm
 
 ## Automatic refresh
 
-`.github/workflows/refresh.yml` runs every morning at 10:17 UTC (about 5 to 6 am New York), on every push to `main`, and on demand from the Actions tab. It pulls fresh NYC filings (`pull_nyc.py`), Austin site plans and permits (`pull_austin.py`), San Francisco filings (`pull_sf.py`), Chicago permits (`pull_chicago.py`), Nashville permits (`pull_nashville.py`), Los Angeles submissions (`pull_la.py`), Seattle permits (`pull_seattle.py`), Miami-Dade permits (`pull_miami.py`), Orlando applications (`pull_orlando.py`), Raleigh permits (`pull_raleigh.py`), San Antonio (`pull_sanantonio.py`), Las Vegas (`pull_lasvegas.py`), Boston (`pull_boston.py`), Mesa and New Orleans permits (`pull_mesa.py`, `pull_neworleans.py`), Pittsburgh, Cincinnati and Baton Rouge permits (`pull_pittsburgh.py`, `pull_cincinnati.py`, `pull_batonrouge.py`), Denver permits (`pull_denver.py`), Fort Worth and Louisville permits (`pull_fortworth.py`, `pull_louisville.py`) and, unless Westchester is hidden, Westchester referrals (`pull_westchester.py`), uploads them to Supabase, rebuilds the pages and publishes them to GitHub Pages at https://rezcagroup.github.io/contract-connect/. Nothing is committed back; the fresh data goes only to the published site. If the county service is down, the Westchester page is published from the data already in the repo. Running the pull scripts by hand and committing is only needed to update the copies in the repo.
+`.github/workflows/refresh.yml` runs every morning at 10:17 UTC (about 5 to 6 am New York), on every push to `main`, and on demand from the Actions tab. It pulls fresh NYC filings (`pull_nyc.py`), Austin site plans and permits (`pull_austin.py`), San Francisco filings (`pull_sf.py`), Chicago permits (`pull_chicago.py`), Nashville permits (`pull_nashville.py`), Los Angeles submissions (`pull_la.py`), Seattle permits (`pull_seattle.py`), Miami-Dade permits (`pull_miami.py`), Orlando applications (`pull_orlando.py`), Raleigh permits (`pull_raleigh.py`), San Antonio (`pull_sanantonio.py`), Las Vegas (`pull_lasvegas.py`), Boston (`pull_boston.py`), Mesa and New Orleans permits (`pull_mesa.py`, `pull_neworleans.py`), Pittsburgh, Cincinnati and Baton Rouge permits (`pull_pittsburgh.py`, `pull_cincinnati.py`, `pull_batonrouge.py`), Denver permits (`pull_denver.py`), Fort Worth and Louisville permits (`pull_fortworth.py`, `pull_louisville.py`), Columbus and Minneapolis permits (`pull_columbus.py`, `pull_minneapolis.py`) and, unless Westchester is hidden, Westchester referrals (`pull_westchester.py`), uploads them to Supabase, rebuilds the pages and publishes them to GitHub Pages at https://rezcagroup.github.io/contract-connect/. Nothing is committed back; the fresh data goes only to the published site. If the county service is down, the Westchester page is published from the data already in the repo. Running the pull scripts by hand and committing is only needed to update the copies in the repo.
 
 ## Estimates
 
@@ -441,5 +444,18 @@ Both use the shared page (`FL_CITIES` in `build.py`, `florida=False`).
 ```
 python3 pull_fortworth.py
 python3 pull_louisville.py
+python3 build.py
+```
+
+## Columbus and Minneapolis
+
+Both use the shared page (`FL_CITIES` in `build.py`, `florida=False`) and publish permits once issued; no phones.
+
+- **Columbus, Ohio** (`pull_columbus.py`, City of Columbus ArcGIS `Building_Permits`): structural permits (new structures, additions, alterations, foundations, damage repair; roof, siding and window permits left out) with $500K+ value, the applicant (company and person, often the contractor, sometimes the architect) and a link to the permit record. Electrical, mechanical, plumbing and fire protection permits at the same parcel are trade contractors (their applicant). 9 council districts by location (`python3 pull_shapes.py cbus`). No owners; the Franklin County Auditor link covers that.
+- **Minneapolis** (`pull_minneapolis.py`, City of Minneapolis ArcGIS `CCS_Permits`): commercial and residential new, addition and remodel permits with $500K+ value; the owner (`fullName`), the contractor (the applicant, with address), and the architect or engineer when the reviewer's notes name one. Mechanical and plumbing permits at the same parcel are trade contractors. 13 wards (2022 boundaries) from the permit, location as a fallback (`python3 pull_shapes.py mpls`).
+
+```
+python3 pull_columbus.py
+python3 pull_minneapolis.py
 python3 build.py
 ```
