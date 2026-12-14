@@ -10,7 +10,7 @@ Sources (CKAN datastore on data.wprdc.org, public, no key needed):
   Allegheny County Property Assessments (resource 65855e14-...)  each parcel's owner type and the owner's
       mailing address (the county doesn't publish owner names).
 
-Kept: building permits (new construction and alterations/additions) with $500,000+ project value.
+Kept: building permits (new construction and alterations/additions) with $250,000+ project value.
 Rows use the shared format read by src/fl_script.js.
 """
 import datetime, json, re, sys, time, urllib.error, urllib.parse, urllib.request
@@ -21,7 +21,7 @@ API = "https://data.wprdc.org/api/3/action/datastore_search_sql"
 PERMITS = "f4d1177a-f597-4c32-8cbf-7885f56253f6"
 ASSESS = "65855e14-549e-4992-b5be-d629afc676fa"
 DAYS = int(sys.argv[1]) if len(sys.argv) > 1 else 180
-MIN_COST = 500000
+MIN_COST = 250000  # lower than most cities ($500K): Pittsburgh has few large permits
 SUBS = {"ELECTRICAL": "Electrical", "MECHANICAL": "Mechanical (HVAC)", "Suppression System Permit": "Fire sprinkler",
         "Fire Alarm Permit": "Fire alarm"}
 UPPER = {"LLC", "LP", "LLP", "INC", "LTD", "PC", "II", "III", "IV", "USA", "PA", "HVAC", "MEP", "PNC", "PPG", "UPMC", "CMU", "N", "S",
@@ -78,8 +78,8 @@ def main():
     parcels = sorted({clean(r.get("parcel_num")) for r in rows if clean(r.get("parcel_num"))})
     early = (today - datetime.timedelta(days=DAYS + 90)).isoformat()
     trades, mail = {}, {}
-    for i in range(0, len(parcels), 100):
-        chunk = quote(parcels[i:i + 100])
+    for i in range(0, len(parcels), 50):  # 50 at a time: the server refuses query URLs much over 2,000 characters
+        chunk = quote(parcels[i:i + 50])
         for t in sql(f'SELECT parcel_num, permit_type, contractor_name FROM "{PERMITS}" WHERE issue_date >= \'{early}\' '
                      f"AND permit_type IN ({quote(SUBS)}) AND contractor_name IS NOT NULL AND parcel_num IN ({chunk})"):
             trades.setdefault(t["parcel_num"], {}).setdefault(SUBS[t["permit_type"]], title(t["contractor_name"]))
