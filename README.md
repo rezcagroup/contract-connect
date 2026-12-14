@@ -1,6 +1,6 @@
 # Contract Connect
 
-Early construction leads for New York City, Los Angeles, Chicago, San Francisco, Seattle, Austin and Nashville (Westchester County is built but hidden for now; see "Hiding a region"). Public landing page, sign-up, each user picks the boroughs, districts and towns they work in, then sees the call lists, project pages and trade estimates for those areas only.
+Early construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando and Nashville (Westchester County is built but hidden for now; see "Hiding a region"). Public landing page, sign-up, each user picks the boroughs, districts and towns they work in, then sees the call lists, project pages and trade estimates for those areas only.
 
 ## Pages
 
@@ -16,11 +16,13 @@ Early construction leads for New York City, Los Angeles, Chicago, San Francisco,
 | `nashville.html` | Nashville app: Metro Codes permit applications and permits |
 | `la.html` | Los Angeles app: LADBS permit submissions |
 | `seattle.html` | Seattle app: SDCI building permits and land use applications |
+| `miami.html` | Miami-Dade County app: county building permits |
+| `orlando.html` | Orlando app: City of Orlando permit applications |
 | `westchester.html` | Westchester app: County Planning Board referrals (hidden for now) |
 
 ## Hiding a region
 
-`"hidden_regions"` in `site_config.json` lists regions to hide: `wc` (Westchester), `nyc`, `atx` (Austin), `sf` (San Francisco), `chi` (Chicago), `nash` (Nashville), `la` (Los Angeles), `sea` (Seattle). Westchester is hidden for now. A hidden region's page is not built or published, it drops out of the menus, the area picker, the landing page and sign-in routing, and the daily job skips its pull and upload. Its code and data stay in the repo, its rows already in Supabase are left alone, and users keep the areas they picked there (saving the area picker doesn't drop them). To bring it back, take it out of the list and push to `main`.
+`"hidden_regions"` in `site_config.json` lists regions to hide: `wc` (Westchester), `nyc`, `atx` (Austin), `sf` (San Francisco), `chi` (Chicago), `nash` (Nashville), `la` (Los Angeles), `sea` (Seattle), `mia` (Miami-Dade), `orl` (Orlando). Westchester is hidden for now. A hidden region's page is not built or published, it drops out of the menus, the area picker, the landing page and sign-in routing, and the daily job skips its pull and upload. Its code and data stay in the repo, its rows already in Supabase are left alone, and users keep the areas they picked there (saving the area picker doesn't drop them). To bring it back, take it out of the list and push to `main`.
 
 Sources are in `src/`; `python3 build.py` writes the pages above plus `cc.js` and `cc.css`. **The built pages contain no project data.** After sign-in, the app pages load data from Supabase, and the database returns only rows in the areas the user picked.
 
@@ -52,7 +54,7 @@ To look up a user or switch off someone's access: Supabase **Table Editor -> pro
 
 # Data sources and the two apps
 
-Eight pages, same idea: find private construction jobs at the earliest public moment, size each trade's slice, and show who to contact.
+Ten pages, same idea: find private construction jobs at the earliest public moment, size each trade's slice, and show who to contact.
 
 - `westchester.html`: Westchester County, from County Planning Board referrals (described below; hidden for now).
 - `nyc.html`: New York City's five boroughs, from Department of Buildings filings (see "NYC").
@@ -61,7 +63,8 @@ Eight pages, same idea: find private construction jobs at the earliest public mo
 - `chicago.html`: Chicago's 77 community areas, from Department of Buildings permits (see "Chicago").
 - `nashville.html`: Nashville's 35 council districts, from Metro Codes permit applications and permits (see "Nashville").
 - `la.html`: Los Angeles's 15 council districts, from LADBS building permit submissions (see "Los Angeles").
-- `seattle.html`: Seattle's 7 council districts, from SDCI building permits and land use applications (see "Seattle" at the end).
+- `seattle.html`: Seattle's 7 council districts, from SDCI building permits and land use applications (see "Seattle").
+- `miami.html` and `orlando.html`: Miami-Dade County's 13 commission districts and Orlando's 6 commissioner districts (see "Florida" at the end).
 
 The account bar shows only the cities a user picked (cities are chosen once, at sign-up), with short labels when there are more than four.
 
@@ -123,7 +126,7 @@ There is no automated lookup: citysquared.com blocks automated browsers, so perm
 
 ## Automatic refresh
 
-`.github/workflows/refresh.yml` runs every morning at 10:17 UTC (about 5 to 6 am New York), on every push to `main`, and on demand from the Actions tab. It pulls fresh NYC filings (`pull_nyc.py`), Austin site plans and permits (`pull_austin.py`), San Francisco filings (`pull_sf.py`), Chicago permits (`pull_chicago.py`), Nashville permits (`pull_nashville.py`), Los Angeles submissions (`pull_la.py`), Seattle permits (`pull_seattle.py`) and, unless Westchester is hidden, Westchester referrals (`pull_westchester.py`), uploads them to Supabase, rebuilds the pages and publishes them to GitHub Pages at https://rezcagroup.github.io/contract-connect/. Nothing is committed back; the fresh data goes only to the published site. If the county service is down, the Westchester page is published from the data already in the repo. Running the pull scripts by hand and committing is only needed to update the copies in the repo.
+`.github/workflows/refresh.yml` runs every morning at 10:17 UTC (about 5 to 6 am New York), on every push to `main`, and on demand from the Actions tab. It pulls fresh NYC filings (`pull_nyc.py`), Austin site plans and permits (`pull_austin.py`), San Francisco filings (`pull_sf.py`), Chicago permits (`pull_chicago.py`), Nashville permits (`pull_nashville.py`), Los Angeles submissions (`pull_la.py`), Seattle permits (`pull_seattle.py`), Miami-Dade permits (`pull_miami.py`), Orlando applications (`pull_orlando.py`) and, unless Westchester is hidden, Westchester referrals (`pull_westchester.py`), uploads them to Supabase, rebuilds the pages and publishes them to GitHub Pages at https://rezcagroup.github.io/contract-connect/. Nothing is committed back; the fresh data goes only to the published site. If the county service is down, the Westchester page is published from the data already in the repo. Running the pull scripts by hand and committing is only needed to update the copies in the repo.
 
 ## Estimates
 
@@ -319,3 +322,28 @@ How the Seattle page differs from NYC:
 - **Stage.** Land use review, building permit review, ready to issue, permit issued, complete.
 
 Source files: `src/seattle_body.html`, `src/seattle_script.js` (placeholder `__SEATTLE__`).
+
+## Florida (Miami-Dade and Orlando)
+
+Both cities share one page: `src/fl_body.html` and `src/fl_script.js`. Each pull script writes the same row format (stage, kind, contacts with phones, trade contractors and record links are worked out in Python), and `FL_CITIES` in `build.py` sets the city name, districts, stage names and page text.
+
+**Miami-Dade** (`pull_miami.py`), from Miami-Dade County's ArcGIS services:
+
+- Building Permits Issued By Miami-Dade County: every building permit the county issues (mostly unincorporated Miami-Dade), with estimated value, use, square footage, units, floors, scope categories, owner, architect, and the contractor with Florida license number and phone. **Issued permits only.**
+- Property Point View: each folio's location and the owner's mailing address. The permits carry no location, so each is placed in a commission district by its parcel point (outlines from `python3 pull_shapes.py mia`).
+
+Permits under one master permit (a building's windows, roof and so on, each repeating the project's value) are one project: the value is counted once and the other permits' contractors are listed as trade contractors. A project whose only permit is for one trade is labeled as that trade's job, and its contractor as that trade's contractor, not the GC. Roof-only, fence, demolition and event permits are left out.
+
+**Orlando** (`pull_orlando.py`), from `data.cityoforlando.net` (Socrata):
+
+- `ryhf-m453` Permit Applications: every application from the day it's processed, through review cycles, to issue and certificate of occupancy, with estimated cost, square footage, project name, work type, commissioner district, property owner and contractor (company, qualifier, address, phone). Electrical, mechanical, plumbing and fire permits at the same parcel name the trade contractors.
+- The portal's firewall refuses a `$where` that combines several quoted conditions with AND, so the application type is sent as a plain column filter.
+- The records carry no coordinates; the US Census batch geocoder places each address (about two thirds match; the rest are left off the map but stay on every list).
+
+Refresh:
+
+```
+python3 pull_miami.py      # issued in the last 180 days
+python3 pull_orlando.py    # processed in the last 180 days
+python3 build.py
+```

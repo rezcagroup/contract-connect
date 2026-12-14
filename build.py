@@ -14,6 +14,9 @@ Pages (written to the repo root and published by the daily GitHub job; a new pag
   nashville.html    Nashville app (Metro Codes permit applications and permits)
   la.html           Los Angeles app (LADBS permit submissions)
   seattle.html      Seattle app (SDCI building permits and land use applications)
+  miami.html        Miami-Dade County app (county building permits)
+  orlando.html      Orlando app (City of Orlando permit applications)
+  (miami.html and orlando.html share src/fl_body.html and src/fl_script.js, set up by FL_CITIES below)
 
 Regions listed in "hidden_regions" in site_config.json are not built or published, and drop out of the menus.
   privacy.html, terms.html, accessibility.html   legal pages (contact email from site_config.json)
@@ -41,7 +44,7 @@ SITE = "https://rezcagroup.github.io/contract-connect/"
 # Link previews (texts, Slack, social posts) for the landing page.
 SHARE = ('<meta property="og:type" content="website">\n<meta property="og:site_name" content="Contract Connect">\n'
          '<meta property="og:title" content="Contract Connect: find the job before everyone else bids it">\n'
-         '<meta property="og:description" content="Early private construction leads for New York City, Los Angeles, Chicago, San Francisco, Seattle, Austin and Nashville, sized for your trade, with who to call.">\n'
+         '<meta property="og:description" content="Early private construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando and Nashville, sized for your trade, with who to call.">\n'
          f'<meta property="og:url" content="{SITE}">\n<meta property="og:image" content="{SITE}assets/og-image.png">\n'
          '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
          '<meta name="twitter:card" content="summary_large_image">\n')
@@ -68,13 +71,16 @@ def write(out, text):
 SHAPES = json.loads((R / "data" / "shapes.json").read_text()) if (R / "data" / "shapes.json").exists() else {}
 
 
-def app(out, title, body, script, region, swaps):
+def app(out, title, body, script, region, swaps, body_swaps=()):
     """An app page: the old page's markup and styles, with its script wrapped to run once CC.boot has the user's data."""
     js = (SRC / script).read_text()
     for old, new in swaps:
         assert old in js, f"{script}: expected {old!r}"
         js = js.replace(old, new)
     body_html = (SRC / body).read_text()
+    for old, new in body_swaps:
+        assert old in body_html, f"{body}: expected {old!r}"
+        body_html = body_html.replace(old, new)
     if "__PULLED__" in body_html:
         body_html = body_html.replace("__PULLED__", re.search(r'const PULLED = "([^"]*)";', js).group(1))
     head = (SRC / "head.html").read_text().replace("Westchester Construction Lead Machine", title)
@@ -86,7 +92,7 @@ def app(out, title, body, script, region, swaps):
 
 
 cfg = json.loads((R / "site_config.json").read_text())
-APPS = {"nyc": "nyc.html", "atx": "austin.html", "sf": "sf.html", "chi": "chicago.html", "nash": "nashville.html", "la": "la.html", "sea": "seattle.html", "wc": "westchester.html"}
+APPS = {"nyc": "nyc.html", "atx": "austin.html", "sf": "sf.html", "chi": "chicago.html", "nash": "nashville.html", "la": "la.html", "sea": "seattle.html", "mia": "miami.html", "orl": "orlando.html", "wc": "westchester.html"}
 HIDDEN = [r for r in cfg.get("hidden_regions", []) if r in APPS]
 if len(HIDDEN) == len(APPS):
     raise SystemExit("site_config.json hides every region; leave at least one out of hidden_regions.")
@@ -139,6 +145,8 @@ AREA_GROUPS = {
     "nash": ("Nashville", "35 council districts", [f"District {n}" for n in range(1, 36)]),
     "la": ("Los Angeles", "15 council districts", [f"District {n}" for n in range(1, 16)]),
     "sea": ("Seattle", "7 council districts", [f"District {n}" for n in range(1, 8)]),
+    "mia": ("Miami-Dade County", "13 commission districts", [f"District {n}" for n in range(1, 14)]),
+    "orl": ("Orlando", "6 commissioner districts", [f"District {n}" for n in range(1, 7)]),
     "wc": ("Westchester County", "all 45 cities, towns and villages", sorted(SHAPES.get("wc", {}))),
 }
 landing = landing.replace("__AREA_GROUPS__", "\n".join(
@@ -179,6 +187,41 @@ if "la" not in HIDDEN:
 if "sea" not in HIDDEN:
   app("seattle.html", "Seattle · Contract Connect", "seattle_body.html", "seattle_script.js", "sea", [
     ("const SRC = __SEATTLE__;", "const SRC = D.SRC;")])
+
+# Florida cities: one shared page (src/fl_body.html, src/fl_script.js), set up per city here.
+FL_CITIES = {
+  "mia": dict(out="miami.html", data="__FL__", cfg=dict(key="mia", city="Miami-Dade County", short="Miami-Dade", agency="Miami-Dade",
+      areaWord="commission district", nAreas=13, stages=["Permit issued", "Under inspection", "Certificate issued"], issuedAt=0, early=False,
+      permitSearch="https://www.miamidade.gov/global/economy/building/home.page",
+      contactsNote="Names, the contractor's phone and Florida license number are as the county lists them on the permit. The owner's mailing address comes from the Property Appraiser's parcel records."),
+    text={"__CITY__": "Miami-Dade County", "__SCOPE__": "County building permits",
+      "__HEADLINE__": "Private jobs just permitted by Miami-Dade County, worth an estimated",
+      "__CALL_NOTE__": "The county publishes permits once issued, with the owner, the architect and the contractor's phone.",
+      "__PRO_PLURAL__": "architects", "__PRO_TITLE__": "Architects", "__CUT_NOTE__": "Roof-only, fence, demolition and event permits come out.",
+      "__HOW_PULL__": "Miami-Dade County's building department publishes every building permit it issues, mostly in unincorporated Miami-Dade, with the estimated value, use, square footage, units, floors and the scope categories on the permit, the owner, the architect of record, and the contractor with license number and phone. The county's parcel records add each property's location and the owner's mailing address.",
+      "__HOW_STAGE__": "Permit issued, under inspection (an inspection has been approved), certificate issued. The county publishes permits once issued, not while in review.",
+      "__HOW_CONTACT__": "Nearly every permit names the contractor with a phone number and Florida license number; most name the owner, whose mailing address comes from the Property Appraiser; about a third name the architect.",
+      "__SOURCE__": "Miami-Dade County Open Data, Building Permits Issued By Miami-Dade County and Property Point View",
+      "__FOOTER__": "Built from public Miami-Dade County building permit and property records."}),
+  "orl": dict(out="orlando.html", data="__FL__", cfg=dict(key="orl", city="Orlando", short="Orlando", agency="Orlando",
+      areaWord="commissioner district", nAreas=6, stages=["In review", "Ready to issue", "Permit issued", "Complete"], issuedAt=2, early=True,
+      permitSearch="https://www.orlando.gov/Building-Development/Permits-Inspections",
+      contactsNote="Names and the contractor's phone are as the city lists them on the application. Trade contractors come from the electrical, mechanical, plumbing and fire permits filed at the same parcel."),
+    text={"__CITY__": "Orlando", "__SCOPE__": "Permit applications",
+      "__HEADLINE__": "Private jobs just filed with the City of Orlando, worth an estimated",
+      "__CALL_NOTE__": "\"In review\" is the earliest look: the application is in plans review and the permit hasn't been issued.",
+      "__PRO_PLURAL__": "private plan reviewers", "__PRO_TITLE__": "Private plan reviewers", "__CUT_NOTE__": "",
+      "__HOW_PULL__": "The City of Orlando publishes every permit application from the day it's processed, through review cycles, to issue and certificate of occupancy, with the estimated cost, square footage, project name and work type, the property owner, and the contractor with qualifier, address and phone. Trade permits at the same parcel name the electrical, mechanical, plumbing and fire contractors. The city's records carry no map location, so the page places each address with the US Census geocoder; the few it can't place are left off the map but stay on every list.",
+      "__HOW_STAGE__": "In review, ready to issue, permit issued, complete (final inspection or certificate of occupancy).",
+      "__HOW_CONTACT__": "Every application names the property owner; the contractor is named, often with a phone, once one is on the job. If your trade's permit is already pulled, the project page says so.",
+      "__SOURCE__": "City of Orlando Open Data, Permit Applications",
+      "__FOOTER__": "Built from public City of Orlando permit records."}),
+}
+for region, c in FL_CITIES.items():
+    if region not in HIDDEN:
+        app(c["out"], c["cfg"]["city"] + " · Contract Connect", "fl_body.html", "fl_script.js", region,
+            [("const CFG = __CFG__;", "const CFG = " + json.dumps(c["cfg"]) + ";"), ("const SRC = __FL__;", "const SRC = D.SRC;")],
+            list(c["text"].items()))
 
 # The published site: shared files, the landing, sign-in and legal pages, and the app of every region not hidden.
 if "--site" in sys.argv:

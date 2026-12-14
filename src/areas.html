@@ -85,8 +85,8 @@
   if(!list){ $('#page').innerHTML = '<div class="cc-empty"><h2>Areas are being set up</h2><p>Project data hasn\'t been loaded yet. Check back after the next morning update.</p></div>'; return; }
 
   const REG = Object.keys(CC.REGIONS).filter(k => (list[k]||[]).length);
-  const TITLES = {atx:'Austin, Texas', sf:'San Francisco', chi:'Chicago', nash:'Nashville', la:'Los Angeles', sea:'Seattle', wc:'Westchester County'};
-  const SOURCES = {nyc:'Department of Buildings filings', atx:'City site plans and building permits', sf:'Building Inspection filings', chi:'Building permits, with the whole team named', nash:'Permit applications and permits', la:'Permit submissions, no names published', sea:'Permits and land use applications, few names', wc:'County Planning Board referrals'};
+  const TITLES = {atx:'Austin, Texas', sf:'San Francisco', chi:'Chicago', nash:'Nashville', la:'Los Angeles', sea:'Seattle', mia:'Miami-Dade County', orl:'Orlando', wc:'Westchester County'};
+  const SOURCES = {nyc:'Department of Buildings filings', atx:'City site plans and building permits', sf:'Building Inspection filings', chi:'Building permits, with the whole team named', nash:'Permit applications and permits', la:'Permit submissions, no names published', sea:'Permits and land use applications, few names', mia:'County permits with contractor phones', orl:'Permit applications with owners and phones', wc:'County Planning Board referrals'};
   const regionOf = a => a.split(':')[0];
   const areasOf = k => (list[k]||[]).map(a => a.area);
   const kept = profile.areas.filter(a => !CC.REGIONS[regionOf(a)]);   // areas in hidden regions stay saved
@@ -155,7 +155,7 @@
     const on = [...picked].filter(a => cities.has(regionOf(a)));
     const projects = on.reduce((s,a) => s + ((list[regionOf(a)]||[]).find(x=>x.area===a)||{count:0}).count, 0);
     const parts = REG.filter(k => cities.has(k)).map(k => { const n = on.filter(a=>regionOf(a)===k).length, r = CC.REGIONS[k];
-      return `<b>${n}</b> ${esc(k==='nyc'?'':r.short+' ')}${esc((n===1?r.one:r.unit).replace(/^(council|supervisor) /,''))}`; });
+      return `<b>${n}</b> ${esc(k==='nyc'?'':r.short+' ')}${esc((n===1?r.one:r.unit).replace(/^(council|supervisor|commission|commissioner) /,''))}`; });
     $('#sum').innerHTML = step===1
       ? (cities.size ? `<b>${cities.size}</b> ${cities.size===1?'city':'cities'} · <b>${projects.toLocaleString()}</b> projects` : 'No cities picked yet')
       : (trades.length ? `<b>${trades.length}</b> trade${trades.length===1?'':'s'} · ` : '') + (on.length ? parts.join(' · ') + ` · <b>${projects.toLocaleString()}</b> projects` : 'No areas picked yet');
