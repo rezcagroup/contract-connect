@@ -57,6 +57,9 @@
 .city .sw{flex:none;width:38px;height:22px;border-radius:11px;background:var(--line-2);position:relative;transition:background .25s var(--ease)}
 .city .sw:after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .3s var(--ease)}
 .city[aria-pressed="true"]{border-color:rgba(245,166,35,.45);background:rgba(245,166,35,.08)}
+.city .add{flex:none;font:600 var(--t-s) var(--body);color:var(--accent);padding:6px 10px;border:1px solid rgba(245,166,35,.45);border-radius:999px;white-space:nowrap}
+.region .hint{color:var(--mute);font-size:var(--t-s);margin:0;padding:0 16px}
+.region.just-added{border-color:rgba(245,166,35,.55);transition:border-color 1.2s var(--ease)}
 .city[aria-pressed="true"] .sw{background:var(--accent)}
 .city[aria-pressed="true"] .sw:after{transform:translateX(16px)}
 .back{font:500 var(--t-s)/1 var(--body);background:none;border:0;color:var(--mute);cursor:pointer;padding:0;margin:0 0 14px}
@@ -109,6 +112,17 @@
           <span><span class="nm">${esc(TITLES[k]||r.name)}</span><span class="ct">${(list[k]||[]).length} ${esc(r.unit)} · ${plural(count(k),'project','projects')}</span><span class="src">${esc(SOURCES[k]||'')}</span></span>
           <span class="sw" aria-hidden="true"></span></button>`; }).join('')}</div>
     </section>`;
+  // Signed-in customers keep their cities but can add one they don't have yet (a new city, or one they skipped at sign-up).
+  const addCities = () => { const rest = REG.filter(k => !cities.has(k)); if(!rest.length) return '';
+    return `
+    <section class="region" data-r="add" id="add-city">
+      <div class="region-head"><h2>Add a city<small>${rest.length} more ${rest.length===1?'city':'cities'} available</small></h2></div>
+      <p class="hint">Adding a city turns on all of its areas. Narrow it down above, then save.</p>
+      <div class="cities">${rest.map(k => { const r = CC.REGIONS[k];
+        return `<button type="button" class="city" data-city="${k}" aria-pressed="false">
+          <span><span class="nm">${esc(TITLES[k]||r.name)}</span><span class="ct">${(list[k]||[]).length} ${esc(r.unit)} · ${plural(count(k),'project','projects')}</span><span class="src">${esc(SOURCES[k]||'')}</span></span>
+          <span class="add" aria-hidden="true">+ Add</span></button>`; }).join('')}</div>
+    </section>`; };
   const tradeChips = () => `
     <section class="region" data-r="trades">
       <div class="region-head"><h2>What do you sell?<small>pick all that apply</small></h2></div>
@@ -138,7 +152,7 @@
       return u.length ? list(u, w) : 'areas'; };
     const head = step===1 ? ['Step 2 of 3', 'Pick your cities', 'Turn on every city you take work in. Next you can narrow each one down to the areas you cover.']
       : step===2 ? ['Step 3 of 3', 'Narrow it down', `Your profile is set to all of ${chosen.length>4 ? `your ${chosen.length} cities` : list(chosen.map(k=>CC.REGIONS[k].name), 'and')}. Turn off any ${units('or')} you don't work in, and pick what you sell.`]
-      : ['Your account', 'My areas and trades', `Pick the ${units('and')} you work in and what you sell. Your call list and estimates follow these.`];
+      : ['Your account', 'My areas and trades', `Pick the ${units('and')} you work in and what you sell. Your call list and estimates follow these.${REG.some(k=>!cities.has(k)) ? ' <a href="#add-city">Add a city</a>' : ''}`];
     $('#page').innerHTML = `
       ${step===2 && canGoBack ? '<button type="button" class="back" id="back">← Back to cities</button>' : ''}
       <div class="eyebrow">${head[0]}</div>
@@ -146,6 +160,7 @@
       <p class="lede">${head[2]}</p>
       ${step===1 ? cityCards() : ''}
       ${step!==1 ? tradeChips() + chosen.map(grid).join('') : ''}
+      ${step===0 ? addCities() : ''}
       <p class="acct">${first ? '' : '<a href="privacy.html#delete">Delete my account and data</a> · '}<a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="accessibility.html">Accessibility</a></p>
       <div class="savebar"><div class="in">
         <span class="sum" id="sum"></span><span class="msg" id="msg" role="status"></span>
@@ -171,7 +186,12 @@
       const k = c.dataset.city;
       if(cities.has(k)){ cities.delete(k); areasOf(k).forEach(a => picked.delete(a)); }
       else { cities.add(k); areasOf(k).forEach(a => picked.add(a)); }   // a new city starts with every area on
-      step===1 ? (c.setAttribute('aria-pressed', cities.has(k)), sync()) : render();
+      if(step===1){ c.setAttribute('aria-pressed', cities.has(k)); sync(); return; }
+      render();
+      // Show the city just added, and remind them to save.
+      const sec = document.querySelector(`[data-r="${k}"]`);
+      if(sec){ sec.scrollIntoView({behavior:'smooth', block:'start'}); sec.classList.add('just-added'); }
+      $('#msg').className = 'msg'; $('#msg').textContent = `${CC.REGIONS[k].name} added with all ${areasOf(k).length} ${CC.REGIONS[k].unit}. Save to keep it.`;
     });
     document.querySelectorAll('.tog input').forEach(b => b.onchange = () => { b.checked ? picked.add(b.value) : picked.delete(b.value); sync(); });
     document.querySelectorAll('.cc-chip').forEach(c => c.onclick = () => {
