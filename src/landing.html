@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Contract Connect: early construction leads for New York City, Los Angeles, Chicago, Miami, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge, Denver, Fort Worth, Louisville, Columbus and Minneapolis</title>
-<meta name="description" content="Contract Connect finds private construction projects in New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge, Denver, Fort Worth, Louisville, Columbus and Minneapolis at their first public filing, sizes your trade's share, and shows who to call.">
+<title>Contract Connect: early construction leads in __CITY_COUNT__ US cities</title>
+<meta name="description" content="Contract Connect finds private construction projects in __CITY_LIST__ at their first public record, sizes your trade's share, and shows who to call.">
 <!--SITE_HEAD-->
 <style>
 /* Landing page. Glass, tokens, buttons, header and footer come from cc.css (same system as the app).
@@ -32,6 +32,12 @@ section{padding:64px 0}
 .hero .lede b{color:var(--ink);font-weight:600}
 .cta-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .fine{font-size:var(--t-s);color:var(--mute);margin-top:14px}
+
+/* Hero stats */
+.stats{display:flex;flex-wrap:wrap;gap:6px 28px;margin:26px 0 0}
+.stats div{display:flex;flex-direction:column-reverse}
+.stats dt{font-size:var(--t-s);color:var(--mute)}
+.stats dd{margin:0;font:600 var(--t-l)/1.1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 
 /* Glass panels */
 .glass-p{--r:var(--r-panel);--gap:16px;border-radius:var(--r);background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line);box-shadow:var(--glass-hi),var(--shadow)}
@@ -90,6 +96,26 @@ button.chip:hover{color:var(--ink);border-color:var(--line-2)}
 button.chip:active{transform:scale(.96)}
 button.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 6px 16px -8px rgba(245,166,35,.8)}
 .areas h3{margin-top:4px}
+.areas .region{margin-top:34px}
+.legend{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:var(--t-s);color:var(--mute);margin:-12px 0 0}
+.legend li{display:flex;align-items:center;gap:8px}
+.legend .tag,details.city summary .tag{white-space:nowrap}
+.tag.early{color:var(--accent-text)}
+.tag.issued{color:var(--mute)}
+.cities{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px;align-items:start}
+@media (max-width:420px){.cities{grid-template-columns:1fr}}
+details.city{--r:var(--r-panel);border-radius:var(--r);padding:16px 18px;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line);box-shadow:var(--glass-hi);transition:border-color .25s var(--ease)}
+details.city+details.city{margin-top:0}
+details.city:hover,details.city[open]{background:var(--glass);border-color:var(--line-2)}
+details.city summary{font:inherit;align-items:flex-start}
+details.city summary .tag{margin-left:auto;flex:none}
+.city-h{display:flex;flex-direction:column;gap:3px;min-width:0}
+.city-h b{font:600 var(--t-m)/1.25 var(--display)}
+.city-m{font-size:var(--t-s);color:var(--mute)}
+details.city dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:14px 0;font-size:var(--t-s)}
+details.city dt{color:var(--mute)}
+details.city dd{margin:0}
+details.city .chips{max-height:220px;overflow:auto}
 .areas h3 .count{font:400 var(--t-s) var(--mono);color:var(--mute);margin-left:8px}
 .areas .chip{font-size:var(--t-s);padding:8px 12px;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--well)}
 
@@ -130,12 +156,16 @@ details p{color:var(--mute);margin:10px 0 0;max-width:70ch}
     <div class="wrap hero-grid">
       <div>
         <h1>Find the job <em>before</em> everyone else bids it.</h1>
-        <p class="lede">Contract Connect reads the new construction filings in <b>New York City</b>, <b>Los Angeles</b>, <b>Chicago</b>, <b>Miami-Dade</b>, <b>San Francisco</b>, <b>Seattle</b>, <b>Austin</b>, <b>Orlando</b>, <b>Nashville</b>, <b>Raleigh</b>, <b>San Antonio</b>, <b>Las Vegas</b>, <b>Boston</b>, <b>Mesa</b>, <b>New Orleans</b>, <b>Pittsburgh</b>, <b>Cincinnati</b>, <b>Baton Rouge</b>, <b>Denver</b>, <b>Fort Worth</b>, <b>Louisville</b>, <b>Columbus</b> and <b>Minneapolis</b> and turns them into a call list for your trade. You see the project, how big it is, what your piece is worth, and who to contact. That's <b>months before a building permit</b>, while the trades are still open.</p>
+        <p class="lede">Contract Connect reads the new construction records in <b>__CITY_COUNT__ US cities</b>, from New York to Los Angeles, and turns them into a call list for your trade. You see the project, how big it is, what your piece is worth, and who to contact, at the <b>first public record</b> the city puts out: in __EARLY_COUNT__ of them, <b>months before a building permit</b>.</p>
         <div class="cta-row">
           <a class="cc-btn" href="login.html#signup">Create your account</a>
           <a class="cc-btn ghost" href="#how">See how it works</a>
         </div>
-        <p class="fine">Pick only the boroughs and districts you work in.</p>
+        <dl class="stats">
+          <div><dt>Cities</dt><dd>__CITY_COUNT__</dd></div>
+          <div><dt>Areas to pick from</dt><dd>__AREA_COUNT__</dd></div>
+          <div><dt>New leads, every morning</dt><dd>Daily</dd></div>
+        </dl>
       </div>
 
       <div class="card glass-p" aria-label="Example lead">
@@ -165,9 +195,9 @@ details p{color:var(--mute);margin:10px 0 0;max-width:70ch}
   <section id="why">
     <div class="wrap">
       <h2>Most lead services show you a job once the permit is issued. By then, it's been bought out.</h2>
-      <p class="intro">Big projects have to file with the public long before a shovel goes in. In NYC, every job is filed with the Department of Buildings. In San Francisco, every job is filed with the Department of Building Inspection. In Austin, every commercial and multifamily project files a site plan with the city first. Contract Connect watches them every day, so you hear about it at the first public step.</p>
+      <p class="intro">Big projects leave a public record long before a shovel goes in. In __EARLY_COUNT__ of our cities, that's an application or site plan filed months ahead of the permit: a Department of Buildings job in New York, a site plan in Austin, a land use application in Seattle. In the rest, it's the permit itself, picked up the morning it's issued with the owner and contractors already named. Contract Connect watches every one of them daily, so you hear about it at the first public step.</p>
       <div class="steps glass-p">
-        <div class="step you"><small>Contract Connect finds it</small><b>Filing or referral</b><p>Project files with the city: a DOB job or a site plan.</p></div>
+        <div class="step you"><small>Contract Connect finds it</small><b>Application or site plan</b><p>The project files with the city, often months before a permit.</p></div>
         <div class="step"><small>Weeks to months</small><b>Hearings and approvals</b><p>Design firms up and budgets get set.</p></div>
         <div class="step"><small>Most lead lists start here</small><b>Building permit</b><p>The GC is lining up subs.</p></div>
         <div class="step"><small>Too late</small><b>Construction</b><p>The trades are already bought out.</p></div>
@@ -180,8 +210,8 @@ details p{color:var(--mute);margin:10px 0 0;max-width:70ch}
       <h2>Four steps to a call list</h2>
       <div class="grid3 four" style="margin-top:24px">
         <div class="box glass-p"><div class="n">01</div><h3>Sign up</h3><p>Create an account in under a minute with your email.</p></div>
-        <div class="box glass-p"><div class="n">02</div><h3>Pick your cities</h3><p>Turn on any mix of New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge, Denver, Fort Worth, Louisville, Columbus and Minneapolis. Your account is set to every area in them.</p></div>
-        <div class="box glass-p"><div class="n">03</div><h3>Narrow it down</h3><p>Keep only the boroughs, districts and neighborhoods you actually work in. Change them any time.</p></div>
+        <div class="box glass-p"><div class="n">02</div><h3>Pick your cities</h3><p>Turn on any mix of the <a href="#areas">__CITY_COUNT__ cities we cover</a>. Your account starts with every area in them.</p></div>
+        <div class="box glass-p"><div class="n">03</div><h3>Narrow it down</h3><p>Keep only the boroughs, districts, wards and neighborhoods you actually work in. Change them any time.</p></div>
         <div class="box glass-p"><div class="n">04</div><h3>Work the list</h3><p>New projects show up every morning, sized for your trade, with the team, their phone numbers where public, and an email you can send.</p></div>
       </div>
     </div>
@@ -193,7 +223,7 @@ details p{color:var(--mute);margin:10px 0 0;max-width:70ch}
       <div class="grid2" style="margin-top:24px">
         <div class="box glass-p"><h3>A fresh call list every morning</h3><p>Private projects with a real building in them, newest first. Anything filed in the last two weeks is marked NEW.</p></div>
         <div class="box glass-p"><h3>Your trade's slice, estimated</h3><p>Every project shows what your scope is roughly worth, from floor area and typical cost shares. Change the cost per square foot to match your market.</p></div>
-        <div class="box glass-p"><h3>Who's behind it</h3><p>In NYC, the owner, the architect or engineer and the filing representative from the city filing, plus the GC once one pulls a permit. In Chicago, the owner, architect, GC and each trade contractor on the permit. In San Francisco, the architect, engineer, permit expediter and contractor named on the filing. In Austin, the owner and the civil engineer from the site plan, then the GC and the electrical, mechanical and plumbing contractors from the permits. In Nashville, the permit contact and the trade contractors. In Los Angeles and Seattle, the owner of record through the county's parcel records. In Miami-Dade, Orlando and Raleigh, the owner and the contractor with a phone number. In Las Vegas and Boston, the owner and the applicant; in New Orleans and Baton Rouge, the owner, applicant and contractor; in Denver, the owner and the contractor; in Fort Worth, the owner, often before the permit is issued; in Louisville, the contractor where named; in Columbus, the applicant and trade contractors; in Minneapolis, the owner, contractor and often the architect; in Cincinnati, the contractor; in Pittsburgh, the owner's mailing address and the trade contractors on the job; in Mesa, the contractor, often with a phone; in San Antonio, the applicant contact.</p></div>
+        <div class="box glass-p"><h3>Who's behind it</h3><p>The owner, architect, engineer, general contractor and trade contractors, as far as each city's records name them, plus the owner of record from county parcel data where the permit leaves it out. <a href="#areas">See what each city names.</a></p></div>
         <div class="box glass-p"><h3>Who to call</h3><p>Phone numbers where the city publishes them, links to the original filing, and two outreach emails written for your trade.</p></div>
         <div class="box glass-p"><h3>The scope, from the filing</h3><p>Stories, units, floor area, site acres and the work described, with quotes from the filing for your trade.</p></div>
         <div class="box glass-p"><h3>Export to your CRM</h3><p>Copy your call list as a spreadsheet in one click.</p></div>
@@ -218,8 +248,9 @@ details p{color:var(--mute);margin:10px 0 0;max-width:70ch}
 
   <section id="areas" class="areas">
     <div class="wrap">
-      <h2>Only the places you work in</h2>
-      <p class="intro">Turn on just the places you want to hear about. Every area below is covered.</p>
+      <h2>__CITY_COUNT__ cities, down to the neighborhood</h2>
+      <p class="intro">Every city says where its leads come from and who they name. Open one to see the areas you can pick. Turn on just the ones you want to hear about.</p>
+      <ul class="legend"><li><span class="tag early">Before the permit</span> from applications and site plans, usually months ahead</li><li><span class="tag issued">At permit issue</span> the morning the permit is issued, with the team named</li></ul>
 __AREA_GROUPS__
     </div>
   </section>
@@ -230,7 +261,7 @@ __AREA_GROUPS__
         <h2>Start finding jobs</h2>
         <p class="mute">Set up your account, pick your areas, and see your call list today.</p>
         <ul>
-          <li>Every borough and district you choose</li>
+          <li>Any of __CITY_COUNT__ cities, down to the neighborhood</li>
           <li>New projects added every morning</li>
           <li>Estimates, project teams, contacts and emails</li>
         </ul>
@@ -246,11 +277,11 @@ __AREA_GROUPS__
     <div class="wrap">
       <h2>Questions</h2>
       <div class="faq glass-p" style="margin-top:20px">
-        <details><summary>Where does the data come from?</summary><p>NYC Department of Buildings job filings and permits, Chicago building permits, San Francisco Department of Building Inspection filings, City of Austin site plans and building permits, Metro Nashville permit applications and permits, Los Angeles building permit submissions, Seattle building permits and land use applications, Miami-Dade County building permits, City of Orlando permit applications, City of Raleigh building permits, San Antonio commercial applications and permits, Las Vegas building permits, Boston approved building permits, Mesa, New Orleans, Pittsburgh, Cincinnati, East Baton Rouge, Denver and Louisville building permits, Fort Worth permit applications, Columbus and Minneapolis building permits. All are public records. We pull them every morning and do the sorting, sizing and research for you.</p></details>
-        <details><summary>How early is "early"?</summary><p>A DOB or DBI filing, or an Austin site plan, usually comes months before a building permit, often before the owner has picked a GC or bought out the trades.</p></details>
+        <details><summary>Where does the data come from?</summary><p>Each city's own building records: permit applications, site plans, land use applications and issued permits, plus county parcel records for owners. All are public. <a href="#areas">The city list</a> shows which records each city uses. We pull them every morning and do the sorting, sizing and research for you.</p></details>
+        <details><summary>How early is "early"?</summary><p>It depends on the city. In __EARLY_LIST__, you see a project when it's filed, usually months before a building permit and often before the owner has picked a GC. The other cities publish a project once its permit is issued; you see it that morning, with the owner and contractors named, while the GC is still lining up subs.</p></details>
         <details><summary>How accurate are the dollar estimates?</summary><p>They're for deciding which jobs to chase, not for bidding. They use the project's floor area, a cost per square foot you can adjust, and typical cost shares for each trade.</p></details>
-        <details><summary>What kinds of projects are included?</summary><p>Private projects with a real building in them: roughly 5,000 square feet or more, or 5 or more homes. Very large projects that a local builder is unlikely to win are left off the call list but still searchable.</p></details>
-        <details><summary>Can I change my areas later?</summary><p>Yes. Turn boroughs and districts on or off whenever you like from your account.</p></details>
+        <details><summary>What kinds of projects are included?</summary><p>Private projects with a real building in them: roughly 5,000 square feet or more, 5 or more homes, or $500K or more of work ($250K in a few cities with fewer big jobs). Very large projects that a local builder is unlikely to win are left off the call list but still searchable.</p></details>
+        <details><summary>Can I change my areas later?</summary><p>Yes. Turn the districts and neighborhoods in your cities on or off whenever you like from your account.</p></details>
         <details><summary>What do you do with my data?</summary><p>We keep your email, the areas and trades you pick, and nothing else about you. No ads, no tracking, no selling data. See the <a href="privacy.html">privacy policy</a>, or <a href="privacy.html#delete">ask us to delete your account</a>.</p></details>
       </div>
     </div>
