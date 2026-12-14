@@ -10,7 +10,9 @@ Sources (public, no key):
   Chicago  Boundaries - Community Areas, Chicago Data Portal dataset igwz-8jzy (the 77 community areas, title case)
   Nashville  2022 Council Districts, Nashville Open Data ArcGIS service (named "District 1" to "District 35")
   Los Angeles  LA Council Districts Dec. 2021, LA Open Data dataset pxeu-7j74 (named "District 1" to "District 15")
-Writes data/shapes.json: {"nyc": {"Brooklyn": [[ring, ...], ...]}, "wc": {...}, "atx": {...}, "sf": {...}, "chi": {...}, "nash": {...}, "la": {...}} with rings as [[lng, lat], ...],
+  Seattle  Seattle City Council Districts, City of Seattle GIS ArcGIS service (named "District 1" to "District 7");
+        pull_seattle.py also uses these outlines to place each permit in a district, since Seattle's permits don't say
+Writes data/shapes.json: {"nyc": {"Brooklyn": [[ring, ...], ...]}, "wc": {...}, "atx": {...}, "sf": {...}, "chi": {...}, "nash": {...}, "la": {...}, "sea": {...}} with rings as [[lng, lat], ...],
 simplified to about 40 m and rounded to 5 decimals (about 1 m), small islands dropped. build.py puts it in the pages.
 """
 import json, math, sys, urllib.request
@@ -27,8 +29,10 @@ SOURCES = {
     "nash": ("https://services2.arcgis.com/HdTo6HJqh92wn4D8/arcgis/rest/services/2022_Council_Districts_(Future)_view/FeatureServer/0/query"
              "?where=1%3D1&outFields=DISTRICT&outSR=4326&f=geojson", "DISTRICT"),
     "la": ("https://data.lacity.org/resource/pxeu-7j74.geojson", "name"),
+    "sea": ("https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/Seattle_City_Council_Districts/FeatureServer/0/query"
+            "?where=1%3D1&outFields=C_DISTRICT&outSR=4326&f=geojson", "C_DISTRICT"),
 }
-NAME = {"sf": lambda v: f"District {int(float(v))}", "nash": lambda v: f"District {int(float(v))}", "la": lambda v: f"District {int(float(v))}", "chi": lambda v: " ".join(w.capitalize() for w in v.split())}  # how a region's area names are written, where the source differs
+NAME = {"sf": lambda v: f"District {int(float(v))}", "nash": lambda v: f"District {int(float(v))}", "la": lambda v: f"District {int(float(v))}", "sea": lambda v: f"District {int(float(v))}", "chi": lambda v: " ".join(w.capitalize() for w in v.split())}  # how a region's area names are written, where the source differs
 TOL = 0.0004          # simplification tolerance in degrees of latitude (~40 m)
 MIN_AREA = 2e-6       # drop islands smaller than this (square degrees, ~0.02 sq km)
 

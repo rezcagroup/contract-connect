@@ -1,0 +1,115 @@
+<body>
+<a class="cc-skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><div><h1>Seattle</h1><small id="cc-scope">Building permits and land use applications</small></div></div>
+    <nav class="tabs" id="tabs">
+      <a href="#home" data-v="home">Home</a>
+      <a href="#call-list" data-v="call-list">Call list</a>
+      <a href="#jobs" data-v="jobs">All projects</a>
+      <a href="#people" data-v="people">Hot spots</a>
+      <a href="#how" data-v="how">How it works</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <div class="tradebar" id="tradebar"></div>
+  <div class="tradebar" id="borobar"></div>
+  <div class="ticker" id="ticker"></div>
+
+  <div id="v-home" class="view">
+    <section>
+      <h2>Private jobs just filed with Seattle Construction and Inspections, worth an estimated</h2>
+      <div class="big" id="h-big"></div>
+      <p class="lede" id="h-lede"></p>
+    </section>
+    <div class="grid2">
+      <div class="panel">
+        <div class="maphead">
+          <h3 style="margin:0">Every job, by value and location</h3>
+          <div class="legend"><span><i style="background:var(--accent)"></i>Call list</span></div>
+        </div>
+        <div id="map"></div>
+        <div class="note" id="map-hint">Click a circle to open the project, or a district to zoom in. Drag to move, ⌘/Ctrl + scroll to zoom.</div>
+      </div>
+      <div class="panel funnel" id="funnel"></div>
+    </div>
+    <section><div class="tiles" id="tiles"></div></section>
+    <section style="padding-top:0">
+      <div class="panel">
+        <div class="maphead"><h3 style="margin:0">Top of the call list</h3><a href="#call-list" class="sub">Full call list →</a></div>
+        <div class="tablewrap"><table id="top5"></table></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="v-call-list" class="view hide">
+    <section>
+      <div class="eyebrow" id="call-count"></div>
+      <h2>Call list</h2>
+      <p class="lede">Private projects with real scope, sized for a local builder, ranked by score. Pick a council district at the top, then how far back to look, which stage and the kind of building. "Still in review" is the earliest look, and land use applications come before the building permit is even filed.</p>
+    </section>
+    <div class="panel">
+      <div class="controls" id="assume1"></div>
+      <div class="tablewrap"><table id="calltable"></table></div>
+      <div id="callmore"></div>
+    </div>
+  </div>
+
+  <div id="v-jobs" class="view hide">
+    <section><h2>All projects</h2><p class="lede">Every building permit and land use application in the pull.</p></section>
+    <div class="panel">
+      <div class="controls">
+        <div class="ctl"><label for="f-q">Search</label><input type="search" id="f-q" placeholder="Address, ZIP, description, permit or land use number"></div>
+        <div class="ctl"><label for="f-b">District</label><select id="f-b"><option value="">All</option></select></div>
+        <div class="ctl"><label for="f-s">Type</label><select id="f-s"><option value="">All</option></select></div>
+        <div class="ctl"><label for="f-st">Stage</label><select id="f-st"><option value="">All</option></select></div>
+        <div class="ctl"><label for="f-c">Show</label><select id="f-c"><option value="">Everything</option><option value="1">Call list only</option></select></div>
+        <div class="sub" id="f-count"></div>
+      </div>
+      <div class="tablewrap"><table id="alltable"></table></div>
+      <div id="allmore"></div>
+    </div>
+  </div>
+
+  <div id="v-people" class="view hide">
+    <section>
+      <h2>Hot spots</h2>
+      <p class="lede">Where the call list is busiest: council districts and ZIP codes with more than one job, and any contractor named on more than one. Seattle publishes almost no names, so this is the place to focus local marketing. One good call here is worth several cold ones.</p>
+    </section>
+    <div class="panel" style="margin-bottom:20px"><div class="maphead"><h3 style="margin:0">Council districts</h3></div><div class="tablewrap"><table id="ownertable"></table></div></div>
+    <div class="panel" style="margin-bottom:20px"><div class="maphead"><h3 style="margin:0">ZIP codes</h3></div><div class="tablewrap"><table id="protable"></table></div></div>
+    <div class="panel"><div class="maphead"><h3 style="margin:0">Contractors</h3></div><div class="tablewrap"><table id="gctable"></table></div></div>
+  </div>
+
+  <div id="v-how" class="view hide">
+    <section class="prose">
+      <h2>How it works</h2>
+      <h3>1 · Pull</h3>
+      <p>Seattle's Department of Construction and Inspections (SDCI) publishes every building permit from the day the application is accepted, through review and corrections, to issue, with the estimated cost, housing units added, a description and a link to the record. It also publishes land use applications (Master Use Permits), which multifamily and commercial projects file before the building permit. <span id="how-pull"></span> Seattle's permits don't say which council district they're in, so the page places each one by its location.</p>
+      <h3>2 · Cut</h3>
+      <ul>
+        <li><b>Private work.</b> Jobs whose description names Sound Transit, the City, City Light, SPU, Seattle Public Schools, UW, King County, the Port, SDOT or the Housing Authority come out. They go to public bid. Withdrawn, canceled and expired cases come out too, and so do lot splits and fee changes, which aren't building jobs.</li>
+        <li><b>A real job.</b> $500,000 or more of estimated cost, or 5 new homes.</li>
+        <li><b>Local-builder size.</b> Under $50M.</li>
+        <li><b>Still open.</b> Filed inside the window you pick and not yet complete.</li>
+      </ul>
+      <h3>3 · Stage</h3>
+      <p>Land use review, building permit review (including corrections), ready to issue, permit issued, complete.</p>
+      <h3>4 · Rank</h3>
+      <p>Score = freshness (up to 35, falling to 0 at the edge of the window) + size (up to 35, log scale of estimated cost) + type of work (land use application or new apartment or commercial building 25, new house 20, alteration 12, tenant improvement 10) + 5 for new homes.</p>
+      <h3>5 · Estimate</h3>
+      <p>Every Seattle permit carries an estimated cost, and the page uses it. Applicants often state it low, so treat it as a floor. Each trade's slice is a rule-of-thumb share; a general contractor sees the full cost.</p>
+      <table class="mini" id="sharetable"></table>
+      <p class="note">These are rough numbers for qualifying leads, not estimates to bid from.</p>
+      <h3>6 · Who to contact</h3>
+      <p>Seattle publishes no owner, applicant or architect names with this data, and names a contractor on only a few permits; for those, the page adds the phone from Washington's contractor license list. Each project links to its Seattle Services Portal record, which lists the applicant and contacts on file, and to the King County parcel viewer for the owner of record.</p>
+      <p>Source: Seattle Open Data, <a href="https://data.seattle.gov/d/76t5-zqzr">Building Permits</a> and <a href="https://data.seattle.gov/d/ht3q-kdvx">Land Use Permits</a>, and Washington L&amp;I contractor licenses, updated every morning.</p>
+    </section>
+  </div>
+
+  <div id="v-job" class="view hide"></div>
+</main>
+
+<footer><div class="wrap">Built from public Seattle Department of Construction and Inspections records on Seattle Open Data. Dollar values are estimates; see How it works.</div></footer>

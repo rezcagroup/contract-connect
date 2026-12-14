@@ -12,7 +12,7 @@
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="cc.css?v=a1b102cb65">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="cc.js?v=081fad1c03"></script>
+<script src="cc.js?v=a1cb8ef30c"></script>
 
 </head>
 <body class="cc-page">
@@ -70,7 +70,7 @@
   if(!CC.sb) return CC.notReady();
   const params = new URLSearchParams(location.search);
   const next = (params.get('next')||'').replace(/^[^a-z]+/i,'');      // only a page of this site
-  const safeNext = /^(westchester|nyc|austin|sf|chicago|nashville|la|areas)\.html(#[\w-]*)?$/.test(next) ? next : '';
+  const safeNext = /^(westchester|nyc|austin|sf|chicago|nashville|la|seattle|areas)\.html(#[\w-]*)?$/.test(next) ? next : '';
   const base = location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,'');
 
   const show = id => ['#v-auth','#v-forgot','#v-newpw'].forEach(v=>$(v).classList.toggle('hide', v!==id));

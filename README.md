@@ -1,6 +1,6 @@
 # Contract Connect
 
-Early construction leads for New York City, Los Angeles, Chicago, San Francisco, Austin and Nashville (Westchester County is built but hidden for now; see "Hiding a region"). Public landing page, sign-up, each user picks the boroughs, districts and towns they work in, then sees the call lists, project pages and trade estimates for those areas only.
+Early construction leads for New York City, Los Angeles, Chicago, San Francisco, Seattle, Austin and Nashville (Westchester County is built but hidden for now; see "Hiding a region"). Public landing page, sign-up, each user picks the boroughs, districts and towns they work in, then sees the call lists, project pages and trade estimates for those areas only.
 
 ## Pages
 
@@ -15,17 +15,18 @@ Early construction leads for New York City, Los Angeles, Chicago, San Francisco,
 | `chicago.html` | Chicago app: Department of Buildings permits |
 | `nashville.html` | Nashville app: Metro Codes permit applications and permits |
 | `la.html` | Los Angeles app: LADBS permit submissions |
+| `seattle.html` | Seattle app: SDCI building permits and land use applications |
 | `westchester.html` | Westchester app: County Planning Board referrals (hidden for now) |
 
 ## Hiding a region
 
-`"hidden_regions"` in `site_config.json` lists regions to hide: `wc` (Westchester), `nyc`, `atx` (Austin), `sf` (San Francisco), `chi` (Chicago), `nash` (Nashville), `la` (Los Angeles). Westchester is hidden for now. A hidden region's page is not built or published, it drops out of the menus, the area picker, the landing page and sign-in routing, and the daily job skips its pull and upload. Its code and data stay in the repo, its rows already in Supabase are left alone, and users keep the areas they picked there (saving the area picker doesn't drop them). To bring it back, take it out of the list and push to `main`.
+`"hidden_regions"` in `site_config.json` lists regions to hide: `wc` (Westchester), `nyc`, `atx` (Austin), `sf` (San Francisco), `chi` (Chicago), `nash` (Nashville), `la` (Los Angeles), `sea` (Seattle). Westchester is hidden for now. A hidden region's page is not built or published, it drops out of the menus, the area picker, the landing page and sign-in routing, and the daily job skips its pull and upload. Its code and data stay in the repo, its rows already in Supabase are left alone, and users keep the areas they picked there (saving the area picker doesn't drop them). To bring it back, take it out of the list and push to `main`.
 
 Sources are in `src/`; `python3 build.py` writes the pages above plus `cc.js` and `cc.css`. **The built pages contain no project data.** After sign-in, the app pages load data from Supabase, and the database returns only rows in the areas the user picked.
 
 ## Map and trades
 
-- **Map** (`src/ccmap.js`, used by both apps): town and borough outlines, the user's areas lit up, one circle per project sized by the estimate for the user's trades (orange = call list, gray = filtered out). Zoom with the +/− buttons, Ctrl/⌘ + scroll, a double-click or two fingers; drag to move; click a town or borough to zoom to it. Outlines are in `data/shapes.json`, made by `python3 pull_shapes.py` from NYC Open Data (borough boundaries), Westchester County GIS (municipal boundaries) and Austin Open Data (council districts) DataSF (supervisor districts) the Chicago Data Portal (community areas) Nashville Open Data and LA Open Data (council districts). Boundaries rarely change, so run it only if they do.
+- **Map** (`src/ccmap.js`, used by both apps): town and borough outlines, the user's areas lit up, one circle per project sized by the estimate for the user's trades (orange = call list, gray = filtered out). Zoom with the +/− buttons, Ctrl/⌘ + scroll, a double-click or two fingers; drag to move; click a town or borough to zoom to it. Outlines are in `data/shapes.json`, made by `python3 pull_shapes.py` from NYC Open Data (borough boundaries), Westchester County GIS (municipal boundaries) and Austin Open Data (council districts) DataSF (supervisor districts) the Chicago Data Portal (community areas) Nashville Open Data, LA Open Data and City of Seattle GIS (council districts). Boundaries rarely change, so run it only if they do.
 - **Trades**: each account can sell several trades. Estimates, tables and emails add up the selected trades; with one trade everything reads as before. Users pick trades at sign-up (on the areas page) and switch them with the "Selling" menu in the apps. They are saved in `profiles.trades` (add the column with `supabase/2026-11-add-trades.sql` on a database set up before this change).
 
 ## How access works
@@ -51,7 +52,7 @@ To look up a user or switch off someone's access: Supabase **Table Editor -> pro
 
 # Data sources and the two apps
 
-Seven pages, same idea: find private construction jobs at the earliest public moment, size each trade's slice, and show who to contact.
+Eight pages, same idea: find private construction jobs at the earliest public moment, size each trade's slice, and show who to contact.
 
 - `westchester.html`: Westchester County, from County Planning Board referrals (described below; hidden for now).
 - `nyc.html`: New York City's five boroughs, from Department of Buildings filings (see "NYC").
@@ -59,7 +60,8 @@ Seven pages, same idea: find private construction jobs at the earliest public mo
 - `sf.html`: San Francisco's eleven supervisor districts, from Department of Building Inspection filings (see "San Francisco").
 - `chicago.html`: Chicago's 77 community areas, from Department of Buildings permits (see "Chicago").
 - `nashville.html`: Nashville's 35 council districts, from Metro Codes permit applications and permits (see "Nashville").
-- `la.html`: Los Angeles's 15 council districts, from LADBS building permit submissions (see "Los Angeles" at the end).
+- `la.html`: Los Angeles's 15 council districts, from LADBS building permit submissions (see "Los Angeles").
+- `seattle.html`: Seattle's 7 council districts, from SDCI building permits and land use applications (see "Seattle" at the end).
 
 The account bar shows only the cities a user picked (cities are chosen once, at sign-up), with short labels when there are more than four.
 
@@ -121,7 +123,7 @@ There is no automated lookup: citysquared.com blocks automated browsers, so perm
 
 ## Automatic refresh
 
-`.github/workflows/refresh.yml` runs every morning at 10:17 UTC (about 5 to 6 am New York), on every push to `main`, and on demand from the Actions tab. It pulls fresh NYC filings (`pull_nyc.py`), Austin site plans and permits (`pull_austin.py`), San Francisco filings (`pull_sf.py`), Chicago permits (`pull_chicago.py`), Nashville permits (`pull_nashville.py`), Los Angeles submissions (`pull_la.py`) and, unless Westchester is hidden, Westchester referrals (`pull_westchester.py`), uploads them to Supabase, rebuilds the pages and publishes them to GitHub Pages at https://rezcagroup.github.io/contract-connect/. Nothing is committed back; the fresh data goes only to the published site. If the county service is down, the Westchester page is published from the data already in the repo. Running the pull scripts by hand and committing is only needed to update the copies in the repo.
+`.github/workflows/refresh.yml` runs every morning at 10:17 UTC (about 5 to 6 am New York), on every push to `main`, and on demand from the Actions tab. It pulls fresh NYC filings (`pull_nyc.py`), Austin site plans and permits (`pull_austin.py`), San Francisco filings (`pull_sf.py`), Chicago permits (`pull_chicago.py`), Nashville permits (`pull_nashville.py`), Los Angeles submissions (`pull_la.py`), Seattle permits (`pull_seattle.py`) and, unless Westchester is hidden, Westchester referrals (`pull_westchester.py`), uploads them to Supabase, rebuilds the pages and publishes them to GitHub Pages at https://rezcagroup.github.io/contract-connect/. Nothing is committed back; the fresh data goes only to the published site. If the county service is down, the Westchester page is published from the data already in the repo. Running the pull scripts by hand and committing is only needed to update the copies in the repo.
 
 ## Estimates
 
@@ -293,3 +295,27 @@ How the Los Angeles page differs from NYC:
 - **Stage.** Submitted, plan check, ready to issue, permit issued, complete, from the LADBS status.
 
 Source files: `src/la_body.html`, `src/la_script.js` (placeholder `__LA__`).
+
+## Seattle
+
+`seattle.html` is built from Seattle Open Data (Socrata API, no key needed):
+
+- `76t5-zqzr` Building Permits (SDCI): every permit from the day the application is accepted, through review and corrections, to issue, with estimated cost, housing units added, description, permit class and type, related land use case, a link to the Seattle Services Portal record and the location. A contractor company is named on only a few.
+- `ht3q-kdvx` Land Use Permits: Master Use Permits, filed before the building permit. Kept when no building permit on the list points to them, and when they're a building job (not a lot split, unit-lot subdivision, boundary adjustment or fee change).
+- `m8qx-ubtq` (data.wa.gov) L&I Contractor License Data: the phone for a named contractor.
+
+Refresh (needs network access to `data.seattle.gov` and `data.wa.gov`, and `data/shapes.json` with the Seattle districts):
+
+```
+python3 pull_seattle.py    # building permits from the last 180 days, land use from the last 365
+python3 build.py
+```
+
+Seattle's permits don't name a council district, so `pull_seattle.py` places each one in a district by its location, using the outlines in `data/shapes.json` (made by `python3 pull_shapes.py sea`). Set `SEATTLE_APP_TOKEN` to avoid rate limits.
+
+How the Seattle page differs from NYC:
+
+- **Almost no names.** No owner, applicant or architect; a contractor on a few permits (with an L&I phone where it matches). Each project links to its Seattle Services Portal record (applicant and contacts on file) and the King County parcel viewer (owner of record). The "Repeat players" tab is "Hot spots": districts, ZIP codes and any repeat contractor.
+- **Stage.** Land use review, building permit review, ready to issue, permit issued, complete.
+
+Source files: `src/seattle_body.html`, `src/seattle_script.js` (placeholder `__SEATTLE__`).

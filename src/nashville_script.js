@@ -125,7 +125,7 @@ function tradeNeeds(j){
   const size=j.sqft?`${n(j.sqft)} sq ft`:'size not stated';
   const on=t=>{const s=j.subs.find(x=>x[0]===t);return s?`${s[1]} already holds the ${t.toLowerCase().replace(/ \(hvac\)/,'')} permit.`:null};
   const out={};
-  out.gc=[ isNew?`New ${what}${j.sqft?', about '+size:''}.`:`${j.kind.t}: ${what} (${size}).`,
+  out.gc=[ isNew?`New construction of ${what}${j.sqft?', about '+size:''}.`:`${j.kind.t}: ${what} (${size}).`,
     j.stage===0?'Plans are still in review: the builder may not have bought out the trades.':'Permit issued: the builder is buying out the trades now.',
     tall&&!house?'4+ stories usually means an elevator, sprinklers and a fire-rated stair core.':null ];
   out.frame=[ isNew?(house||has(/wood|type v/)?'Wood frame: walls, floors, roof trusses and sheathing.':tall?'Likely a concrete or steel frame, or wood over a podium: metal-stud partitions, blocking and backing.':'Low-rise new building: often wood frame, or light-gauge steel for commercial.')

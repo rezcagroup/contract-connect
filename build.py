@@ -13,6 +13,7 @@ Pages (written to the repo root and published by the daily GitHub job; a new pag
   chicago.html      Chicago app (Department of Buildings permits)
   nashville.html    Nashville app (Metro Codes permit applications and permits)
   la.html           Los Angeles app (LADBS permit submissions)
+  seattle.html      Seattle app (SDCI building permits and land use applications)
 
 Regions listed in "hidden_regions" in site_config.json are not built or published, and drop out of the menus.
   privacy.html, terms.html, accessibility.html   legal pages (contact email from site_config.json)
@@ -40,7 +41,7 @@ SITE = "https://rezcagroup.github.io/contract-connect/"
 # Link previews (texts, Slack, social posts) for the landing page.
 SHARE = ('<meta property="og:type" content="website">\n<meta property="og:site_name" content="Contract Connect">\n'
          '<meta property="og:title" content="Contract Connect: find the job before everyone else bids it">\n'
-         '<meta property="og:description" content="Early private construction leads for New York City, Los Angeles, Chicago, San Francisco, Austin and Nashville, sized for your trade, with who to call.">\n'
+         '<meta property="og:description" content="Early private construction leads for New York City, Los Angeles, Chicago, San Francisco, Seattle, Austin and Nashville, sized for your trade, with who to call.">\n'
          f'<meta property="og:url" content="{SITE}">\n<meta property="og:image" content="{SITE}assets/og-image.png">\n'
          '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
          '<meta name="twitter:card" content="summary_large_image">\n')
@@ -85,7 +86,7 @@ def app(out, title, body, script, region, swaps):
 
 
 cfg = json.loads((R / "site_config.json").read_text())
-APPS = {"nyc": "nyc.html", "atx": "austin.html", "sf": "sf.html", "chi": "chicago.html", "nash": "nashville.html", "la": "la.html", "wc": "westchester.html"}
+APPS = {"nyc": "nyc.html", "atx": "austin.html", "sf": "sf.html", "chi": "chicago.html", "nash": "nashville.html", "la": "la.html", "sea": "seattle.html", "wc": "westchester.html"}
 HIDDEN = [r for r in cfg.get("hidden_regions", []) if r in APPS]
 if len(HIDDEN) == len(APPS):
     raise SystemExit("site_config.json hides every region; leave at least one out of hidden_regions.")
@@ -137,6 +138,7 @@ AREA_GROUPS = {
     "chi": ("Chicago", "77 community areas", sorted(SHAPES.get("chi", {}))),
     "nash": ("Nashville", "35 council districts", [f"District {n}" for n in range(1, 36)]),
     "la": ("Los Angeles", "15 council districts", [f"District {n}" for n in range(1, 16)]),
+    "sea": ("Seattle", "7 council districts", [f"District {n}" for n in range(1, 8)]),
     "wc": ("Westchester County", "all 45 cities, towns and villages", sorted(SHAPES.get("wc", {}))),
 }
 landing = landing.replace("__AREA_GROUPS__", "\n".join(
@@ -174,6 +176,9 @@ if "nash" not in HIDDEN:
 if "la" not in HIDDEN:
   app("la.html", "Los Angeles · Contract Connect", "la_body.html", "la_script.js", "la", [
     ("const SRC = __LA__;", "const SRC = D.SRC;")])
+if "sea" not in HIDDEN:
+  app("seattle.html", "Seattle · Contract Connect", "seattle_body.html", "seattle_script.js", "sea", [
+    ("const SRC = __SEATTLE__;", "const SRC = D.SRC;")])
 
 # The published site: shared files, the landing, sign-in and legal pages, and the app of every region not hidden.
 if "--site" in sys.argv:

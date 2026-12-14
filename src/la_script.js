@@ -129,7 +129,7 @@ function tradeNeeds(j){
   const size=j.sqft?`${n(j.sqft)} sq ft`:'size not stated';
   const on=()=>null;
   const out={};
-  out.gc=[ isNew?`New ${what}${j.sqft?', about '+size:''}.`:`${j.kind.t}: ${what} (${size}).`,
+  out.gc=[ isNew?`New construction of ${what}${j.sqft?', about '+size:''}.`:`${j.kind.t}: ${what} (${size}).`,
     j.stage<3?'Plans are still in plan check: LADBS doesn\'t name the builder, so find the owner through the assessor link.':'Permit issued: the builder is buying out the trades now.',
     j.fire?'A 2025 wildfire rebuild: owners are rebuilding on the same lot, often with insurance money and on a deadline.':null,
     j.constr?`${j.constr}${j.height?', '+j.height+' ft tall':''}.`:null,
