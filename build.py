@@ -50,7 +50,13 @@ FONTS = '<link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font"
 # Theme before first paint (no flash of the wrong theme on refresh). Login and area pages get it through CC_HEAD.
 THEME = ('<script>(function(d){var t;try{t=localStorage.getItem("cc-theme")}catch(e){}'
          'd.dataset.theme=t==="light"?"light":"dark"})(document.documentElement)</script>\n')
-SB = '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="cc.js"></script>\n'
+# Supabase client, pinned to one exact release with a Subresource Integrity hash, so the browser refuses any changed file.
+# To upgrade: pick the new version, download its file from the same URL, and replace the version and the sha384 hash
+# (openssl dgst -sha384 -binary FILE | openssl base64 -A).
+SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"
+SUPABASE_SRI = "sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5"
+SB = (f'<script src="{SUPABASE_JS}" integrity="{SUPABASE_SRI}" crossorigin="anonymous"></script>\n'
+      '<script src="cc.js"></script>\n')
 ICONS = ('<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">\n'
          '<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">\n'
          '<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">\n<meta name="theme-color" content="#0b0c0f">\n')
@@ -66,6 +72,33 @@ CC_HEAD = THEME + ICONS + FONTS + '<link rel="stylesheet" href="cc.css">\n' + SB
 # Landing and legal pages: same look, no sign-in code.
 SITE_HEAD = THEME + ICONS + FONTS + '<link rel="stylesheet" href="cc.css">\n'
 
+# Content Security Policy. GitHub Pages can't send headers, so each page carries it in a <meta> tag, placed first in <head>.
+# Scripts may come only from this site, the pinned Supabase file and the inline scripts of that page, each allowed by its
+# SHA-256 hash (computed from the built page, so it follows any change). Network calls may go only to this site and the
+# Supabase project. Styles keep 'unsafe-inline' because the pages use inline style attributes. A meta policy can't set
+# frame-ancestors, so clickjacking protection needs a header on the host if it ever matters.
+_SB_URL = json.loads((R / "site_config.json").read_text()).get("supabase_url", "").strip()
+_SB_ORIGIN = re.match(r"https://[^/]+", _SB_URL).group(0) if re.match(r"https://[^/]+", _SB_URL) else ""
+CSP_BASE = [
+    "default-src 'self'",
+    "script-src 'self' https://cdn.jsdelivr.net",          # plus per-page hashes added in csp_meta()
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "font-src 'self'",
+    "connect-src 'self'" + (f" {_SB_ORIGIN} wss://{_SB_ORIGIN.removeprefix('https://')}" if _SB_ORIGIN else ""),
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+]
+
+
+def csp_meta(text):
+    """The <meta> tag for one page: the base policy plus a hash for each of its inline <script> blocks."""
+    hashes = sorted({"'sha256-" + base64.b64encode(hashlib.sha256(m.group(1).encode()).digest()).decode() + "'"
+                     for m in re.finditer(r"<script>(.*?)</script>", text, re.S)})
+    policy = "; ".join(CSP_BASE[:1] + [CSP_BASE[1] + " " + " ".join(hashes)] + CSP_BASE[2:])
+    return f'<meta http-equiv="Content-Security-Policy" content="{policy}">\n'
+
 
 VERSIONS = {}  # shared file -> short hash of its contents, so pages ask for the matching copy after an update
 
@@ -76,6 +109,9 @@ def write(out, text):
         # with the file makes them fetch the new copy as soon as a page from a new build loads.
         for name, v in VERSIONS.items():
             text = re.sub(r'((?:src|href)="' + re.escape(name) + r')"', r'\1?v=' + v + '"', text)
+        # Content Security Policy first in <head>, before any script runs (see CSP_BASE above).
+        assert text.count("<head>") == 1, f"{out}: expected exactly one <head>"
+        text = text.replace("<head>", "<head>\n" + csp_meta(text), 1)
     else:
         VERSIONS[out] = hashlib.sha1(text.encode()).hexdigest()[:10]
     (R / out).write_text(text)

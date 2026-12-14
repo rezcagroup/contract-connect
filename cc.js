@@ -9,7 +9,7 @@ CC.configured = /^https:\/\//.test(SB_URL) && SB_KEY.length > 20;
 CC.sb = CC.configured && window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, {global:{fetch:(u,o={})=>fetch(u, o.method==='PATCH' ? {...o, keepalive:true} : o)}}) : null;
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 CC.esc = esc;
-CC.STACK = '<a class="cc-mark stack" href="index.html" aria-label="Contract Connect home"><img class="cc-ic" src="assets/icon.png" alt="" width="512" height="512"><span class="c1">Contract</span><span class="c2">Connect</span><span class="cc-tag">FIND\nBID\nWIN</span></a>';
+CC.STACK = '<a class="cc-mark stack" href="index.html"><img class="cc-ic" src="assets/icon.png" alt="" width="512" height="512"><span class="c1">Contract</span> <span class="c2">Connect</span><span class="cc-tag">FIND\nBID\nWIN</span></a>';
 // Every region the site knows. build.py fills ["wc"] from "hidden_regions" in site_config.json: a hidden region keeps its
 // code and data but drops out of the navigation, the area picker and sign-in routing (its page isn't published).
 CC.ALL_REGIONS = {nyc:{name:'New York City', short:'NYC', page:'nyc.html', unit:'boroughs', one:'borough'},
@@ -144,18 +144,21 @@ function cityMenu(shown, current, n){
   const cur = shown.find(([k])=>k===current);
   const label = cur ? `<span class="lg">${cur[1].name}</span><span class="sm">${cur[1].short}</span><i>${n(cur[0])}</i>` : `<span>Cities</span><i>${shown.length}</i>`;
   const links = shown.map(([k,r])=>`<a href="${r.page}" class="${k===current?'on':''}"${k===current?' aria-current="page"':''}><span>${r.name}</span><i>${n(k)}</i></a>`).join('');
-  return `<details class="cc-cities${cur?' on':''}"><summary aria-label="Your cities">${label}<b aria-hidden="true">▾</b></summary><div class="cc-cities-menu" role="menu">${links}</div></details>`;
+  return `<details class="cc-cities${cur?' on':''}"><summary>${label}<b aria-hidden="true">▾</b></summary><div class="cc-cities-menu" role="menu">${links}</div></details>`;
 }
 
 // The bar above every app page: brand, the user's cities (only those they picked), Trades & areas, Log out. Phones get the icon and short labels.
 CC.accountBar = (current, profile) => {
+  // A labeled region keeps the logo inside a landmark without adding a second banner (app pages have their own header).
   const bar = document.createElement('div');
   bar.className = 'cc-bar';
+  bar.setAttribute('role', 'region');
+  bar.setAttribute('aria-label', 'Site and account');
   const n = r => profile.areas.filter(a=>a.startsWith(r+':')).length;
   const shown = Object.entries(CC.REGIONS).filter(([k])=>n(k)>0||k===current);
   bar.innerHTML = `<div class="wrap cc-bar-in">
-    <a class="cc-mark" href="${CC.home(profile)}" aria-label="Contract Connect home"><img class="cc-ic" src="assets/icon.png" alt="" width="512" height="512"><span class="c1">Contract</span><span class="c2">Connect</span></a>
-    <nav>${shown.length>4 ? cityMenu(shown, current, n) : shown.map(([k,r])=>`<a href="${r.page}" class="${k===current?'on':''}"><span class="lg">${r.name}</span><span class="sm">${r.short}</span><i>${n(k)}</i></a>`).join('')}
+    <a class="cc-mark" href="${CC.home(profile)}"><img class="cc-ic" src="assets/icon.png" alt="" width="512" height="512"><span class="c1">Contract</span> <span class="c2">Connect</span></a>
+    <nav aria-label="Your cities and account">${shown.length>4 ? cityMenu(shown, current, n) : shown.map(([k,r])=>`<a href="${r.page}" class="${k===current?'on':''}"><span class="lg">${r.name}</span><span class="sm">${r.short}</span><i>${n(k)}</i></a>`).join('')}
       <a href="areas.html" class="${current==='areas'?'on':''}"><span class="lg">Trades &amp; areas</span><span class="sm">Areas</span></a>
       <button type="button" id="cc-out">Log out</button>${CC.THEME_BTN}</nav></div>`;
   const skip = document.querySelector('.cc-skip');
