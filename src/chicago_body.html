@@ -1,0 +1,118 @@
+<body>
+<a class="cc-skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><div><h1>Chicago</h1><small id="cc-scope">Building permits</small></div></div>
+    <nav class="tabs" id="tabs">
+      <a href="#home" data-v="home">Home</a>
+      <a href="#call-list" data-v="call-list">Call list</a>
+      <a href="#jobs" data-v="jobs">All projects</a>
+      <a href="#people" data-v="people">Repeat players</a>
+      <a href="#how" data-v="how">How it works</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <div class="tradebar" id="tradebar"></div>
+  <div class="tradebar" id="borobar"></div>
+  <div class="ticker" id="ticker"></div>
+
+  <div id="v-home" class="view">
+    <section>
+      <h2>Private jobs just permitted by the Department of Buildings, worth an estimated</h2>
+      <div class="big" id="h-big"></div>
+      <p class="lede" id="h-lede"></p>
+    </section>
+    <div class="grid2">
+      <div class="panel">
+        <div class="maphead">
+          <h3 style="margin:0">Every job, by value and location</h3>
+          <div class="legend"><span><i style="background:var(--accent)"></i>Call list</span></div>
+        </div>
+        <div id="map"></div>
+        <div class="note" id="map-hint">Click a circle to open the project, or a community area to zoom in. Drag to move, ⌘/Ctrl + scroll to zoom.</div>
+      </div>
+      <div class="panel funnel" id="funnel"></div>
+    </div>
+    <section><div class="tiles" id="tiles"></div></section>
+    <section style="padding-top:0">
+      <div class="panel">
+        <div class="maphead"><h3 style="margin:0">Top of the call list</h3><a href="#call-list" class="sub">Full call list →</a></div>
+        <div class="tablewrap"><table id="top5"></table></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="v-call-list" class="view hide">
+    <section>
+      <div class="eyebrow" id="call-count"></div>
+      <h2>Call list</h2>
+      <p class="lede">Private projects with real scope, sized for a local builder, ranked by score. Pick a community area at the top, then how far back to look. Chicago publishes permits once they're issued, so the whole team is usually named: owner, architect, GC and the trade contractors.</p>
+    </section>
+    <div class="panel">
+      <div class="controls" id="assume1"></div>
+      <div class="tablewrap"><table id="calltable"></table></div>
+      <div id="callmore"></div>
+    </div>
+  </div>
+
+  <div id="v-jobs" class="view hide">
+    <section><h2>All projects</h2><p class="lede">Every permitted project in the pull.</p></section>
+    <div class="panel">
+      <div class="controls">
+        <div class="ctl"><label for="f-q">Search</label><input type="search" id="f-q" placeholder="Address, owner, architect, contractor, permit number"></div>
+        <div class="ctl"><label for="f-b">Community area</label><select id="f-b"><option value="">All</option></select></div>
+        <div class="ctl"><label for="f-s">Type</label><select id="f-s"><option value="">All</option></select></div>
+        <div class="ctl"><label for="f-st">Stage</label><select id="f-st"><option value="">All</option></select></div>
+        <div class="ctl"><label for="f-c">Show</label><select id="f-c"><option value="">Everything</option><option value="1">Call list only</option></select></div>
+        <div class="sub" id="f-count"></div>
+      </div>
+      <div class="tablewrap"><table id="alltable"></table></div>
+      <div id="allmore"></div>
+    </div>
+  </div>
+
+  <div id="v-people" class="view hide">
+    <section>
+      <h2>Repeat players</h2>
+      <p class="lede">Owners, architects and general contractors with more than one job on the current call list. One good call here is worth several cold ones.</p>
+    </section>
+    <div class="panel" style="margin-bottom:20px"><div class="maphead"><h3 style="margin:0">Owners and developers</h3></div><div class="tablewrap"><table id="ownertable"></table></div></div>
+    <div class="panel" style="margin-bottom:20px"><div class="maphead"><h3 style="margin:0">Architects</h3></div><div class="tablewrap"><table id="protable"></table></div></div>
+    <div class="panel"><div class="maphead"><h3 style="margin:0">General contractors</h3></div><div class="tablewrap"><table id="gctable"></table></div></div>
+  </div>
+
+  <div id="v-how" class="view hide">
+    <section class="prose">
+      <h2>How it works</h2>
+      <h3>1 · Pull</h3>
+      <p>Chicago's Department of Buildings publishes every permit it issues, with the reported cost, the work description, the community area and up to 15 people on the permit: owner, architect, general contractor, and the electrical, plumbing, HVAC and masonry contractors, plus any expediter. <span id="how-pull"></span> Several permits at one address (a foundation permit, then the full building) are shown as one project.</p>
+      <p>Chicago publishes permits once they're issued, not while plans are in review, so these jobs are further along than NYC's. In exchange, the team is usually all named, and the trades that aren't on the permit yet are still open.</p>
+      <h3>2 · Cut</h3>
+      <ul>
+        <li><b>Private work.</b> Projects for the City, the Chicago Housing Authority, Chicago Public Schools, the Park District, the CTA, the county, the state and other public owners come out. They go to public bid.</li>
+        <li><b>A real job.</b> At least $500,000 of reported cost, or 5 new homes.</li>
+        <li><b>Local-builder size.</b> Under $50M.</li>
+        <li><b>Still open.</b> Issued inside the window you pick and not complete. The stage setting narrows it to permits just issued (no inspections yet), or jobs already under inspection.</li>
+      </ul>
+      <h3>3 · Stage</h3>
+      <p>Each job's stage comes from its permit milestone: permit issued, under inspection, complete.</p>
+      <h3>4 · Rank</h3>
+      <p>Score = freshness (up to 35, falling to 0 at the edge of the window) + size (up to 35, log scale of reported cost) + type of work (new construction 25, renovation 15, express permit 10) + 5 for new homes.</p>
+      <h3>5 · Estimate</h3>
+      <p>Every Chicago permit carries a reported cost, and the page uses it. Owners often report low, so treat it as a floor. When a project has several permits (phases), the largest cost is used, since phases repeat the project's cost. Each trade's slice is a rule-of-thumb share; a general contractor sees the full cost.</p>
+      <table class="mini" id="sharetable"></table>
+      <p class="note">These are rough numbers for qualifying leads, not estimates to bid from.</p>
+      <h3>6 · Who to contact</h3>
+      <p>The permit names the people on the job, with their city, but no phone numbers or emails. Tap a name to look up the firm. If your trade's contractor is already on the permit, the project page says so: that slot is likely taken, but the contractor may still need suppliers or subs.</p>
+      <h3>7 · What's new</h3>
+      <p>The page remembers the date of your last visit in your browser and marks jobs issued since then. Every project links to the city's building records and the Cook County Assessor's page for the property.</p>
+      <p>Source: City of Chicago Data Portal, <a href="https://data.cityofchicago.org/d/ydr8-5enu">Building Permits</a>, updated every morning.</p>
+    </section>
+  </div>
+
+  <div id="v-job" class="view hide"></div>
+</main>
+
+<footer><div class="wrap">Built from public City of Chicago Department of Buildings records on the Chicago Data Portal. Dollar values are estimates; see How it works.</div></footer>

@@ -126,6 +126,8 @@ a.cc-mark.light,.cc-mark.light{color:var(--accent-ink)}
 .cc-bar nav i{font:500 var(--t-s)/1 var(--mono);font-style:normal;margin-left:6px;padding:3px 7px;border-radius:999px;background:var(--well);color:var(--mute)}
 .cc-bar nav a.on i{background:var(--accent);color:var(--accent-ink)}
 .cc-bar .sm{display:none}
+/* Many cities: short labels (NYC, LA, SF) so the bar fits. */
+.cc-bar nav.many .lg{display:none}.cc-bar nav.many .sm{display:inline}
 @media (max-width:680px){
   .cc-bar{padding-top:8px}
   .cc-bar .wrap{padding:0 10px}

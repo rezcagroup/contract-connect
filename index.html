@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Contract Connect: early construction leads for New York City and Austin</title>
-<meta name="description" content="Contract Connect finds private construction projects in New York City and Austin at their first public filing, sizes your trade's share, and shows who to call.">
+<title>Contract Connect: early construction leads for New York City, Los Angeles, Chicago, Miami, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge, Denver, Fort Worth and Louisville</title>
+<meta name="description" content="Contract Connect finds private construction projects in New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge, Denver, Fort Worth and Louisville at their first public filing, sizes your trade's share, and shows who to call.">
 <script>(function(d){var t;try{t=localStorage.getItem("cc-theme")}catch(e){}d.dataset.theme=t==="light"?"light":"dark"})(document.documentElement)</script>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#0b0c0f">
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="cc.css?v=543916bd24">
+<link rel="stylesheet" href="cc.css?v=a1b102cb65">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Contract Connect">
 <meta property="og:title" content="Contract Connect: find the job before everyone else bids it">
-<meta property="og:description" content="Early private construction leads for New York City and Austin, sized for your trade, with who to call.">
+<meta property="og:description" content="Early private construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge, Denver, Fort Worth and Louisville, sized for your trade, with who to call.">
 <meta property="og:url" content="https://rezcagroup.github.io/contract-connect/">
 <meta property="og:image" content="https://rezcagroup.github.io/contract-connect/assets/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -89,8 +89,10 @@ section{padding:64px 0}
 
 /* Card grids */
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid3.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1100px){.grid3.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media (max-width:860px){.grid3,.grid2{grid-template-columns:1fr}}
+@media (max-width:860px){.grid3,.grid3.four,.grid2{grid-template-columns:1fr}}
 .box{padding:22px;transition:transform .35s var(--ease),border-color .35s var(--ease)}
 .box:hover{transform:translateY(-2px);border-color:var(--line-2)}
 .box .n{font:500 var(--t-s) var(--mono);color:var(--accent-text);margin-bottom:22px}
@@ -160,7 +162,7 @@ details p{color:var(--mute);margin:10px 0 0;max-width:70ch}
     <div class="wrap hero-grid">
       <div>
         <h1>Find the job <em>before</em> everyone else bids it.</h1>
-        <p class="lede">Contract Connect reads the new construction filings in <b>New York City</b> and <b>Austin</b> and turns them into a call list for your trade. You see the project, how big it is, what your piece is worth, and who to contact. That's <b>months before a building permit</b>, while the trades are still open.</p>
+        <p class="lede">Contract Connect reads the new construction filings in <b>New York City</b>, <b>Los Angeles</b>, <b>Chicago</b>, <b>Miami-Dade</b>, <b>San Francisco</b>, <b>Seattle</b>, <b>Austin</b>, <b>Orlando</b>, <b>Nashville</b>, <b>Raleigh</b>, <b>San Antonio</b>, <b>Las Vegas</b>, <b>Boston</b>, <b>Mesa</b>, <b>New Orleans</b>, <b>Pittsburgh</b>, <b>Cincinnati</b>, <b>Baton Rouge</b>, <b>Denver</b>, <b>Fort Worth</b> and <b>Louisville</b> and turns them into a call list for your trade. You see the project, how big it is, what your piece is worth, and who to contact. That's <b>months before a building permit</b>, while the trades are still open.</p>
         <div class="cta-row">
           <a class="cc-btn" href="login.html#signup">Create your account</a>
           <a class="cc-btn ghost" href="#how">See how it works</a>
@@ -195,7 +197,7 @@ details p{color:var(--mute);margin:10px 0 0;max-width:70ch}
   <section id="why">
     <div class="wrap">
       <h2>Most lead services show you a job once the permit is issued. By then, it's been bought out.</h2>
-      <p class="intro">Big projects have to file with the public long before a shovel goes in. In NYC, every job is filed with the Department of Buildings. In Austin, every commercial and multifamily project files a site plan with the city first. Contract Connect watches both every day, so you hear about it at the first public step.</p>
+      <p class="intro">Big projects have to file with the public long before a shovel goes in. In NYC, every job is filed with the Department of Buildings. In San Francisco, every job is filed with the Department of Building Inspection. In Austin, every commercial and multifamily project files a site plan with the city first. Contract Connect watches them every day, so you hear about it at the first public step.</p>
       <div class="steps glass-p">
         <div class="step you"><small>Contract Connect finds it</small><b>Filing or referral</b><p>Project files with the city: a DOB job or a site plan.</p></div>
         <div class="step"><small>Weeks to months</small><b>Hearings and approvals</b><p>Design firms up and budgets get set.</p></div>
@@ -207,11 +209,12 @@ details p{color:var(--mute);margin:10px 0 0;max-width:70ch}
 
   <section id="how">
     <div class="wrap">
-      <h2>Three steps to a call list</h2>
-      <div class="grid3" style="margin-top:24px">
+      <h2>Four steps to a call list</h2>
+      <div class="grid3 four" style="margin-top:24px">
         <div class="box glass-p"><div class="n">01</div><h3>Sign up</h3><p>Create an account in under a minute with your email.</p></div>
-        <div class="box glass-p"><div class="n">02</div><h3>Pick your areas</h3><p>Toggle the NYC boroughs and Austin districts you actually work in. Change them any time.</p></div>
-        <div class="box glass-p"><div class="n">03</div><h3>Work the list</h3><p>New projects show up every morning, sized for your trade, with the team, their phone numbers where public, and an email you can send.</p></div>
+        <div class="box glass-p"><div class="n">02</div><h3>Pick your cities</h3><p>Turn on any mix of New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge, Denver, Fort Worth and Louisville. Your account is set to every area in them.</p></div>
+        <div class="box glass-p"><div class="n">03</div><h3>Narrow it down</h3><p>Keep only the boroughs, districts and neighborhoods you actually work in. Change them any time.</p></div>
+        <div class="box glass-p"><div class="n">04</div><h3>Work the list</h3><p>New projects show up every morning, sized for your trade, with the team, their phone numbers where public, and an email you can send.</p></div>
       </div>
     </div>
   </section>
@@ -222,7 +225,7 @@ details p{color:var(--mute);margin:10px 0 0;max-width:70ch}
       <div class="grid2" style="margin-top:24px">
         <div class="box glass-p"><h3>A fresh call list every morning</h3><p>Private projects with a real building in them, newest first. Anything filed in the last two weeks is marked NEW.</p></div>
         <div class="box glass-p"><h3>Your trade's slice, estimated</h3><p>Every project shows what your scope is roughly worth, from floor area and typical cost shares. Change the cost per square foot to match your market.</p></div>
-        <div class="box glass-p"><h3>Who's behind it</h3><p>In NYC, the owner, the architect or engineer and the filing representative from the city filing, plus the GC once one pulls a permit. In Austin, the owner and the civil engineer from the site plan, then the GC and the electrical, mechanical and plumbing contractors from the permits.</p></div>
+        <div class="box glass-p"><h3>Who's behind it</h3><p>In NYC, the owner, the architect or engineer and the filing representative from the city filing, plus the GC once one pulls a permit. In Chicago, the owner, architect, GC and each trade contractor on the permit. In San Francisco, the architect, engineer, permit expediter and contractor named on the filing. In Austin, the owner and the civil engineer from the site plan, then the GC and the electrical, mechanical and plumbing contractors from the permits. In Nashville, the permit contact and the trade contractors. In Los Angeles and Seattle, the owner of record through the county's parcel records. In Miami-Dade, Orlando and Raleigh, the owner and the contractor with a phone number. In Las Vegas and Boston, the owner and the applicant; in New Orleans and Baton Rouge, the owner, applicant and contractor; in Denver, the owner and the contractor; in Fort Worth, the owner, often before the permit is issued; in Louisville, the contractor where named; in Cincinnati, the contractor; in Pittsburgh, the owner's mailing address and the trade contractors on the job; in Mesa, the contractor, often with a phone; in San Antonio, the applicant contact.</p></div>
         <div class="box glass-p"><h3>Who to call</h3><p>Phone numbers where the city publishes them, links to the original filing, and two outreach emails written for your trade.</p></div>
         <div class="box glass-p"><h3>The scope, from the filing</h3><p>Stories, units, floor area, site acres and the work described, with quotes from the filing for your trade.</p></div>
         <div class="box glass-p"><h3>Export to your CRM</h3><p>Copy your call list as a spreadsheet in one click.</p></div>
@@ -253,6 +256,44 @@ details p{color:var(--mute);margin:10px 0 0;max-width:70ch}
       <div class="chips" style="margin:10px 0 28px"><span class="chip">Manhattan</span><span class="chip">Brooklyn</span><span class="chip">Queens</span><span class="chip">The Bronx</span><span class="chip">Staten Island</span></div>
       <h3>Austin, Texas <span class="count">10 city council districts</span></h3>
       <div class="chips" style="margin:10px 0 28px"><span class="chip">District 1</span><span class="chip">District 2</span><span class="chip">District 3</span><span class="chip">District 4</span><span class="chip">District 5</span><span class="chip">District 6</span><span class="chip">District 7</span><span class="chip">District 8</span><span class="chip">District 9</span><span class="chip">District 10</span></div>
+      <h3>San Francisco <span class="count">11 supervisor districts</span></h3>
+      <div class="chips" style="margin:10px 0 28px"><span class="chip">District 1</span><span class="chip">District 2</span><span class="chip">District 3</span><span class="chip">District 4</span><span class="chip">District 5</span><span class="chip">District 6</span><span class="chip">District 7</span><span class="chip">District 8</span><span class="chip">District 9</span><span class="chip">District 10</span><span class="chip">District 11</span></div>
+      <h3>Chicago <span class="count">77 community areas</span></h3>
+      <div class="chips" style="margin:10px 0 28px"><span class="chip">Albany Park</span><span class="chip">Archer Heights</span><span class="chip">Armour Square</span><span class="chip">Ashburn</span><span class="chip">Auburn Gresham</span><span class="chip">Austin</span><span class="chip">Avalon Park</span><span class="chip">Avondale</span><span class="chip">Belmont Cragin</span><span class="chip">Beverly</span><span class="chip">Bridgeport</span><span class="chip">Brighton Park</span><span class="chip">Burnside</span><span class="chip">Calumet Heights</span><span class="chip">Chatham</span><span class="chip">Chicago Lawn</span><span class="chip">Clearing</span><span class="chip">Douglas</span><span class="chip">Dunning</span><span class="chip">East Garfield Park</span><span class="chip">East Side</span><span class="chip">Edgewater</span><span class="chip">Edison Park</span><span class="chip">Englewood</span><span class="chip">Forest Glen</span><span class="chip">Fuller Park</span><span class="chip">Gage Park</span><span class="chip">Garfield Ridge</span><span class="chip">Grand Boulevard</span><span class="chip">Greater Grand Crossing</span><span class="chip">Hegewisch</span><span class="chip">Hermosa</span><span class="chip">Humboldt Park</span><span class="chip">Hyde Park</span><span class="chip">Irving Park</span><span class="chip">Jefferson Park</span><span class="chip">Kenwood</span><span class="chip">Lake View</span><span class="chip">Lincoln Park</span><span class="chip">Lincoln Square</span><span class="chip">Logan Square</span><span class="chip">Loop</span><span class="chip">Lower West Side</span><span class="chip">Mckinley Park</span><span class="chip">Montclare</span><span class="chip">Morgan Park</span><span class="chip">Mount Greenwood</span><span class="chip">Near North Side</span><span class="chip">Near South Side</span><span class="chip">Near West Side</span><span class="chip">New City</span><span class="chip">North Center</span><span class="chip">North Lawndale</span><span class="chip">North Park</span><span class="chip">Norwood Park</span><span class="chip">Oakland</span><span class="chip">Ohare</span><span class="chip">Portage Park</span><span class="chip">Pullman</span><span class="chip">Riverdale</span><span class="chip">Rogers Park</span><span class="chip">Roseland</span><span class="chip">South Chicago</span><span class="chip">South Deering</span><span class="chip">South Lawndale</span><span class="chip">South Shore</span><span class="chip">Uptown</span><span class="chip">Washington Heights</span><span class="chip">Washington Park</span><span class="chip">West Elsdon</span><span class="chip">West Englewood</span><span class="chip">West Garfield Park</span><span class="chip">West Lawn</span><span class="chip">West Pullman</span><span class="chip">West Ridge</span><span class="chip">West Town</span><span class="chip">Woodlawn</span></div>
+      <h3>Nashville <span class="count">35 council districts</span></h3>
+      <div class="chips" style="margin:10px 0 28px"><span class="chip">District 1</span><span class="chip">District 2</span><span class="chip">District 3</span><span class="chip">District 4</span><span class="chip">District 5</span><span class="chip">District 6</span><span class="chip">District 7</span><span class="chip">District 8</span><span class="chip">District 9</span><span class="chip">District 10</span><span class="chip">District 11</span><span class="chip">District 12</span><span class="chip">District 13</span><span class="chip">District 14</span><span class="chip">District 15</span><span class="chip">District 16</span><span class="chip">District 17</span><span class="chip">District 18</span><span class="chip">District 19</span><span class="chip">District 20</span><span class="chip">District 21</span><span class="chip">District 22</span><span class="chip">District 23</span><span class="chip">District 24</span><span class="chip">District 25</span><span class="chip">District 26</span><span class="chip">District 27</span><span class="chip">District 28</span><span class="chip">District 29</span><span class="chip">District 30</span><span class="chip">District 31</span><span class="chip">District 32</span><span class="chip">District 33</span><span class="chip">District 34</span><span class="chip">District 35</span></div>
+      <h3>Los Angeles <span class="count">15 council districts</span></h3>
+      <div class="chips" style="margin:10px 0 28px"><span class="chip">District 1</span><span class="chip">District 2</span><span class="chip">District 3</span><span class="chip">District 4</span><span class="chip">District 5</span><span class="chip">District 6</span><span class="chip">District 7</span><span class="chip">District 8</span><span class="chip">District 9</span><span class="chip">District 10</span><span class="chip">District 11</span><span class="chip">District 12</span><span class="chip">District 13</span><span class="chip">District 14</span><span class="chip">District 15</span></div>
+      <h3>Seattle <span class="count">7 council districts</span></h3>
+      <div class="chips" style="margin:10px 0 28px"><span class="chip">District 1</span><span class="chip">District 2</span><span class="chip">District 3</span><span class="chip">District 4</span><span class="chip">District 5</span><span class="chip">District 6</span><span class="chip">District 7</span></div>
+      <h3>Miami-Dade County <span class="count">13 commission districts</span></h3>
+      <div class="chips" style="margin:10px 0 28px"><span class="chip">District 1</span><span class="chip">District 2</span><span class="chip">District 3</span><span class="chip">District 4</span><span class="chip">District 5</span><span class="chip">District 6</span><span class="chip">District 7</span><span class="chip">District 8</span><span class="chip">District 9</span><span class="chip">District 10</span><span class="chip">District 11</span><span class="chip">District 12</span><span class="chip">District 13</span></div>
+      <h3>Orlando <span class="count">6 commissioner districts</span></h3>
+      <div class="chips" style="margin:10px 0 28px"><span class="chip">District 1</span><span class="chip">District 2</span><span class="chip">District 3</span><span class="chip">District 4</span><span class="chip">District 5</span><span class="chip">District 6</span></div>
+      <h3>Raleigh <span class="count">18 planning areas</span></h3>
+      <div class="chips" style="margin:10px 0 28px"><span class="chip">Atlantic</span><span class="chip">Central</span><span class="chip">East</span><span class="chip">Five Points</span><span class="chip">Forestville</span><span class="chip">Glenwood</span><span class="chip">Hillsborough-Wade</span><span class="chip">Midtown</span><span class="chip">Mordecai</span><span class="chip">North</span><span class="chip">North Central</span><span class="chip">Northeast</span><span class="chip">Northwest</span><span class="chip">South</span><span class="chip">South Central</span><span class="chip">Southeast</span><span class="chip">Southwest</span><span class="chip">West</span></div>
+      <h3>San Antonio <span class="count">10 council districts</span></h3>
+      <div class="chips" style="margin:10px 0 28px"><span class="chip">District 1</span><span class="chip">District 2</span><span class="chip">District 3</span><span class="chip">District 4</span><span class="chip">District 5</span><span class="chip">District 6</span><span class="chip">District 7</span><span class="chip">District 8</span><span class="chip">District 9</span><span class="chip">District 10</span></div>
+      <h3>Las Vegas <span class="count">6 wards</span></h3>
+      <div class="chips" style="margin:10px 0 28px"><span class="chip">Ward 1</span><span class="chip">Ward 2</span><span class="chip">Ward 3</span><span class="chip">Ward 4</span><span class="chip">Ward 5</span><span class="chip">Ward 6</span></div>
+      <h3>Boston <span class="count">26 neighborhoods</span></h3>
+      <div class="chips" style="margin:10px 0 28px"><span class="chip">Allston</span><span class="chip">Back Bay</span><span class="chip">Bay Village</span><span class="chip">Beacon Hill</span><span class="chip">Brighton</span><span class="chip">Charlestown</span><span class="chip">Chinatown</span><span class="chip">Dorchester</span><span class="chip">Downtown</span><span class="chip">East Boston</span><span class="chip">Fenway</span><span class="chip">Harbor Islands</span><span class="chip">Hyde Park</span><span class="chip">Jamaica Plain</span><span class="chip">Leather District</span><span class="chip">Longwood</span><span class="chip">Mattapan</span><span class="chip">Mission Hill</span><span class="chip">North End</span><span class="chip">Roslindale</span><span class="chip">Roxbury</span><span class="chip">South Boston</span><span class="chip">South Boston Waterfront</span><span class="chip">South End</span><span class="chip">West End</span><span class="chip">West Roxbury</span></div>
+      <h3>Mesa, Arizona <span class="count">6 council districts</span></h3>
+      <div class="chips" style="margin:10px 0 28px"><span class="chip">District 1</span><span class="chip">District 2</span><span class="chip">District 3</span><span class="chip">District 4</span><span class="chip">District 5</span><span class="chip">District 6</span></div>
+      <h3>New Orleans <span class="count">5 council districts</span></h3>
+      <div class="chips" style="margin:10px 0 28px"><span class="chip">District A</span><span class="chip">District B</span><span class="chip">District C</span><span class="chip">District D</span><span class="chip">District E</span></div>
+      <h3>Pittsburgh <span class="count">9 council districts</span></h3>
+      <div class="chips" style="margin:10px 0 28px"><span class="chip">District 1</span><span class="chip">District 2</span><span class="chip">District 3</span><span class="chip">District 4</span><span class="chip">District 5</span><span class="chip">District 6</span><span class="chip">District 7</span><span class="chip">District 8</span><span class="chip">District 9</span></div>
+      <h3>Cincinnati <span class="count">50 neighborhoods</span></h3>
+      <div class="chips" style="margin:10px 0 28px"><span class="chip">Avondale</span><span class="chip">Bond Hill</span><span class="chip">CUF</span><span class="chip">California</span><span class="chip">Camp Washington</span><span class="chip">Carthage</span><span class="chip">Clifton</span><span class="chip">College Hill</span><span class="chip">Columbia Tusculum</span><span class="chip">Corryville</span><span class="chip">Downtown</span><span class="chip">East End</span><span class="chip">East Price Hill</span><span class="chip">East Walnut Hills</span><span class="chip">East Westwood</span><span class="chip">English Woods / North Fairmount</span><span class="chip">Evanston</span><span class="chip">Hartwell</span><span class="chip">Hyde Park</span><span class="chip">Kennedy Heights</span><span class="chip">Linwood</span><span class="chip">Lower Price Hill / Queensgate</span><span class="chip">Madisonville</span><span class="chip">Millvale</span><span class="chip">Mt. Adams</span><span class="chip">Mt. Airy</span><span class="chip">Mt. Auburn</span><span class="chip">Mt. Lookout</span><span class="chip">Mt. Washington</span><span class="chip">North Avondale</span><span class="chip">North Fairmount</span><span class="chip">Northside</span><span class="chip">Oakley</span><span class="chip">Over-the-Rhine</span><span class="chip">Paddock Hills</span><span class="chip">Pendleton</span><span class="chip">Pleasant Ridge</span><span class="chip">Riverside</span><span class="chip">Riverside / Sedamsville</span><span class="chip">Roll Hill</span><span class="chip">Roselawn</span><span class="chip">Sayler Park</span><span class="chip">South Cumminsville</span><span class="chip">South Fairmount</span><span class="chip">Spring Grove Village</span><span class="chip">Walnut Hills</span><span class="chip">West End</span><span class="chip">West Price Hill</span><span class="chip">Westwood</span><span class="chip">Winton Hills</span></div>
+      <h3>Baton Rouge <span class="count">12 Metro Council districts</span></h3>
+      <div class="chips" style="margin:10px 0 28px"><span class="chip">District 1</span><span class="chip">District 2</span><span class="chip">District 3</span><span class="chip">District 4</span><span class="chip">District 5</span><span class="chip">District 6</span><span class="chip">District 7</span><span class="chip">District 8</span><span class="chip">District 9</span><span class="chip">District 10</span><span class="chip">District 11</span><span class="chip">District 12</span></div>
+      <h3>Denver <span class="count">11 council districts</span></h3>
+      <div class="chips" style="margin:10px 0 28px"><span class="chip">District 1</span><span class="chip">District 2</span><span class="chip">District 3</span><span class="chip">District 4</span><span class="chip">District 5</span><span class="chip">District 6</span><span class="chip">District 7</span><span class="chip">District 8</span><span class="chip">District 9</span><span class="chip">District 10</span><span class="chip">District 11</span></div>
+      <h3>Fort Worth <span class="count">10 council districts</span></h3>
+      <div class="chips" style="margin:10px 0 28px"><span class="chip">District 2</span><span class="chip">District 3</span><span class="chip">District 4</span><span class="chip">District 5</span><span class="chip">District 6</span><span class="chip">District 7</span><span class="chip">District 8</span><span class="chip">District 9</span><span class="chip">District 10</span><span class="chip">District 11</span></div>
+      <h3>Louisville <span class="count">26 Metro Council districts</span></h3>
+      <div class="chips" style="margin:10px 0 28px"><span class="chip">District 1</span><span class="chip">District 2</span><span class="chip">District 3</span><span class="chip">District 4</span><span class="chip">District 5</span><span class="chip">District 6</span><span class="chip">District 7</span><span class="chip">District 8</span><span class="chip">District 9</span><span class="chip">District 10</span><span class="chip">District 11</span><span class="chip">District 12</span><span class="chip">District 13</span><span class="chip">District 14</span><span class="chip">District 15</span><span class="chip">District 16</span><span class="chip">District 17</span><span class="chip">District 18</span><span class="chip">District 19</span><span class="chip">District 20</span><span class="chip">District 21</span><span class="chip">District 22</span><span class="chip">District 23</span><span class="chip">District 24</span><span class="chip">District 25</span><span class="chip">District 26</span></div>
     </div>
   </section>
 
@@ -262,7 +303,7 @@ details p{color:var(--mute);margin:10px 0 0;max-width:70ch}
         <h2>Start finding jobs</h2>
         <p class="mute">Set up your account, pick your areas, and see your call list today.</p>
         <ul>
-          <li>Every NYC borough and Austin district you choose</li>
+          <li>Every borough and district you choose</li>
           <li>New projects added every morning</li>
           <li>Estimates, project teams, contacts and emails</li>
         </ul>
@@ -278,8 +319,8 @@ details p{color:var(--mute);margin:10px 0 0;max-width:70ch}
     <div class="wrap">
       <h2>Questions</h2>
       <div class="faq glass-p" style="margin-top:20px">
-        <details><summary>Where does the data come from?</summary><p>NYC Department of Buildings job filings and permits, and City of Austin site plans and building permits. All are public records. We pull them every morning and do the sorting, sizing and research for you.</p></details>
-        <details><summary>How early is "early"?</summary><p>A DOB filing or an Austin site plan usually comes months before a building permit, often before the owner has picked a GC or bought out the trades.</p></details>
+        <details><summary>Where does the data come from?</summary><p>NYC Department of Buildings job filings and permits, Chicago building permits, San Francisco Department of Building Inspection filings, City of Austin site plans and building permits, Metro Nashville permit applications and permits, Los Angeles building permit submissions, Seattle building permits and land use applications, Miami-Dade County building permits, City of Orlando permit applications, City of Raleigh building permits, San Antonio commercial applications and permits, Las Vegas building permits, Boston approved building permits, Mesa, New Orleans, Pittsburgh, Cincinnati, East Baton Rouge, Denver and Louisville building permits, Fort Worth permit applications. All are public records. We pull them every morning and do the sorting, sizing and research for you.</p></details>
+        <details><summary>How early is "early"?</summary><p>A DOB or DBI filing, or an Austin site plan, usually comes months before a building permit, often before the owner has picked a GC or bought out the trades.</p></details>
         <details><summary>How accurate are the dollar estimates?</summary><p>They're for deciding which jobs to chase, not for bidding. They use the project's floor area, a cost per square foot you can adjust, and typical cost shares for each trade.</p></details>
         <details><summary>What kinds of projects are included?</summary><p>Private projects with a real building in them: roughly 5,000 square feet or more, or 5 or more homes. Very large projects that a local builder is unlikely to win are left off the call list but still searchable.</p></details>
         <details><summary>Can I change my areas later?</summary><p>Yes. Turn boroughs and districts on or off whenever you like from your account.</p></details>
@@ -306,7 +347,7 @@ WIN</span></a>
     </nav>
     <div class="foot-biz">
       <p>© <span class="cc-yr">2026</span> Contract Connect · New York · <span class="cc-todo">our contact email (coming soon)</span></p>
-      <p>Built from public NYC Department of Buildings and City of Austin permit records. Estimates are for choosing which jobs to chase, not for bidding.</p>
+      <p>Built from public building permit records in NYC, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge, Denver, Fort Worth and Louisville. Estimates are for choosing which jobs to chase, not for bidding.</p>
     </div>
   </div>
 </footer>

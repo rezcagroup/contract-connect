@@ -14,10 +14,29 @@ CC.STACK = '<a class="cc-mark stack" href="index.html" aria-label="Contract Conn
 // code and data but drops out of the navigation, the area picker and sign-in routing (its page isn't published).
 CC.ALL_REGIONS = {nyc:{name:'New York City', short:'NYC', page:'nyc.html', unit:'boroughs', one:'borough'},
   atx:{name:'Austin', short:'Austin', page:'austin.html', unit:'council districts', one:'council district'},
+  sf:{name:'San Francisco', short:'SF', page:'sf.html', unit:'supervisor districts', one:'supervisor district'},
+  chi:{name:'Chicago', short:'Chicago', page:'chicago.html', unit:'community areas', one:'community area'},
+  nash:{name:'Nashville', short:'Nashville', page:'nashville.html', unit:'council districts', one:'council district'},
+  la:{name:'Los Angeles', short:'LA', page:'la.html', unit:'council districts', one:'council district'},
+  sea:{name:'Seattle', short:'Seattle', page:'seattle.html', unit:'council districts', one:'council district'},
+  mia:{name:'Miami-Dade', short:'Miami', page:'miami.html', unit:'commission districts', one:'commission district'},
+  orl:{name:'Orlando', short:'Orlando', page:'orlando.html', unit:'commissioner districts', one:'commissioner district'},
+  ral:{name:'Raleigh', short:'Raleigh', page:'raleigh.html', unit:'planning areas', one:'planning area'},
+  sa:{name:'San Antonio', short:'S.A.', page:'sanantonio.html', unit:'council districts', one:'council district'},
+  lv:{name:'Las Vegas', short:'Vegas', page:'lasvegas.html', unit:'wards', one:'ward'},
+  bos:{name:'Boston', short:'Boston', page:'boston.html', unit:'neighborhoods', one:'neighborhood'},
+  mesa:{name:'Mesa', short:'Mesa', page:'mesa.html', unit:'council districts', one:'council district'},
+  nola:{name:'New Orleans', short:'NOLA', page:'neworleans.html', unit:'council districts', one:'council district'},
+  pgh:{name:'Pittsburgh', short:'Pgh', page:'pittsburgh.html', unit:'council districts', one:'council district'},
+  cin:{name:'Cincinnati', short:'Cincy', page:'cincinnati.html', unit:'neighborhoods', one:'neighborhood'},
+  btr:{name:'Baton Rouge', short:'BR', page:'batonrouge.html', unit:'council districts', one:'council district'},
+  den:{name:'Denver', short:'Denver', page:'denver.html', unit:'council districts', one:'council district'},
+  ftw:{name:'Fort Worth', short:'FTW', page:'fortworth.html', unit:'council districts', one:'council district'},
+  lou:{name:'Louisville', short:'Lou', page:'louisville.html', unit:'council districts', one:'council district'},
   wc:{name:'Westchester', short:'Westchester', page:'westchester.html', unit:'towns', one:'town'}};
 CC.HIDDEN = ["wc"];
 CC.REGIONS = Object.fromEntries(Object.entries(CC.ALL_REGIONS).filter(([k])=>!CC.HIDDEN.includes(k)));
-CC.ASSUME_KEYS = ['wcl-assume','nyc-assume','atx-assume'];  // each app's saved settings in this browser
+CC.ASSUME_KEYS = ['wcl-assume','nyc-assume','atx-assume','sf-assume','chi-assume','nash-assume','la-assume','sea-assume','mia-assume','orl-assume','ral-assume','sa-assume','lv-assume','bos-assume','mesa-assume','nola-assume','pgh-assume','cin-assume','btr-assume','den-assume','ftw-assume','lou-assume'];  // each app's saved settings in this browser
 
 function notReady(){
   document.body.className = 'cc-page';
@@ -98,7 +117,10 @@ CC.meta = async key => {
   return data ? data.payload : null;
 };
 // Where to go after signing in: the first region the user picked something in, else the area picker.
-CC.home = areas => { const r = Object.keys(CC.REGIONS).find(k=>(areas||[]).some(a=>a.startsWith(k+':'))); return r ? CC.REGIONS[r].page : 'areas.html'; };
+// A profile is set up once it has an area in a shown region and at least one trade. Until then (sign-up left after picking
+// cities), every app page sends the user back to the area picker to finish.
+CC.setUp = p => !!p && (p.trades||[]).length > 0 && (p.areas||[]).some(a=>CC.REGIONS[a.split(':')[0]]);
+CC.home = p => { if(!CC.setUp(p)) return 'areas.html'; const r = Object.keys(CC.REGIONS).find(k=>p.areas.some(a=>a.startsWith(k+':'))); return CC.REGIONS[r].page; };
 
 // All rows the database lets this user see, 1000 at a time.
 async function all(table, cols, filter){
@@ -115,14 +137,15 @@ async function all(table, cols, filter){
 
 CC.signOut = async () => { await CC.sb.auth.signOut(); location.href = 'index.html'; };
 
-// The bar above every app page: brand, the two regions, Trades & areas, Log out. Phones get the icon and short labels.
+// The bar above every app page: brand, the user's cities (only those they picked), Trades & areas, Log out. Phones get the icon and short labels.
 CC.accountBar = (current, profile) => {
   const bar = document.createElement('div');
   bar.className = 'cc-bar';
   const n = r => profile.areas.filter(a=>a.startsWith(r+':')).length;
+  const shown = Object.entries(CC.REGIONS).filter(([k])=>n(k)>0||k===current);
   bar.innerHTML = `<div class="wrap cc-bar-in">
-    <a class="cc-mark" href="${CC.home(profile.areas)}" aria-label="Contract Connect home"><img class="cc-ic" src="assets/icon.png" alt="" width="512" height="512"><span class="c1">Contract</span><span class="c2">Connect</span></a>
-    <nav>${Object.entries(CC.REGIONS).map(([k,r])=>`<a href="${r.page}" class="${k===current?'on':''}"><span class="lg">${r.name}</span><span class="sm">${r.short}</span><i>${n(k)}</i></a>`).join('')}
+    <a class="cc-mark" href="${CC.home(profile)}" aria-label="Contract Connect home"><img class="cc-ic" src="assets/icon.png" alt="" width="512" height="512"><span class="c1">Contract</span><span class="c2">Connect</span></a>
+    <nav class="${shown.length>4?'many':''}">${shown.map(([k,r])=>`<a href="${r.page}" class="${k===current?'on':''}"><span class="lg">${r.name}</span><span class="sm">${r.short}</span><i>${n(k)}</i></a>`).join('')}
       <a href="areas.html" class="${current==='areas'?'on':''}"><span class="lg">Trades &amp; areas</span><span class="sm">Areas</span></a>
       <button type="button" id="cc-out">Log out</button>${CC.THEME_BTN}</nav></div>`;
   const skip = document.querySelector('.cc-skip');
@@ -191,6 +214,7 @@ CC.boot = async (region, start) => {
   try { user = await CC.requireUser(); profile = await CC.profile(); }
   catch(e){ if(e.message!=='not configured' && e.message!=='signed out') message('Something went wrong', `<p>${esc(e.message)}</p>`); return; }
   CC.user = user;
+  if(!CC.setUp(profile)) return location.replace('areas.html');
   CC.accountBar(region, profile);
   const R = CC.ALL_REGIONS[region];
   const mine = profile.areas.filter(a=>a.startsWith(region+':')).map(a=>a.slice(region.length+1));
@@ -210,7 +234,7 @@ CC.boot = async (region, start) => {
       });
       (await all('area_info', 'area,payload', q => q.like('area', 'wc:%'))).forEach(r => D.CONTACTS[r.area.slice(3)] = r.payload);
     } else {
-      // NYC and Austin: the pull info lives in meta under the region's key, one row per project in projects.
+      // Every region but Westchester: the pull info lives in meta under the region's key, one row per project in projects.
       D.SRC = Object.assign({pulled:'', since:'', altMinCost:500000, minCost:500000}, await CC.meta(region), {rows: rows.map(r=>r.payload)});
       D.NYC = D.SRC;
     }

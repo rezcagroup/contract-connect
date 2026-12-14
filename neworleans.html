@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(d){var t;try{t=localStorage.getItem("cc-theme")}catch(e){}d.dataset.theme=t==="light"?"light":"dark";d.classList.add("cc-booting");setTimeout(function(){d.classList.remove("cc-booting")},12000)})(document.documentElement)</script>
+<title>New Orleans · Contract Connect</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="cc.css?v=a1b102cb65">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="cc.js?v=421db83822"></script>
+<script src="ccmap.js?v=b7f31ac333"></script>
+<script>window.CC_SHAPES={"District A":[[[[-90.11743,30.02955],[-90.11358,30.029],[-90.11416,30.02006],[-90.0925,30.01842],[-90.08311,30.02078],[-90.08418,30.0184],[-90.08514,30.01154],[-90.08531,30.0064],[-90.08482,30.00626],[-90.08548,30.00418],[-90.08297,30.00082],[-90.08532,29.9996],[-90.08496,29.99652],[-90.08733,29.98926],[-90.0747,29.98847],[-90.07619,29.98637],[-90.07764,29.97964],[-90.08378,29.97985],[-90.07826,29.97604],[-90.08085,29.97306],[-90.08302,29.97456],[-90.08703,29.97007],[-90.09161,29.97283],[-90.09472,29.97576],[-90.09763,29.97251],[-90.09679,29.97196],[-90.09916,29.96931],[-90.10184,29.97113],[-90.10609,29.96643],[-90.10767,29.9679],[-90.11734,29.95885],[-90.11363,29.95583],[-90.11419,29.95515],[-90.11315,29.95279],[-90.11022,29.95149],[-90.11322,29.94448],[-90.11242,29.94313],[-90.10955,29.94147],[-90.11643,29.91565],[-90.12054,29.91553],[-90.12213,29.90966],[-90.1287,29.91123],[-90.13297,29.91316],[-90.13656,29.91576],[-90.13786,29.91777],[-90.13919,29.92416],[-90.13865,29.93571],[-90.13996,29.94773],[-90.12511,29.97373],[-90.12018,30.02972],[-90.11743,30.02955]]]],"District B":[[[[-90.08557,29.96924],[-90.074,29.96167],[-90.07687,29.95844],[-90.06333,29.94933],[-90.06251,29.94384],[-90.05838,29.94326],[-90.05799,29.93579],[-90.05963,29.92972],[-90.06345,29.92474],[-90.06718,29.92171],[-90.07238,29.91881],[-90.08081,29.9158],[-90.10444,29.90883],[-90.11324,29.90849],[-90.12213,29.90966],[-90.12054,29.91553],[-90.11643,29.91565],[-90.10955,29.94147],[-90.11242,29.94313],[-90.11322,29.94448],[-90.11022,29.95149],[-90.11315,29.95279],[-90.11419,29.95515],[-90.11363,29.95583],[-90.11734,29.95885],[-90.10767,29.9679],[-90.10609,29.96643],[-90.10184,29.97113],[-90.09916,29.96931],[-90.09679,29.97196],[-90.09763,29.97251],[-90.09472,29.97576],[-90.09161,29.97283],[-90.08557,29.96924]]]],"District C":[[[[-90.07391,29.97303],[-90.07044,29.97063],[-90.06697,29.97506],[-90.05738,29.97564],[-90.05722,29.97361],[-90.04881,29.97412],[-90.04446,29.97311],[-90.04482,29.972],[-90.0376,29.97045],[-90.03854,29.96732],[-90.03229,29.96591],[-90.03256,29.96504],[-90.02753,29.9639],[-90.02877,29.96016],[-90.02561,29.95279],[-90.01207,29.94588],[-89.98813,29.9317],[-89.96752,29.92347],[-89.95896,29.92263],[-89.94358,29.92292],[-89.93671,29.92218],[-89.92692,29.92034],[-89.92176,29.91779],[-89.91391,29.90967],[-89.90842,29.8998],[-89.90533,29.89198],[-89.90379,29.88761],[-89.90313,29.88274],[-89.90391,29.87573],[-89.90546,29.87206],[-89.90985,29.86824],[-89.91627,29.86561],[-89.93531,29.89277],[-89.95904,29.90234],[-89.97295,29.90417],[-89.97695,29.90241],[-89.97916,29.90239],[-89.98762,29.90557],[-89.98943,29.88931],[-90.00204,29.89759],[-90.00233,29.89216],[-90.00865,29.89574],[-90.00858,29.89727],[-90.05854,29.94448],[-90.05838,29.94326],[-90.06251,29.94384],[-90.06333,29.94933],[-90.07687,29.95844],[-90.074,29.96167],[-90.08703,29.97007],[-90.08302,29.97456],[-90.08085,29.97306],[-90.07826,29.97604],[-90.07391,29.97303]]]],"District D":[[[[-90.04041,30.03417],[-90.03775,30.03142],[-90.036,30.03183],[-90.03291,30.03136],[-90.02535,30.03339],[-90.02286,30.02659],[-90.01738,30.02781],[-90.01473,30.02684],[-90.01352,30.02533],[-90.0141,30.02235],[-90.01303,30.01078],[-90.01974,30.01004],[-90.027,30.00833],[-90.01999,29.98678],[-90.02753,29.9639],[-90.03256,29.96504],[-90.03229,29.96591],[-90.03854,29.96732],[-90.0376,29.97045],[-90.04482,29.972],[-90.04446,29.97311],[-90.04881,29.97412],[-90.05722,29.97361],[-90.05738,29.97564],[-90.06697,29.97506],[-90.07044,29.97063],[-90.08378,29.97985],[-90.07764,29.97964],[-90.07619,29.98637],[-90.0747,29.98847],[-90.08733,29.98926],[-90.08496,29.99652],[-90.08532,29.9996],[-90.08297,30.00082],[-90.08548,30.00418],[-90.08482,30.00626],[-90.08531,30.0064],[-90.08514,30.01154],[-90.08418,30.0184],[-90.08311,30.02078],[-90.0925,30.01842],[-90.11416,30.02006],[-90.11358,30.029],[-90.1126,30.02869],[-90.11299,30.02683],[-90.10835,30.02791],[-90.10354,30.02751],[-90.10163,30.02857],[-90.09807,30.02874],[-90.09741,30.02806],[-90.09641,30.02904],[-90.09389,30.02915],[-90.09151,30.03016],[-90.09001,30.02974],[-90.08824,30.02783],[-90.0837,30.02738],[-90.08252,30.02623],[-90.08215,30.02736],[-90.07756,30.032],[-90.07424,30.03127],[-90.07307,30.03248],[-90.06762,30.03336],[-90.06564,30.03285],[-90.06483,30.03402],[-90.06488,30.03342],[-90.06387,30.03326],[-90.06351,30.03428],[-90.06326,30.03347],[-90.06176,30.03346],[-90.06074,30.03366],[-90.06069,30.03448],[-90.06044,30.03362],[-90.05921,30.03371],[-90.05892,30.0345],[-90.05792,30.0335],[-90.04606,30.03555],[-90.04341,30.03545],[-90.04041,30.03417]]]],"District E":[[[[-89.74241,30.17387],[-89.7389,30.16833],[-89.73652,30.16716],[-89.73614,30.16531],[-89.73747,30.16522],[-89.7379,30.16436],[-89.73354,30.16183],[-89.73262,30.15926],[-89.73304,30.15866],[-89.73215,30.15847],[-89.73204,30.15593],[-89.73121,30.1544],[-89.73374,30.15182],[-89.73502,30.14796],[-89.74288,30.1462],[-89.74553,30.14396],[-89.7485,30.14268],[-89.75315,30.13779],[-89.75579,30.13632],[-89.75811,30.13244],[-89.75883,30.12442],[-89.76058,30.1229],[-89.76038,30.11989],[-89.76146,30.11831],[-89.76017,30.11794],[-89.76139,30.11558],[-89.75896,30.1098],[-89.7593,30.10823],[-89.75817,30.10472],[-89.76147,30.10333],[-89.76104,30.10237],[-89.76243,30.10162],[-89.76216,30.1003],[-89.76464,30.09555],[-89.7629,30.09488],[-89.76225,30.09275],[-89.75972,30.0903],[-89.75423,30.09015],[-89.75191,30.09122],[-89.74917,30.0911],[-89.74689,30.09006],[-89.74595,30.09047],[-89.74488,30.09302],[-89.74427,30.0994],[-89.74314,30.10102],[-89.74037,30.10254],[-89.74131,30.10625],[-89.73893,30.10679],[-89.73445,30.10584],[-89.73122,30.11455],[-89.72867,30.11538],[-89.728,30.11639],[-89.72857,30.11735],[-89.73117,30.11783],[-89.73118,30.11923],[-89.73045,30.11988],[-89.72927,30.12043],[-89.72658,30.11917],[-89.72492,30.11931],[-89.72307,30.12119],[-89.72076,30.12235],[-89.71811,30.12182],[-89.71588,30.12211],[-89.71311,30.12082],[-89.7097,30.12146],[-89.70953,30.12261],[-89.70056,30.12452],[-89.70027,30.1253],[-89.69872,30.12509],[-89.69691,30.12611],[-89.69289,30.12669],[-89.68948,30.1286],[-89.68929,30.12937],[-89.6905,30.12977],[-89.69104,30.13139],[-89.69327,30.13324],[-89.6939,30.13672],[-89.68962,30.13765],[-89.68946,30.13814],[-89.69077,30.13844],[-89.69163,30.13966],[-89.69129,30.14192],[-89.6879,30.14158],[-89.68687,30.14282],[-89.68718,30.14659],[-89.68866,30.1482],[-89.69173,30.14936],[-89.69209,30.15017],[-89.69629,30.15111],[-89.70233,30.15107],[-89.70261,30.14858],[-89.70425,30.14564],[-89.70593,30.14769],[-89.70521,30.14795],[-89.7041,30.15039],[-89.70412,30.15273],[-89.70583,30.15407],[-89.70859,30.15408],[-89.70883,30.15191],[-89.7078,30.15015],[-89.71134,30.1444],[-89.7129,30.138],[-89.71405,30.13732],[-89.71324,30.13887],[-89.71512,30.14009],[-89.71486,30.14073],[-89.71353,30.14052],[-89.71379,30.14167],[-89.71589,30.14178],[-89.71667,30.14277],[-89.71841,30.14319],[-89.7188,30.14436],[-89.71965,30.14383],[-89.72318,30.14866],[-89.72707,30.15103],[-89.72353,30.1559],[-89.71922,30.1543],[-89.71594,30.15463],[-89.70941,30.15664],[-89.69898,30.16151],[-89.69132,30.16714],[-89.69124,30.16897],[-89.69049,30.16961],[-89.6909,30.1718],[-89.68872,30.17351],[-89.68452,30.17251],[-89.68236,30.17101],[-89.66876,30.16502],[-89.66312,30.16115],[-89.66044,30.15759],[-89.66039,30.15637],[-89.6571,30.15639],[-89.65036,30.1539],[-89.64991,30.15454],[-89.64779,30.15412],[-89.64533,30.15485],[-89.64011,30.15448],[-89.6344,30.15293],[-89.63491,30.15227],[-89.63435,30.15146],[-89.62779,30.14974],[-89.63102,30.14372],[-89.6338,30.14233],[-89.6407,30.14056],[-89.64212,30.13657],[-89.64815,30.13099],[-89.64948,30.13056],[-89.65108,30.1262],[-89.65585,30.11953],[-89.66526,30.11406],[-89.66909,30.11082],[-89.67162,30.11029],[-89.67406,30.11065],[-89.67587,30.10993],[-89.6759,30.10935],[-89.67754,30.10941],[-89.67838,30.10846],[-89.67967,30.10638],[-89.68013,30.10091],[-89.68269,30.09073],[-89.68308,30.08385],[-89.68387,30.08145],[-89.68307,30.07885],[-89.68397,30.0758],[-89.69043,30.0729],[-89.69879,30.07047],[-89.70153,30.07088],[-89.70918,30.07021],[-89.71358,30.06911],[-89.71599,30.06768],[-89.71985,30.06724],[-89.72188,30.06628],[-89.72199,30.06524],[-89.72416,30.06356],[-89.72663,30.06323],[-89.72731,30.06178],[-89.72829,30.06169],[-89.72958,30.06007],[-89.73087,30.05757],[-89.73025,30.05692],[-89.73124,30.05351],[-89.73061,30.05279],[-89.73076,30.04843],[-89.72907,30.04481],[-89.72186,30.03591],[-89.72009,30.03166],[-89.71769,30.03041],[-89.71701,30.02853],[-89.71589,30.02831],[-89.71675,30.02565],[-89.72452,30.02243],[-89.734,30.02219],[-89.73775,30.02616],[-89.73955,30.02667],[-89.74041,30.02783],[-89.74471,30.03],[-89.74668,30.03229],[-89.74691,30.03353],[-89.75095,30.03799],[-89.76021,30.04128],[-89.76245,30.04346],[-89.76578,30.04525],[-89.7728,30.04435],[-89.78028,30.04629],[-89.79027,30.04695],[-89.81651,30.04565],[-89.82002,30.04405],[-89.82177,30.04067],[-89.82701,30.03625],[-89.83144,30.03417],[-89.8371,30.02952],[-89.84367,30.02275],[-89.84497,30.01972],[-89.85346,30.00887],[-89.85647,30.00842],[-89.85783,30.00734],[-89.85905,30.005],[-89.85826,30.00318],[-89.85933,30.00126],[-89.86046,30.00013],[-89.86448,29.99851],[-89.86524,29.99744],[-89.86424,29.99574],[-89.85996,29.99322],[-89.85918,29.99211],[-89.85947,29.99048],[-89.86227,29.98806],[-89.86417,29.9876],[-89.86593,29.98804],[-89.8687,29.99246],[-89.87042,29.99303],[-89.87232,29.9919],[-89.87542,29.98733],[-89.88048,29.98603],[-89.88462,29.99112],[-89.88398,29.99359],[-89.88468,29.99642],[-89.88843,29.99795],[-89.88959,30.00041],[-89.89499,30.00282],[-89.89824,30.00133],[-89.90497,30.00296],[-89.91179,30.00072],[-89.91459,29.99534],[-89.91716,29.99402],[-89.9207,29.99391],[-89.92258,29.99237],[-89.92421,29.9926],[-89.92831,29.98862],[-89.93344,29.98762],[-89.93653,29.9855],[-89.93905,29.98471],[-89.9398,29.98073],[-89.94583,29.98194],[-89.94955,29.98085],[-89.95084,29.98131],[-89.95387,29.98101],[-89.95524,29.98269],[-89.95635,29.98661],[-89.96071,29.98582],[-89.96484,29.98944],[-89.96678,29.98956],[-89.97093,29.99187],[-89.97179,29.99426],[-89.97389,29.99454],[-89.97961,29.98979],[-89.98069,29.98766],[-89.98211,29.98705],[-89.98236,29.98515],[-89.985,29.98303],[-89.98723,29.97835],[-89.99389,29.97191],[-89.99876,29.97371],[-90.01207,29.94588],[-90.02561,29.95279],[-90.02877,29.96016],[-90.01999,29.98678],[-90.027,30.00833],[-90.01974,30.01004],[-90.01303,30.01078],[-90.0141,30.02235],[-90.01351,30.02523],[-90.01447,30.02667],[-90.01724,30.02779],[-90.02286,30.02659],[-90.02535,30.03339],[-90.03436,30.0313],[-90.03417,30.03337],[-90.03148,30.03413],[-90.0308,30.053],[-90.02825,30.05301],[-90.02814,30.05111],[-90.0263,30.05102],[-90.02546,30.04919],[-90.02405,30.04898],[-90.0248,30.04786],[-90.02389,30.04748],[-90.02364,30.04424],[-90.02034,30.04124],[-90.0167,30.04271],[-90.01535,30.04478],[-90.01286,30.04186],[-90.01201,30.03924],[-90.0125,30.03807],[-89.99144,30.04646],[-89.97022,30.05755],[-89.95609,30.06696],[-89.95466,30.06861],[-89.95515,30.06965],[-89.9524,30.07128],[-89.95236,30.07195],[-89.95085,30.07262],[-89.94947,30.07198],[-89.94372,30.07642],[-89.92675,30.09191],[-89.91603,30.10389],[-89.8802,30.14853],[-89.87971,30.1467],[-89.87784,30.1467],[-89.8659,30.15249],[-89.85858,30.15356],[-89.85615,30.15554],[-89.85591,30.15479],[-89.85443,30.15418],[-89.85532,30.15321],[-89.85494,30.15052],[-89.85546,30.14939],[-89.857,30.14849],[-89.8572,30.14714],[-89.8565,30.14646],[-89.8575,30.14256],[-89.85938,30.14251],[-89.8613,30.14102],[-89.86072,30.13473],[-89.85881,30.1304],[-89.8544,30.12361],[-89.85479,30.12268],[-89.85388,30.12269],[-89.85311,30.12154],[-89.85344,30.12076],[-89.85257,30.12032],[-89.85314,30.11934],[-89.85154,30.11832],[-89.85164,30.11724],[-89.84879,30.11388],[-89.84769,30.11043],[-89.84423,30.10763],[-89.84254,30.1047],[-89.83942,30.10288],[-89.83964,30.10167],[-89.83854,30.10158],[-89.83928,30.09972],[-89.83886,30.09854],[-89.83712,30.09872],[-89.83512,30.09806],[-89.83498,30.09706],[-89.83412,30.09679],[-89.82638,30.0969],[-89.82389,30.09775],[-89.82311,30.10035],[-89.82083,30.09982],[-89.81932,30.09793],[-89.81279,30.09817],[-89.80104,30.10054],[-89.79454,30.10379],[-89.7907,30.1045],[-89.7898,30.10595],[-89.79016,30.10636],[-89.78676,30.10807],[-89.78837,30.11065],[-89.78677,30.11328],[-89.78155,30.11698],[-89.77833,30.1203],[-89.77744,30.12016],[-89.77714,30.1214],[-89.7712,30.12636],[-89.76992,30.12614],[-89.76762,30.12899],[-89.76597,30.12897],[-89.7623,30.13212],[-89.76215,30.13346],[-89.76123,30.13371],[-89.76177,30.13437],[-89.76021,30.1363],[-89.75897,30.1366],[-89.75681,30.13864],[-89.75624,30.13842],[-89.75614,30.13928],[-89.75502,30.13962],[-89.75537,30.1401],[-89.75416,30.14004],[-89.75404,30.14105],[-89.75204,30.14163],[-89.74951,30.14385],[-89.74888,30.14498],[-89.74975,30.14599],[-89.74914,30.14578],[-89.74712,30.14843],[-89.74485,30.15379],[-89.74357,30.15355],[-89.74422,30.1581],[-89.74326,30.15858],[-89.74463,30.16136],[-89.74585,30.16173],[-89.74582,30.16324],[-89.74667,30.16348],[-89.74635,30.16433],[-89.74725,30.16528],[-89.74625,30.16546],[-89.74616,30.16649],[-89.74517,30.16653],[-89.74631,30.16771],[-89.74516,30.17345],[-89.74353,30.1739],[-89.74311,30.17481],[-89.74241,30.17387]]]]};</script>
+<style>
+/* App pages (Westchester, NYC). Tokens, glass, buttons, map and trade picker live in cc.css.
+   Layout: floating account shell, sticky glass header with a segmented tab control, summary first, detail on drill-in. */
+html,body{margin:0;color:var(--ink)}
+a{color:var(--accent-text);text-decoration-thickness:1px;text-underline-offset:3px}
+button,select,input{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* Sticky glass header: page name left, segmented tabs right */
+header.top{position:sticky;top:0;z-index:6;padding:10px 0 0}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:1140px;padding:8px 8px 8px 18px;border-radius:var(--r-shell);
+  background:var(--glass),var(--glass-base);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line);box-shadow:var(--glass-hi),var(--shadow)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand h1{margin:0;font:600 var(--t-m)/1.2 var(--display);letter-spacing:-.005em}
+.brand small{display:block;color:var(--mute);font:400 var(--t-s)/1.3 var(--body);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Segmented control. Shell radius 30, 8px in -> 22, 4px in -> 18. The lit pill slides between tabs (cc.js). */
+nav.tabs{position:relative;display:flex;gap:2px;padding:4px;border-radius:calc(var(--r-shell) - 8px);background:var(--well);box-shadow:inset 0 0 0 1px var(--line);overflow-x:auto;scrollbar-width:none;max-width:100%}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{position:relative;z-index:1;font:500 var(--t-m)/1 var(--body);color:var(--mute);text-decoration:none;padding:10px 14px;border-radius:calc(var(--r-shell) - 12px);white-space:nowrap;transition:color .25s var(--ease)}
+nav.tabs a:hover{color:var(--ink)}
+nav.tabs a.on{color:var(--ink)}
+nav.tabs:not(.slide) a.on{background:var(--glass-solid);box-shadow:var(--glass-hi),0 2px 10px rgba(0,0,0,.28)}
+nav.tabs .ind{position:absolute;z-index:0;top:4px;bottom:4px;left:0;width:0;border-radius:calc(var(--r-shell) - 12px);background:var(--glass-solid);
+  box-shadow:var(--glass-hi),0 2px 10px rgba(0,0,0,.28),inset 0 0 0 1px var(--line);transition:transform .45s var(--ease),width .45s var(--ease)}
+[data-theme="light"] nav.tabs .ind,[data-theme="light"] nav.tabs:not(.slide) a.on{background:#fff;box-shadow:0 1px 2px rgba(20,22,26,.08),0 4px 12px rgba(20,22,26,.08)}
+@media (max-width:760px){header.top .wrap{margin:0 8px;padding:8px;border-radius:calc(var(--r-shell) - 4px)}.brand{padding-left:8px}nav.tabs{width:100%}}
+
+/* Selling + ticker row */
+.tradebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:18px 0 6px}
+.tradebar .lbl{font-size:var(--t-s);color:var(--mute);margin-right:2px}
+.tbtn{background:var(--well);border:1px solid var(--line);color:var(--mute);min-height:36px;padding:0 14px;border-radius:999px;font:500 var(--t-s)/1 var(--body);cursor:pointer;transition:all .2s var(--ease)}
+.tbtn:hover{color:var(--ink);border-color:var(--line-2)}
+.tbtn:active{transform:scale(.96)}
+.tbtn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 6px 16px -8px rgba(245,166,35,.8)}
+.ticker{font:400 var(--t-s)/1.6 var(--body);color:var(--mute);padding:4px 0 0}
+.ticker b{color:var(--ink);font:500 var(--t-s) var(--mono)}
+.ticker b.warn{color:var(--bad);font-family:var(--body)}
+
+/* Type. Four sizes. Headlines a touch smaller than you'd expect; the numbers do the shouting. */
+.eyebrow{font:500 var(--t-s)/1.4 var(--body);color:var(--mute)}
+.crumb{font-size:var(--t-s);color:var(--mute);margin-bottom:10px}
+.crumb a{color:var(--mute);text-decoration:none}.crumb a:hover{color:var(--ink)}
+h2{font:600 var(--t-l)/1.15 var(--display);letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h3{font:600 var(--t-m)/1.3 var(--display);letter-spacing:-.005em;margin:0 0 12px}
+.big{font:600 var(--t-xl)/.95 var(--display);letter-spacing:-.045em;font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,var(--ink) 30%,color-mix(in srgb,var(--ink) 55%,transparent));-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.06em}
+.lede{max-width:62ch;color:var(--mute);margin:12px 0 0}
+.lede b{color:var(--ink);font-weight:600}
+section{padding:28px 0}
+#v-home>section:first-child{padding-top:36px}
+#v-home>section:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:64px;align-items:end}
+#v-home>section:first-child h2{grid-column:1;max-width:24ch;color:var(--mute);font-weight:500}
+#v-home>section:first-child .big{grid-column:1}
+#v-home>section:first-child .lede{grid-column:2;grid-row:1 / 3;margin:0 0 .5em;justify-self:end}
+@media (max-width:900px){#v-home>section:first-child{grid-template-columns:1fr}#v-home>section:first-child .lede{grid-column:1;grid-row:auto;margin-top:14px;justify-self:start}}
+
+/* Panels: the glass. --r is the panel's corner, --gap the inset children sit at; children curve at --r minus --gap. */
+.panel{--r:var(--r-panel);--gap:16px;position:relative;border-radius:var(--r);background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  border:1px solid var(--line);box-shadow:var(--glass-hi),var(--shadow);overflow:clip}
+.pad{padding:var(--gap) calc(var(--gap) + 4px)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.maphead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 20px 12px;flex-wrap:wrap}
+.maphead h3{margin:0}
+.legend{display:flex;gap:14px;font-size:var(--t-s);color:var(--mute)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+/* The map sits 8px inside its panel, so its corners are the panel's minus 8 */
+.panel>.ccmap{margin:0 8px;border-radius:calc(var(--r) - 8px);box-shadow:inset 0 0 0 1px var(--line)}
+#map-hint{padding:12px 20px 16px}
+
+/* Funnel */
+.funnel{padding-bottom:8px}
+.funnel>.pad{padding:16px 20px 4px}
+.funnel .step{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:12px 20px;border-top:1px solid var(--line)}
+.funnel .step:nth-child(2){border-top:0}
+.funnel .k{font:500 var(--t-s)/1.4 var(--body);color:var(--mute)}
+.funnel .t{font-weight:500}
+.funnel .n{grid-row:1/4;grid-column:2;align-self:center;font:600 var(--t-l)/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.funnel .m{font:400 var(--t-s)/1.5 var(--mono);color:var(--mute)}
+.funnel .bar{height:4px;border-radius:4px;background:var(--well);margin-top:8px;overflow:hidden}
+.funnel .bar span{display:block;height:100%;border-radius:4px;background:var(--steel);transition:width .8s var(--ease)}
+.funnel .step.hot{margin:6px 8px 0;padding:14px 12px;border:0;border-radius:calc(var(--r) - 8px);
+  background:linear-gradient(180deg,rgba(245,166,35,.16),rgba(245,166,35,.07));box-shadow:inset 0 0 0 1px rgba(245,166,35,.35)}
+.funnel .step.hot .k{color:var(--accent-text)}
+.funnel .step.hot .bar span{background:var(--accent);box-shadow:0 0 10px rgba(245,166,35,.7)}
+
+/* Stat tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{padding:18px 20px;transition:transform .35s var(--ease),border-color .35s var(--ease)}
+.tile:hover{transform:translateY(-2px);border-color:var(--line-2)}
+.tile .v{font:600 var(--t-l)/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:12px}
+.tile .s{color:var(--mute);font-size:var(--t-s);margin-top:6px}
+
+/* Controls */
+.controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;padding:16px 20px}
+.ctl label{display:block;font:500 var(--t-s)/1.4 var(--body);color:var(--mute);margin-bottom:6px}
+.ctl input[type=range]{width:170px;accent-color:var(--accent);vertical-align:middle}
+.ctl output{font:500 var(--t-s) var(--mono);margin-left:8px}
+.ctl select,.ctl input[type=search]{background:var(--well);border:1px solid var(--line);min-height:40px;padding:0 12px;min-width:160px;border-radius:calc(var(--r) - var(--gap) + 2px);
+  transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
+.ctl select{appearance:none;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239aa0aa' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.ctl select:focus,.ctl input[type=search]:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px rgba(245,166,35,.16)}
+.ctl select option{background:var(--bg)}
+
+/* Tables: rows are rounded pills on hover, inset from the panel edge */
+.tablewrap{overflow-x:auto;padding:0 8px 8px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:var(--t-m)}
+th{font:500 var(--t-s)/1.3 var(--body);color:var(--mute);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none;transition:color .2s var(--ease)}
+th:hover{color:var(--ink)}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.num{font:400 var(--t-s)/1.6 var(--mono);white-space:nowrap}
+tr.row{cursor:pointer}
+tr.row td{transition:background-color .2s var(--ease)}
+tr.row:hover td{background:var(--hover);border-bottom-color:transparent}
+tr.row:focus-visible{outline:none}
+tr.row:focus-visible td{background:var(--hover);box-shadow:inset 0 2px 0 var(--accent),inset 0 -2px 0 var(--accent)}
+tr.row:focus-visible td:first-child{box-shadow:inset 2px 2px 0 var(--accent),inset 0 -2px 0 var(--accent)}
+tr.row:focus-visible td:last-child{box-shadow:inset -2px 2px 0 var(--accent),inset 0 -2px 0 var(--accent)}
+tr.row td:first-child{border-radius:var(--r-ctl) 0 0 var(--r-ctl)}
+tr.row td:last-child{border-radius:0 var(--r-ctl) var(--r-ctl) 0}
+.addr{font-weight:600}
+.sub{color:var(--mute);font-size:var(--t-s)}
+.pill{display:inline-flex;align-items:center;font:600 var(--t-s)/1 var(--body);font-size:11px;letter-spacing:.02em;padding:4px 8px;border-radius:999px;white-space:nowrap;
+  background:color-mix(in srgb,currentColor 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 28%,transparent)}
+.p-go{color:var(--good)} .p-rev{color:var(--warn)} .p-obj{color:var(--bad)} .p-wait{color:var(--steel)} .p-done{color:var(--mute)}
+.rank{font:600 var(--t-m)/1.6 var(--mono);color:var(--accent-text);width:34px}
+.chip{display:inline-block;font:500 var(--t-s)/1.3 var(--body);color:var(--mute);background:var(--well);border-radius:var(--r-chip);padding:3px 8px;margin:4px 4px 0 0}
+
+/* Project page */
+.job-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+@media (max-width:700px){.job-hero{grid-template-columns:1fr}.job-hero>div:last-child{text-align:left!important}}
+dl.facts{display:grid;grid-template-columns:200px 1fr;margin:0}
+dl.facts dt,dl.facts dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+dl.facts dt{color:var(--mute);font-size:var(--t-s)}
+dl.facts dd{font-weight:500}
+@media (max-width:560px){dl.facts{grid-template-columns:1fr}dl.facts dt{border:0;padding-bottom:0}}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.card{display:block;padding:14px 16px;border-radius:calc(var(--r,var(--r-panel)) - var(--gap,16px) + 4px);background:var(--well);border:1px solid var(--line);
+  transition:transform .3s var(--ease),border-color .3s var(--ease),background-color .3s var(--ease)}
+a.card:hover{transform:translateY(-2px);border-color:var(--line-2);background:var(--hover)}
+.card b{display:block;font-weight:600;margin-bottom:3px}
+.card span{color:var(--mute);font-size:var(--t-s)}
+.timeline{position:relative;height:60px;margin:10px 0 4px}
+.timeline .ln{position:absolute;left:0;right:0;top:20px;height:4px;border-radius:4px;background:var(--well)}
+.timeline .done{position:absolute;left:0;top:20px;height:4px;border-radius:4px;background:var(--accent);box-shadow:0 0 12px rgba(245,166,35,.6)}
+.timeline .dot{position:absolute;top:14px;width:16px;height:16px;border-radius:50%;background:var(--accent);transform:translateX(-50%);box-shadow:0 0 0 4px var(--bg)}
+.timeline .dot.now{background:var(--ink)}
+.timeline .lab{position:absolute;top:38px;font-size:var(--t-s);color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+.email{background:var(--well);border:1px solid var(--line);padding:16px 18px;border-radius:calc(var(--r,var(--r-panel)) - var(--gap,16px) + 4px);white-space:pre-wrap;font:var(--t-m)/1.65 var(--body)}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border:0;border-radius:var(--r-ctl);
+  background:var(--accent);color:var(--accent-ink);font:600 var(--t-s)/1 var(--body);cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -8px rgba(245,166,35,.6);transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.btn:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 12px 26px -10px rgba(245,166,35,.75)}
+.row-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.note{font-size:var(--t-s);color:var(--mute);max-width:70ch}
+.prose p{max-width:68ch}
+.prose li{max-width:66ch;margin-bottom:6px}
+.prose h3{margin-top:26px}
+footer{padding:28px 0 48px;color:var(--mute);font-size:var(--t-s)}
+.hide{display:none}
+.view:not(.hide){animation:cc-in .45s var(--ease) both}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0 14px}
+.steps div{border-top:4px solid var(--well);border-radius:2px;padding-top:8px;font-size:var(--t-s);color:var(--mute)}
+.steps div.on{border-color:var(--accent);color:var(--ink)}
+@media (max-width:600px){.steps{grid-template-columns:1fr}}
+table.mini td{padding:7px 8px}
+@media (max-width:480px){.prose table.mini,.panel table.mini{display:block;overflow-x:auto}}
+table.mini tr:hover td{background:none}
+@media (min-width:1700px){.wrap{max-width:1400px}header.top .wrap{max-width:1356px}}
+</style>
+
+</head>
+<body>
+<a class="cc-skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><div><h1>New Orleans</h1><small id="cc-scope">Building permits</small></div></div>
+    <nav class="tabs" id="tabs">
+      <a href="#home" data-v="home">Home</a>
+      <a href="#call-list" data-v="call-list">Call list</a>
+      <a href="#jobs" data-v="jobs">All projects</a>
+      <a href="#people" data-v="people">Repeat players</a>
+      <a href="#how" data-v="how">How it works</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <div class="tradebar" id="tradebar"></div>
+  <div class="tradebar" id="borobar"></div>
+  <div class="ticker" id="ticker"></div>
+
+  <div id="v-home" class="view">
+    <section>
+      <h2>Private jobs just permitted by the City of New Orleans, worth an estimated</h2>
+      <div class="big" id="h-big"></div>
+      <p class="lede" id="h-lede"></p>
+    </section>
+    <div class="grid2">
+      <div class="panel">
+        <div class="maphead">
+          <h3 style="margin:0">Every job, by value and location</h3>
+          <div class="legend"><span><i style="background:var(--accent)"></i>Call list</span></div>
+        </div>
+        <div id="map"></div>
+        <div class="note" id="map-hint">Click a circle to open the project, or a district to zoom in. Drag to move, ⌘/Ctrl + scroll to zoom.</div>
+      </div>
+      <div class="panel funnel" id="funnel"></div>
+    </div>
+    <section><div class="tiles" id="tiles"></div></section>
+    <section style="padding-top:0">
+      <div class="panel">
+        <div class="maphead"><h3 style="margin:0">Top of the call list</h3><a href="#call-list" class="sub">Full call list →</a></div>
+        <div class="tablewrap"><table id="top5"></table></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="v-call-list" class="view hide">
+    <section>
+      <div class="eyebrow" id="call-count"></div>
+      <h2>Call list</h2>
+      <p class="lede">Private projects with real scope, sized for a local builder, ranked by score. Pick a district at the top, then how far back to look, which stage, and whether you want commercial jobs, homes or both. New Orleans publishes permits once issued, with the owner, the applicant and the contractor.</p>
+    </section>
+    <div class="panel">
+      <div class="controls" id="assume1"></div>
+      <div class="tablewrap"><table id="calltable"></table></div>
+      <div id="callmore"></div>
+    </div>
+  </div>
+
+  <div id="v-jobs" class="view hide">
+    <section><h2>All projects</h2><p class="lede">Every permit in the pull.</p></section>
+    <div class="panel">
+      <div class="controls">
+        <div class="ctl"><label for="f-q">Search</label><input type="search" id="f-q" placeholder="Address, project, owner, contractor, permit number"></div>
+        <div class="ctl"><label for="f-b">District</label><select id="f-b"><option value="">All</option></select></div>
+        <div class="ctl"><label for="f-s">Type</label><select id="f-s"><option value="">All</option></select></div>
+        <div class="ctl"><label for="f-st">Stage</label><select id="f-st"><option value="">All</option></select></div>
+        <div class="ctl"><label for="f-c">Show</label><select id="f-c"><option value="">Everything</option><option value="1">Call list only</option></select></div>
+        <div class="sub" id="f-count"></div>
+      </div>
+      <div class="tablewrap"><table id="alltable"></table></div>
+      <div id="allmore"></div>
+    </div>
+  </div>
+
+  <div id="v-people" class="view hide">
+    <section>
+      <h2>Repeat players</h2>
+      <p class="lede">Owners, applicants and contractors with more than one job on the current call list. One good call here is worth several cold ones.</p>
+    </section>
+    <div class="panel" style="margin-bottom:20px"><div class="maphead"><h3 style="margin:0">Owners and developers</h3></div><div class="tablewrap"><table id="ownertable"></table></div></div>
+    <div class="panel" style="margin-bottom:20px"><div class="maphead"><h3 style="margin:0"></h3></div><div class="tablewrap"><table id="protable"></table></div></div>
+    <div class="panel"><div class="maphead"><h3 style="margin:0">Contractors</h3></div><div class="tablewrap"><table id="gctable"></table></div></div>
+  </div>
+
+  <div id="v-how" class="view hide">
+    <section class="prose">
+      <h2>How it works</h2>
+      <h3>1 · Pull</h3>
+      <p>The City of New Orleans publishes every permit it issues, updated daily, with the construction value, type, description and land use, the property owner, the applicant and the contractor. Electrical, mechanical, gas, generator, elevator and roofing permits at the same parcel name the trade contractors. Most permits don't name a council district, so the page places each by its location. <span id="how-pull"></span></p>
+      <h3>2 · Cut</h3>
+      <ul>
+        <li><b>Private work.</b> Jobs owned by the county, the city, the school board, the state and other public owners come out. They go to public bid.</li>
+        <li><b>A real job.</b> $500,000 or more of estimated value, or 5 units. New construction and renovation permits; demolition, signs, pools and stand-alone trade permits come out (trade permits are shown as trade contractors).</li>
+        <li><b>Local-builder size.</b> Under $50M.</li>
+        <li><b>Still open.</b> Inside the window you pick and not yet complete.</li>
+      </ul>
+      <h3>3 · Stage</h3>
+      <p>Permit issued, under inspection (foundation or meter release), finaled. New Orleans publishes permits once issued, not while in review.</p>
+      <h3>4 · Rank</h3>
+      <p>Score = freshness (up to 35, falling to 0 at the edge of the window) + size (up to 35, log scale of estimated value) + type of work (new commercial building 25, new house 20, addition 15, other work 10 to 12) + 5 for multiple units.</p>
+      <h3>5 · Estimate</h3>
+      <p>Every permit carries an estimated value, and the page uses it. Applicants often state it low, so treat it as a floor. Each trade's slice is a rule-of-thumb share; a general contractor sees the full cost.</p>
+      <table class="mini" id="sharetable"></table>
+      <p class="note">These are rough numbers for qualifying leads, not estimates to bid from.</p>
+      <h3>6 · Who to contact</h3>
+      <p>Nearly every permit names the owner and the contractor, and most name the applicant. Trade contractors are shown where their permits are pulled. No phones are published.</p>
+      <p>Source: City of New Orleans Open Data, BLDS Permits, updated every morning.</p>
+    </section>
+  </div>
+
+  <div id="v-job" class="view hide"></div>
+</main>
+
+<footer><div class="wrap">Built from public City of New Orleans permit records. Dollar values are estimates; see How it works.</div></footer>
+<script>
+CC.boot('nola', function(D){
+// Shared app for cities whose pull scripts write the common row format (pull_miami.py, pull_orlando.py, pull_raleigh.py):
+//   {id, addr, dist, lat, lng, city, date, applied, issued, stage, status, res, kind:[k,label,weight], use, name, desc,
+//    cost, sqft, units, stories, scope:[...], contacts:[[role, name, phone, detail]], subs:[[trade, company, phone]],
+//    pub, links:[[title, what, url]]}
+// CFG (filled by build.py per city): {key, city, agency, areaWord, nAreas or areas:[...], stages:[...], issuedAt, early,
+//   florida, proRole}. florida: true adds the Florida notes (block construction, wind code, impact windows) to the trade
+//   cards. proRole: the contact role for the second Repeat players table ("Architect"...); none hides that table.
+const CFG = {"key": "nola", "city": "New Orleans", "short": "New Orleans", "agency": "New Orleans", "areaWord": "council district", "areas": ["District A", "District B", "District C", "District D", "District E"], "stages": ["Permit issued", "Under inspection", "Finaled"], "issuedAt": 0, "early": false, "florida": false, "proRole": "", "permitSearch": "https://onestopapp.nola.gov/", "contactsNote": "The owner, applicant and contractor are as the city lists them on the permit. Trade contractors come from the electrical, mechanical, gas, generator, elevator and roofing permits at the same parcel. No phones are published."};
+const SRC = D.SRC;
+const PULLED = SRC.pulled, SINCE = SRC.since;
+const NOW = new Date(), TODAY = Date.UTC(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
+const gsearch = q => "https://www.google.com/search?q="+encodeURIComponent(q);
+const FL = !!CFG.florida;
+const TRADES = {
+  gc:{n:'General contractor',s:1,need:'general contracting'},  // s:1 = the full construction cost
+  frame:{n:'Framing & carpentry',s:FL?.08:.09,need:'framing, trusses, sheathing and blocking'},
+  concrete:{n:'Concrete',s:FL?.10:.08,need:FL?'foundations, block walls, tie beams, slabs and site concrete':'footings, slabs and site concrete'},
+  site:{n:'Site work',s:.07,need:'clearing, fill, drainage and utilities'},
+  hvac:{n:'HVAC',s:FL?.11:.10,need:'cooling, heating and ventilation'},
+  elec:{n:'Electrical',s:.09,need:'service, distribution, lighting and low voltage'},
+  plumb:{n:'Plumbing',s:.07,need:'domestic water, sanitary, gas, sprinklers and fixtures'},
+  roof:{n:'Roofing',s:FL?.04:.03,need:FL?'roofing, flashing and waterproofing to the wind code':'roofing, flashing and waterproofing'},
+  windows:{n:'Windows & doors',s:FL?.06:.05,need:FL?'impact windows, storefront and exterior doors':'windows, storefront and exterior doors'},
+  paint:{n:'Painting',s:.03,need:FL?'stucco coatings, interior and exterior painting':'interior and exterior painting, coatings and wall finishes'}
+};
+// Trades with their own permit where the city names the contractor (Orlando): the trade name the pull writes.
+const SUBTRADE = {elec:'Electrical', plumb:'Plumbing', hvac:'Mechanical (HVAC)'};
+const tname = k => { const n=TRADES[k].n; return /^(GC|HVAC)/.test(n)?n:n.toLowerCase(); };
+const tlabel = () => { const n=A.trades.map(tname); return n.length<3 ? n.join(' and ') : n.slice(0,-1).join(', ')+' and '+n[n.length-1]; };
+const TS = () => A.trades.length===1 ? TRADES[A.trades[0]] : {n:A.trades.map(k=>TRADES[k].n).join(' + '), s:A.trades.includes('gc')?1:A.trades.reduce((a,k)=>a+TRADES[k].s,0), need:A.trades.includes('gc')?TRADES.gc.need:A.trades.map(k=>TRADES[k].need).join('; ')};
+const isGC = () => A.trades.includes('gc');
+const tdo = () => isGC() ? 'construction' : tlabel();
+const tcol = () => isGC() ? 'construction value' : tlabel();
+const sideOf = j => { const N=tradeNeeds(j); return A.trades.flatMap(k=>N[k].filter(x=>!/already holds|is the contractor|Permit issued:|still in review/.test(x)).slice(0,A.trades.length>1?1:2)); };
+
+const ALL_AREAS = CFG.areas || [...Array(CFG.nAreas)].map((_,i)=>'District '+(i+1));
+CFG.nAreas = ALL_AREAS.length;
+const AREAS = ALL_AREAS.filter(a=>D.areas.includes(a));
+const AREA_LBL = /district/.test(CFG.areaWord) ? 'District' : 'Area';
+const ALLA = () => AREAS.length===CFG.nAreas ? CFG.city : AREAS.length===1 ? AREAS[0] : AREAS.length<=3 ? AREAS.slice(0,-1).join(', ')+' and '+AREAS[AREAS.length-1] : `your ${AREAS.length} ${CFG.areaWord}s`;
+const WINDOWS = [7,14,30,60,90,180];
+const A = {trades:['concrete'], days:30, area:'', stage:'open', res:'all'};
+try{const s=JSON.parse(localStorage.getItem(CFG.key+'-assume')||'null'); if(s){ if(Array.isArray(s.trades)){const t=s.trades.filter(k=>TRADES[k]);if(t.length)A.trades=t} if(WINDOWS.includes(s.days))A.days=s.days; if(AREAS.includes(s.area))A.area=s.area; if(['open','pre','permit'].includes(s.stage))A.stage=s.stage; if(['all','com','res'].includes(s.res))A.res=s.res;}}catch(e){}
+if(D.trades&&D.trades.length){const t=D.trades.filter(k=>TRADES[k]);if(t.length)A.trades=t;}  // the account's trades win over this browser's
+let PREV='';
+try{const today=NOW.toISOString().slice(0,10), v=JSON.parse(localStorage.getItem(CFG.key+'-visit')||'null')||{}; PREV=v.last===today?(v.prev||''):(v.last||''); localStorage.setItem(CFG.key+'-visit',JSON.stringify({last:today,prev:PREV}));}catch(e){}
+const fmt$ = v => v>=1e9? '$'+(v/1e9).toFixed(2)+'B' : v>=1e6? '$'+(v/1e6).toFixed(1)+'M' : v>=1e3? '$'+Math.round(v/1e3)+'K' : '$'+Math.round(v);
+const fmtN = v => Math.round(v).toLocaleString('en-US');
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fdate = iso => { if(!iso) return ''; const [y,m,d]=iso.split('-').map(Number); return d+' '+MON[m-1]+' '+y; };
+const daysAgo = iso => { if(!iso) return 9999; const [y,m,d]=iso.split('-').map(Number); return Math.max(0,Math.round((TODAY-Date.UTC(y,m-1,d))/864e5)); };
+const STAGES = CFG.stages, DONE = STAGES.length-1;
+
+const jobs = SRC.rows.map(r=>{
+  const j = Object.assign({}, r);
+  j.kind = {k:r.kind[0], t:r.kind[1], w:r.kind[2]};
+  j.title = j.name || j.addr || 'Permit '+j.id;
+  j.owner = j.contacts.find(c=>c[0]==='Owner') || null;
+  j.gc = j.contacts.find(c=>c[0]==='Contractor') || null;
+  j.arch = j.contacts.find(c=>c[0]==='Architect') || null;
+  j.house = j.res && j.units<=1;
+  return j;
+});
+const byId = new Map(jobs.map(j=>[j.id,j]));
+const hasPhone = j => j.contacts.some(c=>c[2]) || j.subs.some(s=>s[2]);
+
+function tradeValue(j,k){ return j.value*TRADES[k].s; }
+function compute(){
+  jobs.forEach(j=>{
+    j.age = daysAgo(j.date);
+    j.fresh = !!PREV && j.date>=PREV;
+    j.value = j.cost;
+    j.tv = isGC() ? tradeValue(j,'gc') : A.trades.reduce((a,k)=>a+tradeValue(j,k),0);
+    j.c1 = !j.pub && j.stage>=0;
+    j.c2 = j.c1 && (j.cost>=SRC.minCost || j.units>=5);
+    j.c3 = j.c2 && j.cost<=50e6;
+    j.inWin = j.age<=A.days;
+    j.c4 = j.c3 && j.inWin && j.stage<DONE && (!A.area||j.dist===A.area) && (A.stage==='open' || (A.stage==='pre'?j.stage<CFG.issuedAt:j.stage>=CFG.issuedAt)) && (A.res==='all' || (A.res==='res')===j.res);
+    j.score = j.c4 ? Math.round(Math.max(0,35-j.age/A.days*35) + Math.min(35,Math.max(0,(Math.log10(Math.max(j.value,1e5))-5.5)*14)) + j.kind.w + (j.units>1?5:0)) : 0;
+  });
+}
+function ago(j){return j.age===0?'today':j.age===1?'yesterday':j.age+' days ago'}
+function newPill(j){return j.age<=14?'<span class="pill p-go" style="margin-left:6px">NEW</span>':''}
+function kindPill(j){return `<span class="pill p-${j.kind.k==='new'?'go':j.kind.k==='reno'?'rev':'wait'}">${esc(j.kind.t)}</span>`}
+function stagePill(j){return j.stage<0?`<span class="pill p-obj">${esc(j.status)}</span>`:`<span class="pill p-${j.stage>=CFG.issuedAt?'rev':'wait'}">${STAGES[j.stage]}</span>`}
+const takenBy = j => A.trades.map(k=>SUBTRADE[k]&&j.subs.find(s=>s[0]===SUBTRADE[k])).filter(Boolean);
+function gcPill(j){return (j.fresh?'<span class="pill p-go" style="margin-left:6px">SINCE LAST VISIT</span>':'')+(hasPhone(j)?'<span class="pill p-wait" style="margin-left:6px">PHONE</span>':'')+(takenBy(j).length?'<span class="pill p-wait" style="margin-left:6px">YOUR TRADE NAMED</span>':'')}
+function linksOf(j){
+  return j.links.map(l=>({t:l[0],s:l[1],u:l[2]})).concat([
+    {t:CFG.agency+' permit search',s:`Look up permit ${j.id} for its status, plans review and inspections`,u:CFG.permitSearch},
+    {t:'Look up the project',s:'Search the address for the developer, architect or news',u:gsearch('"'+j.addr+'" '+CFG.city+(j.kind.k==='new'?' development':''))}]).map((l,i)=>Object.assign(l,{hot:i===0}));
+}
+const cell = v => '"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+const C = (c,i) => c?c[i]:'';
+function sheetRow(j){return [j.date,j.stage<0?j.status:STAGES[j.stage],j.id,j.title,j.addr,j.dist,j.city,j.kind.t,j.use,j.sqft||'',j.units||'',j.stories||'',Math.round(j.value),C(j.owner,1),C(j.owner,3).replace(/^Mailing address: /,''),C(j.arch,1),C(j.gc,1),C(j.gc,2),C(j.gc,3),j.subs.map(s=>s[0]+': '+s[1]+(s[2]?' '+s[2]:'')).join('; '),j.desc].map(cell).join(',')}
+function sheet(list){return ['Date,Stage,Permit,Project,Address,District,Area,Type,Use,Sq ft,Units,Floors,Est. value,Owner,Owner mailing address,Architect,Contractor,Contractor phone,Contractor details,Trade contractors,Description'].concat(list.map(sheetRow)).join('\n')}
+
+const KEYS={
+  gc:/(\bstor(y|ies)\b|\bfloors?\b|\bunits?\b|construct|build|new|addition|renovat|remodel|demoli|shell|interior|build.?out)/i,
+  frame:/(fram|wood|truss|carpent|\bstuds?\b|partition|sheath|joist|rafter)/i,
+  concrete:/(foundation|slab|concrete|masonry|\bcbs\b|block|tie beam|pile|caisson|garage|parking|retaining)/i,
+  site:/(clear|fill|grading|drainage|utilit|water|sewer|paving|parking|site)/i,
+  hvac:/(hvac|\bac\b|a\/c|air condition|mechanical|ventilat|duct|exhaust|chiller|rtu)/i,
+  elec:/(electric|solar|\bev\b|lighting|generator|battery|elevator|fire alarm|service)/i,
+  plumb:/(plumb|bath|kitchen|laundry|sprinkler|\bwater\b|sewer|\bgas\b|fixture|restaurant|pool)/i,
+  roof:/(\broofs?\b|rooftop|solar|truss|shingle|tile)/i,
+  windows:/(window|storefront|fa[cç]ade|glass|glazing|\bdoors?\b|impact|shutter|curtain wall)/i,
+  paint:/(stucco|paint|finish|interior|renovat|remodel|exterior|partition|ceiling)/i
+};
+function sentences(t){return (t.match(/[^.!?]+(?:\.\d+[^.!?]*)*[.!?]*(\s|$)/g)||[]).map(x=>x.trim()).filter(x=>x.length>8)}
+function evidence(j,k){const re=KEYS[k];return sentences([j.desc,...j.scope].filter(Boolean).join('. ')).filter(x=>re.test(x)).slice(0,3)}
+const TYPICAL=/(usually|likely|typical|common|est\.|often|plan for)/;
+
+function tradeNeeds(j){
+  const d=(j.desc+' '+j.scope.join(' ')+' '+j.use).toLowerCase(), has=re=>re.test(d), n=fmtN;
+  const st=Math.max(1,j.stories||1), isNew=j.kind.k==='new', multi=j.units>=4, tall=st>=4&&!j.house, house=j.house;
+  const foot=j.sqft?Math.round(j.sqft/st):0, size=j.sqft?`${n(j.sqft)} sq ft`:'size not stated';
+  const what=house?`a ${st}-story house`:multi?`a ${st}-story, ${j.units}-unit building`:j.use?`${j.stories?'a '+st+'-story ':''}${j.use.toLowerCase()}`:'the building';
+  const on=t=>{const s=j.subs.find(x=>x[0]===t);return s?`${s[1]} already holds the ${t.toLowerCase().replace(/ \(hvac\)/,'')} permit${s[2]?', '+s[2]:''}.`:null};
+  const out={};
+  out.gc=[ isNew?`New construction of ${what}${j.sqft?', '+size:''}.`:`${j.kind.t}: ${what} (${size}).`,
+    j.gc?`${j.gc[1]} is the contractor on the permit${j.gc[2]?', '+j.gc[2]:''}.`:'No contractor is named yet.',
+    j.stage<CFG.issuedAt?'The permit is still in review: the owner may not have bought out the trades.':'Permit issued: the contractor is buying out the trades now.',
+    tall?'4+ floors usually means an elevator, sprinklers and a fire-rated stair core.':null ];
+  out.frame=[ isNew&&house?(FL?'Florida houses are mostly concrete block with wood roof trusses: roof framing, interior partitions and blocking.':'Wood-frame house: walls, floor and roof framing, sheathing and blocking.'):isNew&&j.units>=4&&!tall?'Multifamily of this size is usually wood frame: walls, floors, roof trusses and sheathing.':isNew?'Usually a concrete or steel frame: metal-stud partitions, blocking and backing.':`${j.kind.t}: new partitions, soffits, blocking and backing.` ];
+  out.concrete=[ isNew?(foot?`Foundation and slab under a footprint of roughly ${n(foot)} sq ft${FL?', plus block walls and tie beams':''}.`:FL?'Foundation, slab, block walls and tie beams.':'Footings and slab; footprint not stated.'):'Plan for limited concrete, mostly pads, openings and slab patching.',
+    has(/pile|caisson/)?'Piles or caissons are mentioned.':null,
+    has(/garage|parking|pool/)?'A garage, parking or pool is mentioned.':null ];
+  out.site=[ isNew?(FL?'Clearing, fill, drainage and utility connections.':'Clearing, grading, erosion control and utility connections.'):'Little or no site work expected.',
+    has(/demoli/)?'Demolition is part of the job.':null ];
+  out.hvac=[ on('Mechanical (HVAC)'),
+    multi?`${j.units} units: usually a split system or heat pump per unit, plus corridors and common areas.`:house?(FL?'Whole-house cooling and dehumidification.':'Whole-house heat pump or furnace and AC.'):`Heating, cooling and ventilation for ${j.sqft?n(j.sqft)+' sq ft of ':''}space${FL?'; Florida loads are cooling-driven':''}.` ];
+  out.elec=[ on('Electrical'),
+    multi?`New service with ${j.units} unit meters plus a house panel.`:house?'Residential service, likely 200A or more.':`Service and distribution for ${j.sqft?n(j.sqft)+' sq ft':'the space'}.`,
+    has(/generator|solar|\bev\b|battery/)?'A generator, solar, EV charging or batteries are mentioned.':null ];
+  out.plumb=[ on('Plumbing'),
+    multi?`${j.units} kitchens and roughly ${Math.round(j.units*1.3)} bathrooms (est.), plus laundry.`:house?'Full house plumbing: kitchen, baths, laundry.':'Restrooms and fixtures for the space.',
+    on('Fire protection'), multi||tall||has(/sprinkler/)?'A sprinkler system is likely required.':null ];
+  out.roof=[ isNew?(foot?`Roughly ${n(foot)} sq ft of roof (about the footprint)${FL?', built to the Florida wind code':''}.`:FL?'New roof built to the Florida wind code.':'New roof; area not stated.'):(has(/roof/)?'Roof work is mentioned.':'No roof work stated.') ];
+  out.windows=[ FL&&(isNew||has(/window|door|impact|storefront|glass/))?'Impact-rated windows and doors (or shutters) are required in this wind zone.':multi?`Windows for ${j.units} units.`:house&&isNew?'Full window and exterior door package.':has(/window|door|storefront|glass/)?'Window, door or storefront work is mentioned.':'Exterior openings not stated.',
+    has(/storefront|retail|restaurant|commercial/)?'Storefront glazing at street level.':null ];
+  out.paint=[ isNew?(FL?'Exterior stucco coatings, plus interior drywall: prime, two finish coats, touch-up.':'New drywall: prime, two finish coats, and touch-up at turnover.'):'Patch, prep and repaint after demo and new partitions.' ];
+  for(const k in out) out[k]=out[k].filter(Boolean);
+  return out;
+}
+
+function emailOwner(j){
+  const scope=[j.sqft?`${fmtN(j.sqft)} sq ft`:'', j.units>1?`${j.units} units`:'', j.stories>1?`${j.stories} floors`:''].filter(Boolean).join(', ');
+  return `Subject: ${j.title}: ${tdo()} pricing
+
+Hi [name],
+
+I saw the ${j.kind.t.toLowerCase()} permit${j.stage<CFG.issuedAt?' application':''} for ${j.addr} (${CFG.agency} ${j.id}${scope?', '+scope:''}).
+
+From the permit, the ${isGC()?'job':tlabel()+' side'} looks like: ${sideOf(j).map(x=>x.replace(/\.$/,'')).join('; ').replace(/^./,c=>c.toLowerCase())}.
+
+We do ${TS().need} on projects like this around ${CFG.short||CFG.city}, including [two local jobs]. By our rough math the ${isGC()?'construction cost':tlabel()+' package'} here is in the ${fmt$(j.tv*0.8)} to ${fmt$(j.tv*1.2)} range.
+
+${j.gc?`I see ${j.gc[1]} is on the permit. If they're still buying out the trades, I'm happy to send our number to them directly.`:'Can we get on the bid list?'} I'll call [Thursday] in case that's easier.
+
+[Your name]
+[Company] · [Phone]`;
+}
+function emailGC(j){
+  return `Subject: ${j.title}: ${tdo()} sub
+
+Hi [name],
+
+I saw ${j.gc[1]} is the contractor on the permit for ${j.addr} (${CFG.agency} ${j.id}). We're a ${isGC()?'[general contractor]':`[${tlabel()}] contractor`} working around ${CFG.short||CFG.city}.
+
+Are you still taking ${tdo()} numbers on this one? We can turn a price around in [3 days] from the drawings.
+
+Thanks,
+[Your name]
+[Company] · [Phone]`;
+}
+
+const $ = s=>document.querySelector(s);
+function save(){try{localStorage.setItem(CFG.key+'-assume',JSON.stringify(A))}catch(e){}}
+function tradebar(){ CC.tradePicker($('#tradebar'), TRADES, A.trades, t=>{A.trades=t;save();refresh();CC.saveTrades(t);}); }
+function areabar(){
+  const bar=$('#borobar');
+  bar.classList.toggle('hide', AREAS.length<2);
+  if(AREAS.length<=6){
+    bar.innerHTML='<span class="lbl">'+AREA_LBL+'</span>'+[''].concat(AREAS).map(b=>`<button class="tbtn ${b===A.area?'on':''}" data-b="${esc(b)}" aria-pressed="${b===A.area}">${esc(b?b.replace(/^District (\d+)$/,'D$1').replace(/^District ([A-Z])$/,'$1'):'All')}</button>`).join('');
+    bar.querySelectorAll('.tbtn').forEach(b=>b.onclick=()=>{A.area=b.dataset.b;save();areabar();refresh()});
+  } else {
+    bar.innerHTML=`<label class="lbl" for="area-sel">${AREA_LBL}</label><span class="ctl" style="--r:20px;--gap:8px"><select id="area-sel">${[''].concat(AREAS).map(a=>`<option value="${esc(a)}" ${a===A.area?'selected':''}>${esc(a||`All ${AREAS.length} ${CFG.areaWord}s`)}</option>`).join('')}</select></span>`;
+    $('#area-sel').onchange=e=>{A.area=e.target.value;save();refresh()};
+  }
+}
+const callJobs = () => jobs.filter(j=>j.c4);
+const stageLabel = () => A.stage==='pre'?STAGES[0].toLowerCase():A.stage==='permit'?'with a permit issued':'not yet complete';
+function ticker(){
+  const stale=daysAgo(PULLED);
+  $('#ticker').innerHTML=`Pulled ${fdate(PULLED)}${stale>3?` <b class="warn">(${stale} days ago; the daily update is behind)</b>`:''} · <b>${fmtN(jobs.length)}</b> permits read ·${PREV?` <b>${callJobs().filter(j=>j.fresh).length}</b> on the list since your last visit (${fdate(PREV)}) ·`:''} <b>${callJobs().length}</b> on the call list (${esc(A.area||ALLA())}, last ${A.days} days) · ${TS().n} at ${Math.round(TS().s*100)}% of cost`;
+}
+const sum=(l,k)=>l.reduce((a,j)=>a+(j[k]||0),0);
+function home(){
+  const scope=jobs.filter(j=>(!A.area||j.dist===A.area)&&j.inWin);
+  const c=callJobs();
+  $('#h-big').textContent=fmt$(sum(c,'value'));
+  const early=c.filter(j=>j.stage<CFG.issuedAt), phones=c.filter(hasPhone);
+  const PHONES = jobs.some(hasPhone);  // cities that publish no phone numbers skip the phone count
+  $('#h-lede').innerHTML=`<b>${fmtN(scope.length)}</b> permits of ${fmt$(SRC.minCost)} or more ${CFG.early?'were filed':'were issued'} in ${esc(A.area||ALLA())} in the last ${A.days} days. <b>${c.length}</b> are private, local-builder size and ${stageLabel()}. That's about <b>${fmt$(sum(c,'tv'))}</b> of ${esc(tdo())} work${PHONES?`, and <b>${phones.length}</b> of them come with a phone number`:''}${CFG.early?`; <b>${early.length}</b> are still in review`:''}.`;
+  const s1=scope.filter(j=>j.c1),s2=scope.filter(j=>j.c2),s3=scope.filter(j=>j.c3);
+  const steps=[[CFG.early?'Filed':'Issued',`Permits, last ${A.days} days`,scope],['Cut 1','Private owner, still active',s1],['Cut 2',`A real job: ${fmt$(SRC.minCost)}+ value or 5+ units`,s2],['Cut 3','Local-builder size: under $50M',s3],['Call list',A.stage==='open'?'Not yet complete':A.stage==='pre'?STAGES[0]:'Permit issued',c]];
+  $('#funnel').innerHTML=`<div class="pad" style="padding-bottom:4px"><h3 style="margin:2px 0 8px">From every permit to the first call</h3></div>`+
+    steps.map((s,i)=>`<div class="step ${i>=4?'hot':''}"><div class="k">${s[0]}</div><div class="n">${fmtN(s[2].length)}</div><div class="t">${s[1]}</div><div class="m">${fmt$(sum(s[2],'value'))} est. value · ${fmt$(sum(s[2],'tv'))} ${esc(tdo())}<div class="bar"><span style="width:${(scope.length?s[2].length/scope.length*100:0).toFixed(1)}%"></span></div></div></div>`).join('');
+  const ds={};c.forEach(j=>{ds[j.dist]=(ds[j.dist]||0)+1});
+  const topD=Object.entries(ds).sort((a,b)=>b[1]-a[1])[0];
+  $('#tiles').innerHTML=[
+    PHONES?['With a phone number',phones.length,'call-list jobs with a number to call']:['With a named contact',c.filter(j=>j.contacts.length).length,'call-list jobs naming who to reach'],
+    [CFG.early?'Still in review':'New construction',CFG.early?early.length:c.filter(j=>j.kind.k==='new').length,CFG.early?'call-list jobs with no permit issued yet':'ground-up projects on the call list'],
+    ['Commercial',c.filter(j=>!j.res).length,'call-list jobs that aren\'t houses'],
+    ['Busiest district',topD?topD[1]:0,topD?esc(topD[0])+' jobs on the list':'']
+  ].map(t=>`<div class="panel tile"><div class="eyebrow">${t[0]}</div><div class="v">${t[1]}</div><div class="s">${t[2]}</div></div>`).join('');
+  const top=c.slice().sort((a,b)=>b.score-a.score).slice(0,8);
+  $('#top5').innerHTML=head(true)+top.map((j,i)=>row(j,i+1)).join('');
+  bind('#top5'); drawMap();
+}
+function head(rank){return `<thead><tr>${rank?'<th>#</th>':''}<th>Date</th><th>Project</th><th>Type and stage</th><th class="num">Sq ft</th><th class="num">Units</th><th class="num">Est. ${esc(tcol())}</th><th class="num">Score</th></tr></thead>`}
+function row(j,rank){
+  const who=j.owner?j.owner[1]:j.gc?'GC '+j.gc[1]:j.contacts.length?j.contacts[0][1]:'';
+  const sub=[j.title!==j.addr?j.addr:'', j.city||j.dist, who, j.owner&&j.gc?'GC '+j.gc[1]:''].filter(Boolean).join(' · ');
+  const d=j.desc||j.scope.join(', ')||(j.use!=='Commercial'?j.use:'');
+  return `<tr class="row" data-id="${esc(j.id)}">${rank!==undefined?`<td class="rank">${rank}</td>`:''}<td class="num" style="text-align:left;white-space:nowrap">${fdate(j.date)}<div class="sub">${ago(j)}</div></td><td><div class="addr">${esc(j.title)}${newPill(j)}${gcPill(j)}</div><div class="sub">${esc(sub)}</div><div class="sub" style="max-width:52ch;margin-top:2px">${esc(d.length>150?d.slice(0,150).replace(/\s+\S*$/,'')+'…':d)}</div></td><td>${kindPill(j)}<div style="margin-top:4px">${stagePill(j)}</div></td><td class="num">${j.sqft?fmtN(j.sqft):'·'}</td><td class="num">${j.units>1?j.units:'·'}</td><td class="num">${fmt$(j.tv)}</td><td class="num">${j.score||'·'}</td></tr>`;
+}
+function bind(sel){document.querySelectorAll(sel+' tr.row').forEach(tr=>{tr.tabIndex=0;tr.setAttribute('aria-label','Open '+(tr.querySelector('.addr')||tr).textContent.trim().slice(0,90));tr.onclick=()=>{location.hash='job-'+tr.dataset.id};tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tr.onclick()}}})}
+function assumeControls(){
+  $('#assume1').innerHTML=`<div class="ctl"><label for="a-days">${CFG.early?'Filed':'Issued'} within</label><select id="a-days">${WINDOWS.map(d=>`<option value="${d}" ${d===A.days?'selected':''}>Last ${d} days</option>`).join('')}</select></div>
+  <div class="ctl"><label for="a-stage">Stage</label><select id="a-stage"><option value="open">Any open job</option><option value="pre">${esc(STAGES[0])}${CFG.early?' (earliest)':''}</option><option value="permit">${CFG.early?'Permit issued':'Under inspection'}</option></select></div>
+  <div class="ctl"><label for="a-res">Show</label><select id="a-res"><option value="all">Commercial and homes</option><option value="com">Commercial only</option><option value="res">Homes only</option></select></div>
+  ${PREV?`<div class="ctl"><label for="a-fresh">Show</label><select id="a-fresh"><option value="">Whole list</option><option value="1">Since last visit only</option></select></div>`:''}
+  <button class="btn ghost" id="sheetbtn" style="margin-left:auto">Copy contact sheet (CSV)</button>`;
+  $('#a-stage').value=A.stage; $('#a-res').value=A.res;
+  $('#sheetbtn').onclick=async()=>{const c=callJobs().sort((a,b)=>b.score-a.score);try{await navigator.clipboard.writeText(sheet(c));$('#sheetbtn').textContent='Copied '+c.length+' rows'}catch(e){$('#sheetbtn').textContent='Copy blocked by browser'}};
+  $('#a-days').onchange=e=>{A.days=+e.target.value;save();refresh()};
+  if($('#a-fresh')){$('#a-fresh').value=freshOnly?'1':'';$('#a-fresh').onchange=e=>{freshOnly=!!e.target.value;callShown=PAGE;callList()};}
+  $('#a-stage').onchange=e=>{A.stage=e.target.value;save();refresh()};
+  $('#a-res').onchange=e=>{A.res=e.target.value;save();refresh()};
+}
+const PAGE=150;
+let callShown=PAGE, allShown=PAGE, freshOnly=false;
+function more(id,shown,total){return total>shown?`<div class="pad" style="text-align:center"><button class="btn ghost" id="${id}">Show ${Math.min(PAGE,total-shown)} more (${fmtN(total-shown)} hidden)</button></div>`:''}
+function callList(){
+  const c=callJobs().filter(j=>!freshOnly||j.fresh).sort((a,b)=>b.score-a.score);
+  $('#call-count').textContent=`${c.length} projects · ${fmt$(sum(c,'tv'))} of ${tdo()} work · sorted by score`;
+  $('#calltable').innerHTML=head(true)+'<tbody>'+c.slice(0,callShown).map((j,i)=>row(j,i+1)).join('')+'</tbody>';
+  $('#callmore').innerHTML=more('callmorebtn',callShown,c.length);
+  if($('#callmorebtn')) $('#callmorebtn').onclick=()=>{callShown+=PAGE;callList()};
+  bind('#calltable');
+}
+let sortK='age',sortDir=1;
+const sortVal={kind:j=>j.kind.t+j.stage,name:j=>j.title};
+function allJobs(){
+  const q=$('#f-q').value.toLowerCase(),b=$('#f-b').value,s=$('#f-s').value,st=$('#f-st').value,c=$('#f-c').value;
+  let list=jobs.filter(j=>(!b||j.dist===b)&&(!s||j.kind.t===s)&&(st===''||j.stage===+st)&&(!c||j.c4)&&(!q||[j.title,j.addr,j.id,j.city,j.desc,j.use,...j.contacts.map(x=>x[1]),...j.subs.map(x=>x[1])].join(' ').toLowerCase().includes(q)));
+  const val=sortVal[sortK]||(j=>j[sortK]);
+  list.sort((x,y)=>{const a=val(x),bb=val(y);return (a>bb?1:a<bb?-1:0)*sortDir});
+  $('#f-count').textContent=fmtN(list.length)+' permits';
+  const cols=[['age','Date'],['name','Project'],['kind','Type and stage'],['sqft','Sq ft','num'],['units','Units','num'],['tv','Est. '+tcol(),'num'],['score','Score','num']];
+  $('#alltable').innerHTML='<thead><tr>'+cols.map(k=>`<th class="${k[2]||''}" data-k="${k[0]}">${esc(k[1])}${sortK===k[0]?(sortDir>0?' ↑':' ↓'):''}</th>`).join('')+'</tr></thead><tbody>'+list.slice(0,allShown).map(j=>row(j)).join('')+'</tbody>';
+  $('#allmore').innerHTML=more('allmorebtn',allShown,list.length);
+  if($('#allmorebtn')) $('#allmorebtn').onclick=()=>{allShown+=PAGE;allJobs()};
+  document.querySelectorAll('#alltable th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=(k==='name'||k==='age'||k==='kind')?1:-1}allJobs()});
+  bind('#alltable');
+}
+function people(){
+  const c=callJobs();
+  const group=role=>{const g=new Map();c.forEach(j=>{new Set(j.contacts.filter(x=>x[0]===role).map(x=>x[1])).forEach(k=>{const p=j.contacts.find(x=>x[1]===k);const e=g.get(k)||{name:k,role:role+(p[2]?' · '+p[2]:''),jobs:[]};e.jobs.push(j);g.set(k,e)})});return [...g.values()].filter(e=>e.jobs.length>1).sort((a,b)=>b.jobs.length-a.jobs.length||sum(b.jobs,'tv')-sum(a.jobs,'tv')).slice(0,40)};
+  const table=(rows,label)=>'<thead><tr><th>'+label+'</th><th class="num">Jobs on list</th><th class="num">Est. '+esc(tcol())+'</th><th>Projects</th></tr></thead><tbody>'+(rows.map(e=>`<tr><td class="addr">${esc(e.name)}<div class="sub">${esc(e.role)}</div><a class="sub" href="${esc(gsearch(e.name+' '+CFG.city))}" target="_blank" rel="noopener">Look up ↗</a></td><td class="num">${e.jobs.length}</td><td class="num">${fmt$(sum(e.jobs,'tv'))}</td><td>${e.jobs.slice(0,12).map(j=>`<a class="chip" href="#job-${esc(j.id)}">${esc(j.title)}</a>`).join('')}${e.jobs.length>12?`<span class="sub"> +${e.jobs.length-12} more</span>`:''}</td></tr>`).join('')||'<tr><td colspan="4" class="sub">Nobody has more than one job on the current call list. Widen the window.</td></tr>')+'</tbody>';
+  $('#ownertable').innerHTML=table(group('Owner'),'Owner or developer');
+  if(CFG.proRole) $('#protable').innerHTML=table(group(CFG.proRole),CFG.proRole);
+  else $('#protable').closest('.panel').classList.add('hide');
+  $('#gctable').innerHTML=table(group('Contractor'),'Contractor');
+}
+function shareTable(){
+  $('#sharetable').innerHTML='<thead><tr><th>Trade</th><th class="num">Share of cost</th><th>What it covers</th></tr></thead><tbody>'+Object.values(TRADES).map(t=>`<tr><td>${t.n}</td><td class="num">${Math.round(t.s*100)}%</td><td>${esc(t.need)}</td></tr>`).join('')+'</tbody>';
+  $('#how-pull').textContent=`This page holds ${fmtN(jobs.length)} permits ${CFG.early?'filed':'issued'} ${fdate(SINCE)} to ${fdate(PULLED)} with an estimated value of ${fmt$(SRC.minCost)} or more: ${fmtN(jobs.filter(hasPhone).length)} of them with a contractor phone number.`;
+}
+function jobView(id){
+  const j=byId.get(id);
+  if(!j){$('#v-job').innerHTML='<section><h2>Project not found</h2><p><a href="#jobs">Back to all permits</a></p></section>';return}
+  const why=j.stage<0?`The application is ${j.status.toLowerCase()}.`:j.pub?'Public owner: goes to public bid.':!j.c2?'Under '+fmt$(SRC.minCost)+'.':!j.c3?'Over $50M: a major-GC job.':!j.inWin?`${j.age} days ago, outside the last ${A.days} days.`:j.stage>=DONE?'Already complete.':A.area&&j.dist!==A.area?'Outside the selected district.':A.res!=='all'?'Filtered out by the commercial / homes setting.':'Filtered out by the stage setting.';
+  const same=j.owner?jobs.filter(x=>x!==j&&x.owner&&x.owner[1]===j.owner[1]).slice(0,10):[];
+  const dates=STAGES.map((_,i)=>CFG.early&&i===0?j.applied:i===CFG.issuedAt?j.issued:'');  // filed date on the first stage, issue date on the permit stage
+  const steps=STAGES.map((s,i)=>`<div class="${i<=j.stage?'on':''}">${s}${dates[i]?' · '+fdate(dates[i]):''}</div>`).join('');
+  const N=tradeNeeds(j), keys=[...A.trades,...Object.keys(TRADES).filter(k=>!A.trades.includes(k))];
+  const taken=takenBy(j);
+  const people=[...j.contacts, ...j.subs.map(s=>[s[0]+' contractor', s[1], s[2], 'Holds the '+s[0].toLowerCase().replace(/ \(hvac\)/,'')+' permit on this project'])];
+  $('#v-job').innerHTML=`<section>
+    <div class="crumb"><a href="#call-list">Call list</a> / ${esc(j.dist)} / ${esc(j.id)}</div>
+    <div class="job-hero"><div><h2>${esc(j.title)}</h2><div class="sub" style="margin:-4px 0 8px">${j.title!==j.addr?esc(j.addr)+' · ':''}${esc(j.city?j.city+' · ':'')}${esc(j.dist)} · <b style="color:var(--ink)">${CFG.early?'Filed':'Issued'} ${fdate(j.date)}</b> (${ago(j)})${newPill(j)}</div><div>${kindPill(j)} ${stagePill(j)} ${j.c4?`<span class="chip">Call list · score ${j.score}</span>`:`<span class="chip">Not on the call list. ${esc(why)}</span>`}</div></div>
+    <div style="text-align:right"><div class="eyebrow">Est. ${esc(tcol())}</div><div class="big">${fmt$(j.tv)}</div><div class="sub">of ${fmt$(j.value)} estimated value on the permit</div></div></div>
+  </section>
+  ${taken.length?`<div class="panel pad" style="margin-bottom:20px;border-color:var(--bad)"><h3 style="margin:0 0 4px">Your trade's permit is already pulled</h3><p class="note" style="margin:0">${taken.map(s=>`${esc(s[1])} holds the ${esc(s[0].toLowerCase())} permit${s[2]?', '+esc(s[2]):''}.`).join(' ')} That contractor is likely on the job; this one is better for supplying them.</p></div>`:''}
+  <div class="panel pad" style="margin-bottom:20px">
+    <h3>Where it stands</h3>
+    <div class="steps">${steps}</div>
+    <p class="note" style="margin:0">Status: <b style="color:var(--ink)">${esc(j.status)}</b>.${j.applied&&j.issued?` Applied ${fdate(j.applied)}, issued ${fdate(j.issued)} (${daysAgo(j.applied)-daysAgo(j.issued)} days in review).`:''}</p>
+  </div>
+  <div class="grid2">
+    <div class="panel pad">
+      <h3>What the permit says</h3>
+      <dl class="facts">
+        <dt>Permit</dt><dd>${esc(j.id)}${j.master?` <span class="sub">master permit ${esc(j.master)}</span>`:''}${j.permits>1?` <span class="sub">and ${j.permits-1} more under it</span>`:''}</dd>
+        <dt>Type</dt><dd>${esc(j.kind.t)} <span class="sub">${j.res?'Residential':'Commercial'}</span></dd>
+        ${j.use?`<dt>Use</dt><dd>${esc(j.use)}</dd>`:''}
+        ${j.desc?`<dt>Description (as filed)</dt><dd>${esc(j.desc)}</dd>`:''}
+        ${j.scope.length?`<dt>Scope on the permit</dt><dd>${j.scope.map(esc).join('<br>')}</dd>`:''}
+        <dt>Estimated value</dt><dd>$${fmtN(j.cost)}</dd>
+        <dt>Floor area</dt><dd>${j.sqft?fmtN(j.sqft)+' sq ft':'Not stated'}</dd>
+        ${j.stories?`<dt>Floors</dt><dd>${j.stories}</dd>`:''}
+        ${j.units>1?`<dt>Units</dt><dd>${j.units}</dd>`:''}
+      </dl>
+    </div>
+    <div style="display:grid;gap:20px">
+      <div class="panel pad"><h3>Every trade on this job</h3><table class="mini"><tbody>${Object.entries(TRADES).map(([k,t])=>`<tr${A.trades.includes(k)?' style="color:var(--accent)"':''}><td>${t.n}</td><td class="num">${fmt$(tradeValue(j,k))}</td></tr>`).join('')}</tbody></table><p class="note">Rule-of-thumb shares${FL?' for Florida construction':''} of the estimated value on the permit, which is often stated low.</p></div>
+      ${same.length?`<div class="panel pad"><h3>Same owner, other jobs</h3>${same.map(s=>`<a class="chip" href="#job-${esc(s.id)}">${esc(s.title)}</a>`).join('')}<p class="note">One relationship, several jobs.</p></div>`:''}
+    </div>
+  </div>
+  <section style="padding-bottom:0"><div class="panel pad" style="border-color:var(--accent)">
+    <h3>Who's on the project</h3>
+    <div class="cards">${people.map(c=>`<a class="card" href="${esc(gsearch(c[1]+' '+CFG.city))}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span>${esc(c[0])}</span><b>${esc(c[1])} ↗</b>${c[2]?`<span style="display:block;margin-top:6px;color:var(--ink);font-family:var(--mono);font-size:var(--t-s)">${esc(c[2])}</span>`:''}${c[3]?`<span>${esc(c[3])}</span>`:''}</a>`).join('')||'<p class="note">No names on the permit.</p>'}</div>
+    <p class="note">${esc(CFG.contactsNote)}</p>
+  </div></section>
+  <section style="padding-bottom:0"><div class="panel pad">
+    <h3>What they need from each trade</h3>
+    <p class="note" style="margin-top:-4px">Each card quotes the permit where it mentions the trade, then what the numbers mean. Your trade is first.</p>
+    <div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${keys.map(k=>{const E=evidence(j,k);return `<div class="card" style="${A.trades.includes(k)?'border-color:var(--accent)':''}"><b style="display:flex;justify-content:space-between;gap:8px"><span${A.trades.includes(k)?' style="color:var(--accent)"':''}>${TRADES[k].n}</span><span class="sub" style="font-family:var(--mono)">~${fmt$(tradeValue(j,k))}</span></b>${E.length?`<div style="margin:8px 0 6px;font-size:var(--t-s)"><div class="eyebrow" style="margin-bottom:4px">The permit says</div>${E.map(e=>`<div style="border-left:2px solid var(--accent);padding:2px 0 2px 8px;margin-bottom:6px;color:var(--ink)">&ldquo;${esc(e)}&rdquo;</div>`).join('')}</div>`:`<div class="sub" style="margin:8px 0 6px;font-size:var(--t-s)">The permit doesn't mention this trade directly.</div>`}<div class="eyebrow" style="margin:8px 0 2px">What that means for you</div><ul style="margin:4px 0 0;padding-left:18px;font-size:var(--t-s);color:var(--mute)">${N[k].map(x=>`<li style="margin-bottom:4px">${esc(x)}${TYPICAL.test(x)?' <span class="chip" style="font-size:var(--t-s)">typical, not stated</span>':''}</li>`).join('')}</ul></div>`}).join('')}</div>
+  </div></section>
+  <section>
+    <div class="panel pad">
+      <h3>Open the records</h3>
+      <div class="cards">${linksOf(j).map(l=>`<a class="card" href="${esc(l.u)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;${l.hot?'border-color:var(--accent)':''}"><b>${esc(l.t)} ↗</b><span>${esc(l.s)}</span></a>`).join('')}</div>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="panel pad">
+      <div class="row-actions" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">Touch 1 · the owner${j.owner?', '+esc(j.owner[1]):''}</h3><button class="btn" id="copy1">Copy email</button></div>
+      <div class="email">${esc(emailOwner(j))}</div>
+      <p class="note">Fill in the bracketed parts first.${j.owner&&j.owner[3]&&/Mailing/.test(j.owner[3])?' '+esc(j.owner[3])+' — a letter there reaches the owner.':''}</p>
+    </div>
+  </section>
+  ${j.gc?`<section style="padding-top:0">
+    <div class="panel pad">
+      <div class="row-actions" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">Touch 2 · the contractor, ${esc(j.gc[1])}${j.gc[2]?' <span class="sub" style="font-family:var(--mono)">'+esc(j.gc[2])+'</span>':''}</h3><button class="btn" id="copy2">Copy email</button></div>
+      <div class="email">${esc(emailGC(j))}</div>
+    </div>
+  </section>`:''}`;
+  const cp=(sel,fn)=>{if(!$(sel))return;$(sel).onclick=async()=>{try{await navigator.clipboard.writeText(fn(j));$(sel).textContent='Copied'}catch(e){$(sel).textContent='Select and copy the text'}}};
+  cp('#copy1',emailOwner); cp('#copy2',emailGC);
+  window.scrollTo(0,0);
+}
+
+let MAP=null, MAPAREA=null;
+function drawMap(){
+  const box=$('#map'); if(!box||box.offsetParent===null||!window.CCMap) return;
+  if(!MAP) MAP=new CCMap(box,{shapes:window.CC_SHAPES||{}, mine:D.areas, hint:$('#map-hint'), unit:'district', onOpen:id=>{location.hash='job-'+id}});
+  MAP.setItems(jobs.filter(j=>j.lat&&j.lng&&j.inWin&&j.c3&&(!A.area||j.dist===A.area)).map(j=>({id:j.id, lat:j.lat, lng:j.lng, v:j.tv, hot:!!j.c4,
+    title:j.title, sub:`${j.city||j.dist} · ${j.kind.t} · ${ago(j)}`,
+    val:`${fmt$(j.tv)} est. ${tcol()}${j.c4?'':' · not on your call list'}`})));
+  if(A.area!==MAPAREA){ MAPAREA=A.area; A.area ? MAP.fitArea(A.area) : MAP.fitMine(); }
+}
+
+function refresh(){compute();callShown=PAGE;allShown=PAGE;ticker();route()}
+function route(){
+  const h=(location.hash||'#home').slice(1);
+  const v=h.startsWith('job-')?'job':(['home','call-list','jobs','people','how'].includes(h)?h:'home');
+  document.querySelectorAll('.view').forEach(e=>e.classList.add('hide'));
+  $('#v-'+v).classList.remove('hide');
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  if(v==='home')home();if(v==='call-list')callList();if(v==='jobs')allJobs();if(v==='people')people();if(v==='how')shareTable();if(v==='job')jobView(decodeURIComponent(h.slice(4)));
+}
+function init(){
+  AREAS.forEach(b=>$('#f-b').insertAdjacentHTML('beforeend',`<option>${esc(b)}</option>`));
+  [...new Set(jobs.map(j=>j.kind.t))].sort().forEach(t=>$('#f-s').insertAdjacentHTML('beforeend',`<option>${esc(t)}</option>`));
+  STAGES.forEach((s,i)=>$('#f-st').insertAdjacentHTML('beforeend',`<option value="${i}">${esc(s)}</option>`));
+  ['#f-q','#f-b','#f-s','#f-st','#f-c'].forEach(s=>$(s).addEventListener('input',()=>{allShown=PAGE;allJobs()}));
+  tradebar();areabar();assumeControls();
+  window.addEventListener('resize',()=>{if(!$('#v-home').classList.contains('hide'))drawMap()});
+  window.addEventListener('hashchange',route);
+  refresh();
+}
+init();
+
+});
+</script>
+</body>
+</html>

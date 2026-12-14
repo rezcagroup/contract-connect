@@ -1,6 +1,6 @@
-"""Upload the Westchester, NYC and Austin data to Supabase, where signed-in users can read only the areas they picked.
+"""Upload every region's data (NYC, Austin, San Francisco, Chicago, Nashville, Los Angeles, Seattle, Miami-Dade, Orlando, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge, Denver, Fort Worth, Louisville, Westchester) to Supabase, where signed-in users can read only the areas they picked.
 
-Run after pull_westchester.py / pull_nyc.py / pull_austin.py:  python3 push_supabase.py
+Run after pull_westchester.py / pull_nyc.py / pull_austin.py / pull_sf.py / pull_chicago.py / pull_nashville.py / pull_la.py / pull_seattle.py / pull_miami.py / pull_orlando.py / pull_raleigh.py / pull_sanantonio.py / pull_lasvegas.py / pull_boston.py / pull_mesa.py / pull_neworleans.py / pull_pittsburgh.py / pull_cincinnati.py / pull_batonrouge.py / pull_denver.py / pull_fortworth.py / pull_louisville.py:  python3 push_supabase.py
 Regions listed in "hidden_regions" in site_config.json are skipped: their rows already in Supabase are left as they are.
 Needs two environment variables (in GitHub they are repository secrets):
   SUPABASE_URL         e.g. https://abcd1234.supabase.co
@@ -9,9 +9,9 @@ Without them it prints a note and exits without error, so the rest of the daily 
 
 Tables (see supabase/schema.sql):
   projects   one row per referral / filing / project: region, id, area ('wc:<town>', 'nyc:<borough>' or
-             'atx:District <n>'), payload
+             'atx:District <n>', 'sf:District <n>', 'chi:<community area>', 'nash:District <n>', 'la:District <n>', 'sea:District <n>', 'mia:District <n>', 'orl:District <n>', 'ral:<planning area>', 'sa:District <n>', 'lv:Ward <n>', 'mesa:District <n>', 'nola:District <letter>', 'pgh:District <n>', 'cin:<neighborhood>', 'btr:District <n>', 'den:District <n>', 'ftw:District <n> or Not yet mapped', 'lou:District <n>', 'bos:<neighborhood>'), payload
   area_info  town contacts, keyed by area
-  meta       NYC and Austin pull info, and the list of areas with project counts for the area picker
+  meta       each region's pull info (all but Westchester), and the list of areas with project counts for the area picker
 Each run stamps its rows with a run id, then deletes rows of that region left over from older runs.
 """
 import json, os, sys, time, urllib.request, urllib.error, urllib.parse
@@ -101,20 +101,22 @@ def nyc():
     return counts
 
 
-def austin():
-    src = load("austin.json", {})
+def districts(region, file, label, key="dist"):
+    """Austin, San Francisco and Chicago: one row per project, keyed by its district or community area (row[key]);
+    pull info goes to meta under the region."""
+    src = load(file, {})
     rows = src.get("rows", [])
     if not rows:
-        print("Austin: no rows in data/austin.json, skipped")
+        print(f"{label}: no rows in data/{file}, skipped")
         return {}
-    projects = [{"region": "atx", "id": r["id"], "area": "atx:" + r["dist"], "payload": r, "run": RUN} for r in rows]
+    projects = [{"region": region, "id": r["id"], "area": region + ":" + r[key], "payload": r, "run": RUN} for r in rows]
     upsert("projects", projects, "region,id")
-    api("DELETE", f"projects?region=eq.atx&run=neq.{RUN}")
-    upsert("meta", [{"key": "atx", "payload": {k: v for k, v in src.items() if k != "rows"}}], "key")
+    api("DELETE", f"projects?region=eq.{region}&run=neq.{RUN}")
+    upsert("meta", [{"key": region, "payload": {k: v for k, v in src.items() if k != "rows"}}], "key")
     counts = {}
     for r in rows:
-        counts[r["dist"]] = counts.get(r["dist"], 0) + 1
-    print(f"Austin: {len(projects)} projects in {len(counts)} council districts")
+        counts[r[key]] = counts.get(r[key], 0) + 1
+    print(f"{label}: {len(projects)} projects in {len(counts)} areas")
     return counts
 
 
@@ -124,7 +126,26 @@ def main():
         return
     _, wc_counts = westchester() if "wc" not in HIDDEN else ([], {})
     nyc_counts = nyc() if "nyc" not in HIDDEN else {}
-    atx_counts = austin() if "atx" not in HIDDEN else {}
+    atx_counts = districts("atx", "austin.json", "Austin") if "atx" not in HIDDEN else {}
+    sf_counts = districts("sf", "sf.json", "San Francisco") if "sf" not in HIDDEN else {}
+    chi_counts = districts("chi", "chicago.json", "Chicago", key="area") if "chi" not in HIDDEN else {}
+    nash_counts = districts("nash", "nashville.json", "Nashville") if "nash" not in HIDDEN else {}
+    la_counts = districts("la", "la.json", "Los Angeles") if "la" not in HIDDEN else {}
+    sea_counts = districts("sea", "seattle.json", "Seattle") if "sea" not in HIDDEN else {}
+    mia_counts = districts("mia", "miami.json", "Miami-Dade") if "mia" not in HIDDEN else {}
+    orl_counts = districts("orl", "orlando.json", "Orlando") if "orl" not in HIDDEN else {}
+    ral_counts = districts("ral", "raleigh.json", "Raleigh") if "ral" not in HIDDEN else {}
+    sa_counts = districts("sa", "sanantonio.json", "San Antonio") if "sa" not in HIDDEN else {}
+    lv_counts = districts("lv", "lasvegas.json", "Las Vegas") if "lv" not in HIDDEN else {}
+    bos_counts = districts("bos", "boston.json", "Boston") if "bos" not in HIDDEN else {}
+    mesa_counts = districts("mesa", "mesa.json", "Mesa") if "mesa" not in HIDDEN else {}
+    nola_counts = districts("nola", "neworleans.json", "New Orleans") if "nola" not in HIDDEN else {}
+    pgh_counts = districts("pgh", "pittsburgh.json", "Pittsburgh") if "pgh" not in HIDDEN else {}
+    cin_counts = districts("cin", "cincinnati.json", "Cincinnati") if "cin" not in HIDDEN else {}
+    btr_counts = districts("btr", "batonrouge.json", "Baton Rouge") if "btr" not in HIDDEN else {}
+    den_counts = districts("den", "denver.json", "Denver") if "den" not in HIDDEN else {}
+    ftw_counts = districts("ftw", "fortworth.json", "Fort Worth") if "ftw" not in HIDDEN else {}
+    lou_counts = districts("lou", "louisville.json", "Louisville") if "lou" not in HIDDEN else {}
     # The area picker's list: every area on the county map (43 areas covering all 45 municipalities), so people can
     # pick a town before its next project is filed. Towns with no current projects show 0.
     towns = sorted(set(wc_counts) | set(load("contacts.json", {})) | set(load("shapes.json", {}).get("wc", {})))
@@ -134,8 +155,29 @@ def main():
         "wc": [{"area": "wc:" + t, "name": t, "count": wc_counts.get(t, 0)} for t in towns],
         "nyc": [{"area": "nyc:" + b, "name": b, "count": nyc_counts.get(b, 0)} for b in boros],
         "atx": [{"area": "atx:" + d, "name": d, "count": atx_counts.get(d, 0)} for d in dists],
+        "sf": [{"area": "sf:" + d, "name": d, "count": sf_counts.get(d, 0)} for d in (f"District {n}" for n in range(1, 12))],
+        # All 77 community areas from the map, so people can pick one before its next permit.
+        "nash": [{"area": "nash:" + d, "name": d, "count": nash_counts.get(d, 0)} for d in (f"District {n}" for n in range(1, 36))],
+        "la": [{"area": "la:" + d, "name": d, "count": la_counts.get(d, 0)} for d in (f"District {n}" for n in range(1, 16))],
+        "sea": [{"area": "sea:" + d, "name": d, "count": sea_counts.get(d, 0)} for d in (f"District {n}" for n in range(1, 8))],
+        "mia": [{"area": "mia:" + d, "name": d, "count": mia_counts.get(d, 0)} for d in (f"District {n}" for n in range(1, 14))],
+        "orl": [{"area": "orl:" + d, "name": d, "count": orl_counts.get(d, 0)} for d in (f"District {n}" for n in range(1, 7))],
+        "ral": [{"area": "ral:" + a, "name": a, "count": ral_counts.get(a, 0)} for a in sorted(set(ral_counts) | set(load("shapes.json", {}).get("ral", {})))],
+        "sa": [{"area": "sa:" + d, "name": d, "count": sa_counts.get(d, 0)} for d in (f"District {n}" for n in range(1, 11))],
+        "lv": [{"area": "lv:" + d, "name": d, "count": lv_counts.get(d, 0)} for d in (f"Ward {n}" for n in range(1, 7))],
+        "bos": [{"area": "bos:" + a, "name": a, "count": bos_counts.get(a, 0)} for a in sorted(set(bos_counts) | set(load("shapes.json", {}).get("bos", {})))],
+        "mesa": [{"area": "mesa:" + d, "name": d, "count": mesa_counts.get(d, 0)} for d in (f"District {n}" for n in range(1, 7))],
+        "nola": [{"area": "nola:" + d, "name": d, "count": nola_counts.get(d, 0)} for d in (f"District {c}" for c in "ABCDE")],
+        "pgh": [{"area": "pgh:" + d, "name": d, "count": pgh_counts.get(d, 0)} for d in (f"District {n}" for n in range(1, 10))],
+        "cin": [{"area": "cin:" + a, "name": a, "count": cin_counts.get(a, 0)} for a in sorted(set(cin_counts) | set(load("shapes.json", {}).get("cin", {})))],
+        "btr": [{"area": "btr:" + d, "name": d, "count": btr_counts.get(d, 0)} for d in (f"District {n}" for n in range(1, 13))],
+        "den": [{"area": "den:" + d, "name": d, "count": den_counts.get(d, 0)} for d in (f"District {n}" for n in range(1, 12))],
+        # Fort Worth's council seats are 2 to 11 (the mayor holds 1); "Not yet mapped" holds projects with no address yet.
+        "ftw": [{"area": "ftw:" + d, "name": d, "count": ftw_counts.get(d, 0)} for d in [f"District {n}" for n in range(2, 12)] + ["Not yet mapped"]],
+        "lou": [{"area": "lou:" + d, "name": d, "count": lou_counts.get(d, 0)} for d in (f"District {n}" for n in range(1, 27))],
+        "chi": [{"area": "chi:" + a, "name": a, "count": chi_counts.get(a, 0)} for a in sorted(set(chi_counts) | set(load("shapes.json", {}).get("chi", {})))],
     }
-    if wc_counts or nyc_counts or atx_counts:
+    if wc_counts or nyc_counts or atx_counts or sf_counts or chi_counts or nash_counts or la_counts or sea_counts or mia_counts or orl_counts or ral_counts or sa_counts or lv_counts or bos_counts or mesa_counts or nola_counts or pgh_counts or cin_counts or btr_counts or den_counts or ftw_counts or lou_counts:
         upsert("meta", [{"key": "areas", "payload": areas}], "key")
     print("Uploaded to", urllib.parse.urlparse(URL).netloc)
 

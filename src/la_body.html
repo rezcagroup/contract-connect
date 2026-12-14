@@ -1,0 +1,117 @@
+<body>
+<a class="cc-skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><div><h1>Los Angeles</h1><small id="cc-scope">Building permit submissions</small></div></div>
+    <nav class="tabs" id="tabs">
+      <a href="#home" data-v="home">Home</a>
+      <a href="#call-list" data-v="call-list">Call list</a>
+      <a href="#jobs" data-v="jobs">All projects</a>
+      <a href="#people" data-v="people">Hot spots</a>
+      <a href="#how" data-v="how">How it works</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <div class="tradebar" id="tradebar"></div>
+  <div class="tradebar" id="borobar"></div>
+  <div class="ticker" id="ticker"></div>
+
+  <div id="v-home" class="view">
+    <section>
+      <h2>Private jobs just submitted to LA Building and Safety, worth an estimated</h2>
+      <div class="big" id="h-big"></div>
+      <p class="lede" id="h-lede"></p>
+    </section>
+    <div class="grid2">
+      <div class="panel">
+        <div class="maphead">
+          <h3 style="margin:0">Every job, by value and location</h3>
+          <div class="legend"><span><i style="background:var(--accent)"></i>Call list</span></div>
+        </div>
+        <div id="map"></div>
+        <div class="note" id="map-hint">Click a circle to open the project, or a district to zoom in. Drag to move, ⌘/Ctrl + scroll to zoom.</div>
+      </div>
+      <div class="panel funnel" id="funnel"></div>
+    </div>
+    <section><div class="tiles" id="tiles"></div></section>
+    <section style="padding-top:0">
+      <div class="panel">
+        <div class="maphead"><h3 style="margin:0">Top of the call list</h3><a href="#call-list" class="sub">Full call list →</a></div>
+        <div class="tablewrap"><table id="top5"></table></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="v-call-list" class="view hide">
+    <section>
+      <div class="eyebrow" id="call-count"></div>
+      <h2>Call list</h2>
+      <p class="lede">Private projects with real scope, sized for a local builder, ranked by score. Pick a council district at the top, then how far back to look, which stage, the kind of building, and whether to include 2025 wildfire rebuilds. "In plan check" is the earliest look: the permit hasn't been issued yet.</p>
+    </section>
+    <div class="panel">
+      <div class="controls" id="assume1"></div>
+      <div class="tablewrap"><table id="calltable"></table></div>
+      <div id="callmore"></div>
+    </div>
+  </div>
+
+  <div id="v-jobs" class="view hide">
+    <section><h2>All projects</h2><p class="lede">Every building permit submission in the pull.</p></section>
+    <div class="panel">
+      <div class="controls">
+        <div class="ctl"><label for="f-q">Search</label><input type="search" id="f-q" placeholder="Address, neighborhood, ZIP, description, permit number"></div>
+        <div class="ctl"><label for="f-b">District</label><select id="f-b"><option value="">All</option></select></div>
+        <div class="ctl"><label for="f-s">Type</label><select id="f-s"><option value="">All</option></select></div>
+        <div class="ctl"><label for="f-st">Stage</label><select id="f-st"><option value="">All</option></select></div>
+        <div class="ctl"><label for="f-c">Show</label><select id="f-c"><option value="">Everything</option><option value="1">Call list only</option></select></div>
+        <div class="sub" id="f-count"></div>
+      </div>
+      <div class="tablewrap"><table id="alltable"></table></div>
+      <div id="allmore"></div>
+    </div>
+  </div>
+
+  <div id="v-people" class="view hide">
+    <section>
+      <h2>Hot spots</h2>
+      <p class="lede">Where the call list is busiest: community plan areas, neighborhood councils and ZIP codes with more than one job. LADBS publishes no names, so this is the place to focus door-knocking and local marketing. One good call here is worth several cold ones.</p>
+    </section>
+    <div class="panel" style="margin-bottom:20px"><div class="maphead"><h3 style="margin:0">Community plan areas</h3></div><div class="tablewrap"><table id="ownertable"></table></div></div>
+    <div class="panel" style="margin-bottom:20px"><div class="maphead"><h3 style="margin:0">Neighborhood councils</h3></div><div class="tablewrap"><table id="protable"></table></div></div>
+    <div class="panel"><div class="maphead"><h3 style="margin:0">ZIP codes</h3></div><div class="tablewrap"><table id="gctable"></table></div></div>
+  </div>
+
+  <div id="v-how" class="view hide">
+    <section class="prose">
+      <h2>How it works</h2>
+      <h3>1 · Pull</h3>
+      <p>The Los Angeles Department of Building and Safety (LADBS) publishes every building permit from the day it's submitted, through plan check, to issue, with the valuation, floor area, units added, construction type, height, use, council district, community plan area and parcel number. <span id="how-pull"></span> Supplemental permits (rechecks and revisions to an earlier permit) are left out. LADBS refreshes this data once a week.</p>
+      <h3>2 · Cut</h3>
+      <ul>
+        <li><b>Private work.</b> Jobs whose description names LAUSD, the City or County, DWP, the Port, LAWA, Metro, the Housing Authority or a state university come out. They go to public bid. Expired and withdrawn permits come out too.</li>
+        <li><b>A real job.</b> New buildings, additions and alterations with $500,000 or more of valuation, or 5 new homes.</li>
+        <li><b>Local-builder size.</b> Under $50M.</li>
+        <li><b>Still open.</b> Submitted inside the window you pick and not yet complete.</li>
+      </ul>
+      <h3>3 · Stage</h3>
+      <p>From the LADBS status: submitted, plan check (quality review, plan check, corrections, verifications), ready to issue, permit issued, complete.</p>
+      <h3>4 · Rank</h3>
+      <p>Score = freshness (up to 35, falling to 0 at the edge of the window) + size (up to 35, log scale of valuation) + type of work (new apartment or commercial building 25, new house 20, addition 15, alteration 10) + 5 for multiple units.</p>
+      <h3>5 · Estimate</h3>
+      <p>Every LA permit carries a valuation, and the page uses it. Applicants often state it low, so treat it as a floor. Units and stories are read from the description where the record leaves them blank. Each trade's slice is a rule-of-thumb share; a general contractor sees the full cost.</p>
+      <table class="mini" id="sharetable"></table>
+      <p class="note">These are rough numbers for qualifying leads, not estimates to bid from.</p>
+      <h3>6 · Who to contact</h3>
+      <p>LADBS publishes no names with this data: no owner, applicant, architect or contractor. Each project links to the LA County Assessor for the owner of record, and to the LADBS permit report, which lists the applicant and any contractor on file.</p>
+      <h3>7 · Wildfire rebuilds</h3>
+      <p>Many 2025 wildfire rebuilds in the Palisades are being permitted now. The page tags them, and the Call list can show only rebuilds or leave them out.</p>
+      <p>Source: LA Open Data, <a href="https://data.lacity.org/d/gwh9-jnip">Building and Safety - Building Permits Submitted from 2020 to Present</a>, refreshed weekly.</p>
+    </section>
+  </div>
+
+  <div id="v-job" class="view hide"></div>
+</main>
+
+<footer><div class="wrap">Built from public Los Angeles Department of Building and Safety records on LA Open Data. Dollar values are estimates; see How it works.</div></footer>

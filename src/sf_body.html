@@ -1,0 +1,117 @@
+<body>
+<a class="cc-skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><div><h1>San Francisco</h1><small id="cc-scope">Building permit filings</small></div></div>
+    <nav class="tabs" id="tabs">
+      <a href="#home" data-v="home">Home</a>
+      <a href="#call-list" data-v="call-list">Call list</a>
+      <a href="#jobs" data-v="jobs">All projects</a>
+      <a href="#people" data-v="people">Repeat players</a>
+      <a href="#how" data-v="how">How it works</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <div class="tradebar" id="tradebar"></div>
+  <div class="tradebar" id="borobar"></div>
+  <div class="ticker" id="ticker"></div>
+
+  <div id="v-home" class="view">
+    <section>
+      <h2>Private jobs just filed with the Department of Building Inspection, worth an estimated</h2>
+      <div class="big" id="h-big"></div>
+      <p class="lede" id="h-lede"></p>
+    </section>
+    <div class="grid2">
+      <div class="panel">
+        <div class="maphead">
+          <h3 style="margin:0">Every job, by value and location</h3>
+          <div class="legend"><span><i style="background:var(--accent)"></i>Call list</span></div>
+        </div>
+        <div id="map"></div>
+        <div class="note" id="map-hint">Click a circle to open the project, or a district to zoom in. Drag to move, ⌘/Ctrl + scroll to zoom.</div>
+      </div>
+      <div class="panel funnel" id="funnel"></div>
+    </div>
+    <section><div class="tiles" id="tiles"></div></section>
+    <section style="padding-top:0">
+      <div class="panel">
+        <div class="maphead"><h3 style="margin:0">Top of the call list</h3><a href="#call-list" class="sub">Full call list →</a></div>
+        <div class="tablewrap"><table id="top5"></table></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="v-call-list" class="view hide">
+    <section>
+      <div class="eyebrow" id="call-count"></div>
+      <h2>Call list</h2>
+      <p class="lede">Private projects with real scope, sized for a local builder, ranked by score. Pick a council district at the top, then how far back to look and which stage you want. "Before a permit" is the earliest look: plans are in review, and the architect is usually named.</p>
+    </section>
+    <div class="panel">
+      <div class="controls" id="assume1"></div>
+      <div class="tablewrap"><table id="calltable"></table></div>
+      <div id="callmore"></div>
+    </div>
+  </div>
+
+  <div id="v-jobs" class="view hide">
+    <section><h2>All projects</h2><p class="lede">Every permit filing in the pull.</p></section>
+    <div class="panel">
+      <div class="controls">
+        <div class="ctl"><label for="f-q">Search</label><input type="search" id="f-q" placeholder="Address, neighborhood, architect, contractor, permit number"></div>
+        <div class="ctl"><label for="f-b">District</label><select id="f-b"><option value="">All</option></select></div>
+        <div class="ctl"><label for="f-s">Type</label><select id="f-s"><option value="">All</option></select></div>
+        <div class="ctl"><label for="f-st">Stage</label><select id="f-st"><option value="">All</option></select></div>
+        <div class="ctl"><label for="f-c">Show</label><select id="f-c"><option value="">Everything</option><option value="1">Call list only</option></select></div>
+        <div class="sub" id="f-count"></div>
+      </div>
+      <div class="tablewrap"><table id="alltable"></table></div>
+      <div id="allmore"></div>
+    </div>
+  </div>
+
+  <div id="v-people" class="view hide">
+    <section>
+      <h2>Repeat players</h2>
+      <p class="lede">Architects, contractors and permit expediters with more than one job on the current call list. One good call here is worth several cold ones.</p>
+    </section>
+    <div class="panel" style="margin-bottom:20px"><div class="maphead"><h3 style="margin:0">Architects and designers</h3></div><div class="tablewrap"><table id="ownertable"></table></div></div>
+    <div class="panel" style="margin-bottom:20px"><div class="maphead"><h3 style="margin:0">Permit expediters and agents</h3></div><div class="tablewrap"><table id="protable"></table></div></div>
+    <div class="panel"><div class="maphead"><h3 style="margin:0">Contractors on the permit</h3></div><div class="tablewrap"><table id="gctable"></table></div></div>
+  </div>
+
+  <div id="v-how" class="view hide">
+    <section class="prose">
+      <h2>How it works</h2>
+      <h3>1 · Pull</h3>
+      <p>Every building job in San Francisco starts as a permit application with the Department of Building Inspection (DBI). The city publishes each application from the day it is filed, with its status, estimated cost, units, stories and use, and a separate list of the people on it: architect, engineer, contractor, permit expediter, and the agent who filed it. <span id="how-pull"></span></p>
+      <h3>2 · Cut</h3>
+      <ul>
+        <li><b>Private work.</b> Jobs for city departments (Public Works, SFPUC, SFMTA, the Port, Rec and Park), the school district, UCSF and other public owners come out where the filing names them. They go to public bid. Withdrawn, cancelled and expired permits come out too.</li>
+        <li><b>A real job.</b> At least $500,000 of estimated cost, or 5 new homes.</li>
+        <li><b>Local-builder size.</b> Under $50M.</li>
+        <li><b>Still open.</b> Filed inside the window you pick and not yet complete. The stage setting narrows it to jobs before a permit, or jobs with a permit issued.</li>
+      </ul>
+      <h3>3 · Stage</h3>
+      <p>Each job's stage comes from its DBI status: filed (in plan review), approved, permit issued, complete.</p>
+      <h3>4 · Rank</h3>
+      <p>Score = freshness (up to 35, falling to 0 at the edge of the window) + size (up to 35, log scale of estimated cost) + type of work (new building 25, alteration needing full plan review 15, over-the-counter alteration 10) + 5 for new homes.</p>
+      <h3>5 · Estimate</h3>
+      <p>Every San Francisco permit carries the applicant's estimated cost (or DBI's revised cost after review, if higher), and the page uses it. Applicants often estimate low, so treat it as a floor. Each trade's slice is a rule-of-thumb share; a general contractor sees the full cost.</p>
+      <table class="mini" id="sharetable"></table>
+      <p class="note">These are rough numbers for qualifying leads, not estimates to bid from.</p>
+      <h3>6 · Who to contact</h3>
+      <p>DBI publishes the names and firms on each permit, but no phone numbers or emails, and not the owner. Contractors are listed with their California license number: the page links it to the state license lookup, which shows the contractor's phone. Other names link to a search for the firm. The permit expediter, where there is one, is often the fastest route to the owner.</p>
+      <h3>7 · What's new</h3>
+      <p>The page remembers the date of your last visit in your browser and marks jobs filed since then. Every job links to its record in DBI's permit tracking system and to the city's property map for the lot.</p>
+      <p>Source: DataSF, <a href="https://data.sfgov.org/d/i98e-djp9">Building Permits</a> and <a href="https://data.sfgov.org/d/3pee-9qhc">Building Permits Contacts</a>, updated every morning.</p>
+    </section>
+  </div>
+
+  <div id="v-job" class="view hide"></div>
+</main>
+
+<footer><div class="wrap">Built from public San Francisco Department of Building Inspection records on DataSF. Dollar values are estimates; see How it works.</div></footer>

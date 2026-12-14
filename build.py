@@ -9,6 +9,26 @@ Pages (written to the repo root and published by the daily GitHub job; a new pag
   westchester.html  Westchester app (County Planning Board referrals)
   nyc.html          NYC app (Department of Buildings filings)
   austin.html       Austin app (site plans and building permits)
+  sf.html           San Francisco app (Department of Building Inspection filings)
+  chicago.html      Chicago app (Department of Buildings permits)
+  nashville.html    Nashville app (Metro Codes permit applications and permits)
+  la.html           Los Angeles app (LADBS permit submissions)
+  seattle.html      Seattle app (SDCI building permits and land use applications)
+  miami.html        Miami-Dade County app (county building permits)
+  orlando.html      Orlando app (City of Orlando permit applications)
+  raleigh.html      Raleigh app (City of Raleigh building permits)
+  sanantonio.html   San Antonio app (commercial project applications and permits)
+  lasvegas.html     Las Vegas app (City of Las Vegas building permits)
+  boston.html       Boston app (approved building permits)
+  mesa.html         Mesa, Arizona app (building permits, from the day opened)
+  neworleans.html   New Orleans app (issued building permits)
+  pittsburgh.html   Pittsburgh app (issued building permits)
+  cincinnati.html   Cincinnati app (issued building permits)
+  batonrouge.html   Baton Rouge app (East Baton Rouge Parish building permits)
+  denver.html       Denver app (residential and commercial construction permits)
+  fortworth.html    Fort Worth app (building permit applications, from the day filed)
+  louisville.html   Louisville app (active construction permits)
+  (miami, orlando, raleigh, sanantonio, lasvegas, boston, mesa, neworleans, pittsburgh, cincinnati, batonrouge, denver, fortworth and louisville share src/fl_body.html and src/fl_script.js, set up by FL_CITIES below)
 
 Regions listed in "hidden_regions" in site_config.json are not built or published, and drop out of the menus.
   privacy.html, terms.html, accessibility.html   legal pages (contact email from site_config.json)
@@ -36,7 +56,7 @@ SITE = "https://rezcagroup.github.io/contract-connect/"
 # Link previews (texts, Slack, social posts) for the landing page.
 SHARE = ('<meta property="og:type" content="website">\n<meta property="og:site_name" content="Contract Connect">\n'
          '<meta property="og:title" content="Contract Connect: find the job before everyone else bids it">\n'
-         '<meta property="og:description" content="Early private construction leads for New York City and Austin, sized for your trade, with who to call.">\n'
+         '<meta property="og:description" content="Early private construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge, Denver, Fort Worth and Louisville, sized for your trade, with who to call.">\n'
          f'<meta property="og:url" content="{SITE}">\n<meta property="og:image" content="{SITE}assets/og-image.png">\n'
          '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
          '<meta name="twitter:card" content="summary_large_image">\n')
@@ -63,13 +83,16 @@ def write(out, text):
 SHAPES = json.loads((R / "data" / "shapes.json").read_text()) if (R / "data" / "shapes.json").exists() else {}
 
 
-def app(out, title, body, script, region, swaps):
+def app(out, title, body, script, region, swaps, body_swaps=()):
     """An app page: the old page's markup and styles, with its script wrapped to run once CC.boot has the user's data."""
     js = (SRC / script).read_text()
     for old, new in swaps:
         assert old in js, f"{script}: expected {old!r}"
         js = js.replace(old, new)
     body_html = (SRC / body).read_text()
+    for old, new in body_swaps:
+        assert old in body_html, f"{body}: expected {old!r}"
+        body_html = body_html.replace(old, new)
     if "__PULLED__" in body_html:
         body_html = body_html.replace("__PULLED__", re.search(r'const PULLED = "([^"]*)";', js).group(1))
     head = (SRC / "head.html").read_text().replace("Westchester Construction Lead Machine", title)
@@ -81,8 +104,8 @@ def app(out, title, body, script, region, swaps):
 
 
 cfg = json.loads((R / "site_config.json").read_text())
-HIDDEN = [r for r in cfg.get("hidden_regions", []) if r in ("wc", "nyc", "atx")]
-APPS = {"nyc": "nyc.html", "atx": "austin.html", "wc": "westchester.html"}
+APPS = {"nyc": "nyc.html", "atx": "austin.html", "sf": "sf.html", "chi": "chicago.html", "nash": "nashville.html", "la": "la.html", "sea": "seattle.html", "mia": "miami.html", "orl": "orlando.html", "ral": "raleigh.html", "sa": "sanantonio.html", "lv": "lasvegas.html", "bos": "boston.html", "mesa": "mesa.html", "nola": "neworleans.html", "pgh": "pittsburgh.html", "cin": "cincinnati.html", "btr": "batonrouge.html", "den": "denver.html", "ftw": "fortworth.html", "lou": "louisville.html", "wc": "westchester.html"}
+HIDDEN = [r for r in cfg.get("hidden_regions", []) if r in APPS]
 if len(HIDDEN) == len(APPS):
     raise SystemExit("site_config.json hides every region; leave at least one out of hidden_regions.")
 url, key = cfg.get("supabase_url", "").strip(), cfg.get("supabase_publishable_key", "").strip()
@@ -129,6 +152,25 @@ landing = (SRC / "landing.html").read_text()
 AREA_GROUPS = {
     "nyc": ("New York City", "5 boroughs", ["Manhattan", "Brooklyn", "Queens", "The Bronx", "Staten Island"]),
     "atx": ("Austin, Texas", "10 city council districts", [f"District {n}" for n in range(1, 11)]),
+    "sf": ("San Francisco", "11 supervisor districts", [f"District {n}" for n in range(1, 12)]),
+    "chi": ("Chicago", "77 community areas", sorted(SHAPES.get("chi", {}))),
+    "nash": ("Nashville", "35 council districts", [f"District {n}" for n in range(1, 36)]),
+    "la": ("Los Angeles", "15 council districts", [f"District {n}" for n in range(1, 16)]),
+    "sea": ("Seattle", "7 council districts", [f"District {n}" for n in range(1, 8)]),
+    "mia": ("Miami-Dade County", "13 commission districts", [f"District {n}" for n in range(1, 14)]),
+    "orl": ("Orlando", "6 commissioner districts", [f"District {n}" for n in range(1, 7)]),
+    "ral": ("Raleigh", "18 planning areas", sorted(SHAPES.get("ral", {}))),
+    "sa": ("San Antonio", "10 council districts", [f"District {n}" for n in range(1, 11)]),
+    "lv": ("Las Vegas", "6 wards", [f"Ward {n}" for n in range(1, 7)]),
+    "bos": ("Boston", "26 neighborhoods", sorted(SHAPES.get("bos", {}))),
+    "mesa": ("Mesa, Arizona", "6 council districts", [f"District {n}" for n in range(1, 7)]),
+    "nola": ("New Orleans", "5 council districts", [f"District {c}" for c in "ABCDE"]),
+    "pgh": ("Pittsburgh", "9 council districts", [f"District {n}" for n in range(1, 10)]),
+    "cin": ("Cincinnati", "50 neighborhoods", sorted(SHAPES.get("cin", {}))),
+    "btr": ("Baton Rouge", "12 Metro Council districts", [f"District {n}" for n in range(1, 13)]),
+    "den": ("Denver", "11 council districts", [f"District {n}" for n in range(1, 12)]),
+    "ftw": ("Fort Worth", "10 council districts", [f"District {n}" for n in range(2, 12)]),
+    "lou": ("Louisville", "26 Metro Council districts", [f"District {n}" for n in range(1, 27)]),
     "wc": ("Westchester County", "all 45 cities, towns and villages", sorted(SHAPES.get("wc", {}))),
 }
 landing = landing.replace("__AREA_GROUPS__", "\n".join(
@@ -154,6 +196,214 @@ if "nyc" not in HIDDEN:
 if "atx" not in HIDDEN:
   app("austin.html", "Austin · Contract Connect", "austin_body.html", "austin_script.js", "atx", [
     ("const SRC = __AUSTIN__;", "const SRC = D.SRC;")])
+if "sf" not in HIDDEN:
+  app("sf.html", "San Francisco · Contract Connect", "sf_body.html", "sf_script.js", "sf", [
+    ("const SRC = __SF__;", "const SRC = D.SRC;")])
+if "chi" not in HIDDEN:
+  app("chicago.html", "Chicago · Contract Connect", "chicago_body.html", "chicago_script.js", "chi", [
+    ("const SRC = __CHICAGO__;", "const SRC = D.SRC;")])
+if "nash" not in HIDDEN:
+  app("nashville.html", "Nashville · Contract Connect", "nashville_body.html", "nashville_script.js", "nash", [
+    ("const SRC = __NASHVILLE__;", "const SRC = D.SRC;")])
+if "la" not in HIDDEN:
+  app("la.html", "Los Angeles · Contract Connect", "la_body.html", "la_script.js", "la", [
+    ("const SRC = __LA__;", "const SRC = D.SRC;")])
+if "sea" not in HIDDEN:
+  app("seattle.html", "Seattle · Contract Connect", "seattle_body.html", "seattle_script.js", "sea", [
+    ("const SRC = __SEATTLE__;", "const SRC = D.SRC;")])
+
+# Miami-Dade, Orlando, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge, Denver, Fort Worth and Louisville: one shared page (src/fl_body.html, src/fl_script.js), set up per city here.
+FL_CITIES = {
+  "mia": dict(out="miami.html", data="__FL__", cfg=dict(key="mia", city="Miami-Dade County", short="Miami-Dade", agency="Miami-Dade",
+      areaWord="commission district", nAreas=13, stages=["Permit issued", "Under inspection", "Certificate issued"], issuedAt=0, early=False,
+      florida=True, proRole="Architect",
+      permitSearch="https://www.miamidade.gov/global/economy/building/home.page",
+      contactsNote="Names, the contractor's phone and Florida license number are as the county lists them on the permit. The owner's mailing address comes from the Property Appraiser's parcel records."),
+    text={"__CITY__": "Miami-Dade County", "__SCOPE__": "County building permits",
+      "__HEADLINE__": "Private jobs just permitted by Miami-Dade County, worth an estimated",
+      "__CALL_NOTE__": "The county publishes permits once issued, with the owner, the architect and the contractor's phone.",
+      "__PRO_PLURAL__": "Owners, architects and contractors", "__PRO_TITLE__": "Architects", "__CUT_NOTE__": "Roof-only, fence, demolition and event permits come out.",
+      "__HOW_PULL__": "Miami-Dade County's building department publishes every building permit it issues, mostly in unincorporated Miami-Dade, with the estimated value, use, square footage, units, floors and the scope categories on the permit, the owner, the architect of record, and the contractor with license number and phone. The county's parcel records add each property's location and the owner's mailing address.",
+      "__HOW_STAGE__": "Permit issued, under inspection (an inspection has been approved), certificate issued. The county publishes permits once issued, not while in review.",
+      "__HOW_CONTACT__": "Nearly every permit names the contractor with a phone number and Florida license number; most name the owner, whose mailing address comes from the Property Appraiser; about a third name the architect.",
+      "__SOURCE__": "Miami-Dade County Open Data, Building Permits Issued By Miami-Dade County and Property Point View",
+      "__FOOTER__": "Built from public Miami-Dade County building permit and property records.", "__SHARE_NOTE__": " for Florida construction"}),
+  "orl": dict(out="orlando.html", data="__FL__", cfg=dict(key="orl", city="Orlando", short="Orlando", agency="Orlando",
+      areaWord="commissioner district", nAreas=6, stages=["In review", "Ready to issue", "Permit issued", "Complete"], issuedAt=2, early=True,
+      florida=True, proRole="Private plan reviewer",
+      permitSearch="https://www.orlando.gov/Building-Development/Permits-Inspections",
+      contactsNote="Names and the contractor's phone are as the city lists them on the application. Trade contractors come from the electrical, mechanical, plumbing and fire permits filed at the same parcel."),
+    text={"__CITY__": "Orlando", "__SCOPE__": "Permit applications",
+      "__HEADLINE__": "Private jobs just filed with the City of Orlando, worth an estimated",
+      "__CALL_NOTE__": "\"In review\" is the earliest look: the application is in plans review and the permit hasn't been issued.",
+      "__PRO_PLURAL__": "Owners, private plan reviewers and contractors", "__PRO_TITLE__": "Private plan reviewers", "__CUT_NOTE__": "",
+      "__HOW_PULL__": "The City of Orlando publishes every permit application from the day it's processed, through review cycles, to issue and certificate of occupancy, with the estimated cost, square footage, project name and work type, the property owner, and the contractor with qualifier, address and phone. Trade permits at the same parcel name the electrical, mechanical, plumbing and fire contractors. The city's records carry no map location, so the page places each address with the US Census geocoder; the few it can't place are left off the map but stay on every list.",
+      "__HOW_STAGE__": "In review, ready to issue, permit issued, complete (final inspection or certificate of occupancy).",
+      "__HOW_CONTACT__": "Every application names the property owner; the contractor is named, often with a phone, once one is on the job. If your trade's permit is already pulled, the project page says so.",
+      "__SOURCE__": "City of Orlando Open Data, Permit Applications",
+      "__FOOTER__": "Built from public City of Orlando permit records.", "__SHARE_NOTE__": " for Florida construction"}),
+  "ral": dict(out="raleigh.html", data="__FL__", cfg=dict(key="ral", city="Raleigh", short="Raleigh", agency="Raleigh",
+      areaWord="planning area", areas=sorted(SHAPES.get("ral", {})), stages=["Permit issued", "Certificate of occupancy"], issuedAt=0, early=False,
+      florida=False, proRole="", permitSearch="https://permitportal.raleighnc.gov/",
+      contactsNote="Names, the contractor's phone, email and NC license are as the city lists them on the permit. The owner and mailing address are the parcel owner of record."),
+    text={"__CITY__": "Raleigh", "__SCOPE__": "Building permits",
+      "__HEADLINE__": "Private jobs just permitted by the City of Raleigh, worth an estimated",
+      "__CALL_NOTE__": "Raleigh publishes permits once issued, with the owner and the contractor's phone and email.",
+      "__PRO_PLURAL__": "Owners and contractors", "__PRO_TITLE__": "", "__CUT_NOTE__": "",
+      "__HOW_PULL__": "The City of Raleigh publishes every building permit it issued in the last 180 days, with the estimated cost, square footage, stories, housing units, project name and description, the parcel owner with mailing address, and the contractor with phone, email and state license number. The areas are Raleigh's Citizen Advisory Council planning areas (Five Points, Midtown and so on): the permits don't name one, so the page places each by its location.",
+      "__HOW_STAGE__": "Permit issued, then certificate of occupancy. Raleigh publishes permits once issued, not while in review.",
+      "__HOW_CONTACT__": "Nearly every permit names the contractor with a phone number, email and NC license number, and the parcel owner with a mailing address.",
+      "__SOURCE__": "City of Raleigh Open Data, Building Permits Issued Past 180 Days",
+      "__FOOTER__": "Built from public City of Raleigh building permit records.", "__SHARE_NOTE__": ""}),
+  "sa": dict(out="sanantonio.html", data="__FL__", cfg=dict(key="sa", city="San Antonio", short="San Antonio", agency="San Antonio",
+      areaWord="council district", nAreas=10, stages=["Application in review", "Permit issued"], issuedAt=1, early=True,
+      florida=False, proRole="", permitSearch="https://aca-prod.accela.com/COSA/Default.aspx",
+      contactsNote="The contact is the primary contact the city lists on the application: a person, and the company where given. No phone numbers are published; the Bexar Appraisal District shows the owner."),
+    text={"__CITY__": "San Antonio", "__SCOPE__": "Commercial project applications",
+      "__HEADLINE__": "Private commercial projects just filed with the City of San Antonio, worth an estimated",
+      "__CALL_NOTE__": "\"Application in review\" is the earliest look: the commercial project has been submitted and no permit has been issued.",
+      "__PRO_PLURAL__": "Applicant contacts", "__PRO_TITLE__": "", "__CUT_NOTE__": "Commercial project applications only; the city states no valuation on house applications.",
+      "__HOW_PULL__": "The City of San Antonio publishes every permit application from the day it is submitted, and every permit once issued. For commercial work the Commercial Project Application comes first, with the declared valuation, floor area, project name, address, council district and the primary contact (a person and their company). A permit issued at the same address moves the project to permit issued.",
+      "__HOW_STAGE__": "Application in review, then permit issued.",
+      "__HOW_CONTACT__": "Nearly every application names a primary contact, usually the applicant's project manager or the contractor's permit person. No phones or owners are published; the Bexar Appraisal District link shows the owner of record.",
+      "__SOURCE__": "City of San Antonio Open Data, Building Permits (Applications Submitted and Permits Issued)",
+      "__FOOTER__": "Built from public City of San Antonio permit records.", "__SHARE_NOTE__": ""}),
+  "lv": dict(out="lasvegas.html", data="__FL__", cfg=dict(key="lv", city="Las Vegas", short="Las Vegas", agency="Las Vegas",
+      areaWord="ward", areas=["Ward 1", "Ward 2", "Ward 3", "Ward 4", "Ward 5", "Ward 6"], stages=["Permit issued", "Closed"], issuedAt=0, early=False,
+      florida=False, proRole="", permitSearch="https://www.lasvegasnevada.gov/Business/Permits-Licenses/Building-Permits",
+      contactsNote="The owner and mailing address are the parcel owner of record. The applicant is who filed the permit, usually the contractor's company, with the Nevada contractor license numbers on the permit."),
+    text={"__CITY__": "Las Vegas", "__SCOPE__": "Building permits",
+      "__HEADLINE__": "Private jobs just permitted by the City of Las Vegas, worth an estimated",
+      "__CALL_NOTE__": "The city publishes permits once issued, with the owner and the applicant (usually the contractor).",
+      "__PRO_PLURAL__": "Owners and applicants", "__PRO_TITLE__": "", "__CUT_NOTE__": "New buildings, multifamily, tenant improvements and over-the-counter building permits; grading, fences, signs and pools come out.",
+      "__HOW_PULL__": "The City of Las Vegas publishes every building permit it issues, with the declared valuation and work type, the applicant (usually the contractor's company) with address, the parcel owner with mailing address, and the Nevada contractor license numbers on the permit. The city's parcel records give each permit's ward and map location. This is the City of Las Vegas only, not unincorporated Clark County (the Strip).",
+      "__HOW_STAGE__": "Permit issued, then closed. The city publishes permits once issued, not while in review.",
+      "__HOW_CONTACT__": "Every permit names the parcel owner with a mailing address, and the applicant with the contractor's Nevada license numbers. No phones are published.",
+      "__SOURCE__": "City of Las Vegas Open Data, Building Permits and City Parcels",
+      "__FOOTER__": "Built from public City of Las Vegas building permit and parcel records.", "__SHARE_NOTE__": ""}),
+  "bos": dict(out="boston.html", data="__FL__", cfg=dict(key="bos", city="Boston", short="Boston", agency="Boston ISD",
+      areaWord="neighborhood", areas=sorted(SHAPES.get("bos", {})), stages=["Permit approved", "Closed"], issuedAt=0, early=False,
+      florida=False, proRole="", permitSearch="https://www.boston.gov/departments/inspectional-services",
+      contactsNote="The owner and mailing address come from the city's FY2026 property assessment. The applicant is who filed the permit, often the contractor. Trade contractors come from the electrical, plumbing and fire alarm permits at the same parcel."),
+    text={"__CITY__": "Boston", "__SCOPE__": "Approved building permits",
+      "__HEADLINE__": "Private jobs just approved by Boston Inspectional Services, worth an estimated",
+      "__CALL_NOTE__": "Boston publishes permits once approved, with the applicant; the owner comes from the property assessment.",
+      "__PRO_PLURAL__": "Owners and applicants", "__PRO_TITLE__": "", "__CUT_NOTE__": "Roof, solar and low-voltage permits come out; electrical, plumbing and fire alarm permits are shown as trade contractors.",
+      "__HOW_PULL__": "Boston's Inspectional Services Department publishes every building permit it approves, with the declared valuation, work type, description, square footage, the applicant and the parcel. The city's FY2026 property assessment adds each parcel's owner and mailing address, and electrical, plumbing and fire alarm permits at the same parcel name the trade contractors. Each permit is placed in its neighborhood by location.",
+      "__HOW_STAGE__": "Permit approved, then closed. Boston publishes permits once approved, not while in review.",
+      "__HOW_CONTACT__": "Nearly every permit names the applicant, and the assessment names the owner with a mailing address. Trade contractors are shown where their permits are pulled. No phones are published.",
+      "__SOURCE__": "Analyze Boston, Approved Building Permits and Property Assessment FY2026",
+      "__FOOTER__": "Built from public City of Boston permit and assessing records.", "__SHARE_NOTE__": ""}),
+  "mesa": dict(out="mesa.html", data="__FL__", cfg=dict(key="mesa", city="Mesa", short="Mesa", agency="Mesa",
+      areaWord="council district", nAreas=6, stages=["Not yet issued", "Permit issued", "Certificate issued"], issuedAt=1, early=True,
+      florida=False, proRole="", permitSearch="https://aca-prod.accela.com/MESA/Default.aspx",
+      contactsNote="Names, the contractor's phone, email and Arizona ROC license are as the city lists them on the permit. No owners are published; the Maricopa County Assessor shows the owner of record."),
+    text={"__CITY__": "Mesa", "__SCOPE__": "Building permits",
+      "__HEADLINE__": "Private jobs just filed with the City of Mesa, worth an estimated",
+      "__CALL_NOTE__": "\"Not yet issued\" is the earliest look: the permit is through review with fees due or paid, and hasn't been issued.",
+      "__PRO_PLURAL__": "Contractors and applicants", "__PRO_TITLE__": "", "__CUT_NOTE__": "",
+      "__HOW_PULL__": "The City of Mesa, Arizona publishes every building permit from the day it is opened, updated daily, with the declared valuation, type of work, project name and description, square footage, dwelling units, council district and map location, the applicant, and the contractor with address, phone, email and Arizona ROC license number.",
+      "__HOW_STAGE__": "Not yet issued (fees due or paid), permit issued, certificate of occupancy or completion issued.",
+      "__HOW_CONTACT__": "Most permits name the contractor, about half with a phone and email, and nearly all name the applicant. No owners are published; the Maricopa County Assessor link shows the owner of record.",
+      "__SOURCE__": "City of Mesa Open Data, Building Permits",
+      "__FOOTER__": "Built from public City of Mesa building permit records.", "__SHARE_NOTE__": ""}),
+  "nola": dict(out="neworleans.html", data="__FL__", cfg=dict(key="nola", city="New Orleans", short="New Orleans", agency="New Orleans",
+      areaWord="council district", areas=[f"District {c}" for c in "ABCDE"], stages=["Permit issued", "Under inspection", "Finaled"], issuedAt=0, early=False,
+      florida=False, proRole="", permitSearch="https://onestopapp.nola.gov/",
+      contactsNote="The owner, applicant and contractor are as the city lists them on the permit. Trade contractors come from the electrical, mechanical, gas, generator, elevator and roofing permits at the same parcel. No phones are published."),
+    text={"__CITY__": "New Orleans", "__SCOPE__": "Building permits",
+      "__HEADLINE__": "Private jobs just permitted by the City of New Orleans, worth an estimated",
+      "__CALL_NOTE__": "New Orleans publishes permits once issued, with the owner, the applicant and the contractor.",
+      "__PRO_PLURAL__": "Owners, applicants and contractors", "__PRO_TITLE__": "", "__CUT_NOTE__": "New construction and renovation permits; demolition, signs, pools and stand-alone trade permits come out (trade permits are shown as trade contractors).",
+      "__HOW_PULL__": "The City of New Orleans publishes every permit it issues, updated daily, with the construction value, type, description and land use, the property owner, the applicant and the contractor. Electrical, mechanical, gas, generator, elevator and roofing permits at the same parcel name the trade contractors. Most permits don't name a council district, so the page places each by its location.",
+      "__HOW_STAGE__": "Permit issued, under inspection (foundation or meter release), finaled. New Orleans publishes permits once issued, not while in review.",
+      "__HOW_CONTACT__": "Nearly every permit names the owner and the contractor, and most name the applicant. Trade contractors are shown where their permits are pulled. No phones are published.",
+      "__SOURCE__": "City of New Orleans Open Data, BLDS Permits",
+      "__FOOTER__": "Built from public City of New Orleans permit records.", "__SHARE_NOTE__": ""}),
+  "pgh": dict(out="pittsburgh.html", data="__FL__", cfg=dict(key="pgh", city="Pittsburgh", short="Pittsburgh", agency="Pittsburgh PLI",
+      areaWord="council district", nAreas=9, stages=["Permit issued", "Completed"], issuedAt=0, early=False,
+      florida=False, proRole="", permitSearch="https://pittsburghpa.gov/pli/",
+      contactsNote="Pittsburgh's building permits name no owner or contractor. The owner's mailing address is from Allegheny County's property records (the county doesn't publish owner names; the Real Estate link shows them). Trade contractors come from the electrical, mechanical, sprinkler and fire alarm permits at the same parcel."),
+    text={"__CITY__": "Pittsburgh", "__SCOPE__": "Building permits",
+      "__HEADLINE__": "Private jobs just permitted by the City of Pittsburgh, worth an estimated",
+      "__CALL_NOTE__": "Pittsburgh publishes permits once issued. The owner's mailing address and the trade contractors already on the job are the leads.",
+      "__PRO_PLURAL__": "Owner addresses and trade contractors", "__PRO_TITLE__": "", "__CUT_NOTE__": "",
+      "__HOW_PULL__": "The City of Pittsburgh's Department of Permits, Licenses and Inspections publishes every permit it issues, updated daily, with the total project value, work type, description, council district, neighborhood and location. Building permits name no owner or contractor, so the page adds the owner's mailing address from Allegheny County's property records and lists the contractors on the electrical, mechanical, sprinkler and fire alarm permits at the same parcel.",
+      "__HOW_STAGE__": "Permit issued, then completed. Pittsburgh publishes permits once issued, not while in review.",
+      "__HOW_CONTACT__": "Nearly every job has the owner's mailing address (the county doesn't publish owner names), and most list trade contractors already holding permits there. No phones are published.",
+      "__SOURCE__": "Western Pennsylvania Regional Data Center, PLI Permits and Allegheny County Property Assessments",
+      "__FOOTER__": "Built from public City of Pittsburgh permit and Allegheny County property records.", "__SHARE_NOTE__": ""}),
+  "cin": dict(out="cincinnati.html", data="__FL__", cfg=dict(key="cin", city="Cincinnati", short="Cincinnati", agency="Cincinnati",
+      areaWord="neighborhood", areas=sorted(SHAPES.get("cin", {})), stages=["Permit issued", "Finaled"], issuedAt=0, early=False,
+      florida=False, proRole="", permitSearch="https://cagis.hamilton-co.org/opal/",
+      contactsNote="The contractor is the company the city lists on the permit; the permit record link shows the full contact list. No owners are published; the Hamilton County Auditor shows the owner. Trade contractors come from the HVAC, plumbing, fire protection and elevator permits at the same parcel."),
+    text={"__CITY__": "Cincinnati", "__SCOPE__": "Building permits",
+      "__HEADLINE__": "Private jobs just permitted by the City of Cincinnati, worth an estimated",
+      "__CALL_NOTE__": "Cincinnati publishes permits once issued, with the contractor's company and a link to the permit record.",
+      "__PRO_PLURAL__": "Contractors", "__PRO_TITLE__": "", "__CUT_NOTE__": "New buildings, additions, alterations and repairs; signs, wrecking and parking lots come out.",
+      "__HOW_PULL__": "The City of Cincinnati publishes every permit it issues, updated daily, with the estimated project cost, work class, use group, square footage, units, the contractor's company and the parcel, plus a link to the permit's record on the county's permit system. HVAC, plumbing, fire protection and elevator permits at the same parcel name the trade contractors. Each permit is placed in one of Cincinnati's 50 statistical neighborhoods by location.",
+      "__HOW_STAGE__": "Permit issued, then finaled. Cincinnati publishes permits once issued, not while in review.",
+      "__HOW_CONTACT__": "Every permit names the contractor's company, and most list trade contractors already holding permits at the parcel. No phones or owners are published; the Hamilton County Auditor shows the owner of record.",
+      "__SOURCE__": "City of Cincinnati Open Data, Cincinnati Building Permits",
+      "__FOOTER__": "Built from public City of Cincinnati building permit records.", "__SHARE_NOTE__": ""}),
+  "btr": dict(out="batonrouge.html", data="__FL__", cfg=dict(key="btr", city="Baton Rouge", short="Baton Rouge", agency="EBR",
+      areaWord="council district", nAreas=12, stages=["Permit issued", "Occupancy permit issued"], issuedAt=0, early=False,
+      florida=False, proRole="", permitSearch="https://www.brla.gov/193/Permits-Inspections",
+      contactsNote="The owner, applicant and contractor (company and qualifying person, with address) are as the parish lists them on the permit. No phones are published."),
+    text={"__CITY__": "Baton Rouge", "__SCOPE__": "Building permits",
+      "__HEADLINE__": "Private jobs just permitted in East Baton Rouge Parish, worth an estimated",
+      "__CALL_NOTE__": "East Baton Rouge publishes permits once issued, with the owner, the applicant and the contractor.",
+      "__PRO_PLURAL__": "Owners, applicants and contractors", "__PRO_TITLE__": "", "__CUT_NOTE__": "New buildings, additions, remodels and shell build-outs; re-roofs, signs, fences and pools come out (trade permits are shown as trade contractors).",
+      "__HOW_PULL__": "The City of Baton Rouge and Parish of East Baton Rouge publish every permit they issue, updated daily, with the project value, permit type, description, square footage, the owner, the applicant and the contractor (company, qualifying person and address). This covers the whole parish, including Zachary, Baker and Central addresses the parish permits. Electrical, mechanical, plumbing, gas, generator and re-roof permits at the same address name the trade contractors. Each permit is placed in one of the 12 Metro Council districts by location.",
+      "__HOW_STAGE__": "Permit issued, then occupancy permit issued. The parish publishes permits once issued, not while in review.",
+      "__HOW_CONTACT__": "Nearly every permit names the contractor with the qualifying person and address; more than half name the owner. No phones are published.",
+      "__SOURCE__": "Open Data BR, EBR Building Permits",
+      "__FOOTER__": "Built from public East Baton Rouge Parish building permit records.", "__SHARE_NOTE__": ""}),
+  "den": dict(out="denver.html", data="__FL__", cfg=dict(key="den", city="Denver", short="Denver", agency="Denver",
+      areaWord="council district", nAreas=11, stages=["Permit issued", "Finaled"], issuedAt=0, early=False,
+      florida=False, proRole="", permitSearch="https://aca-prod.accela.com/DENVER/Default.aspx",
+      contactsNote="The contractor is as the city lists it on the permit. The owner and mailing address come from Denver's parcel records. No phones are published."),
+    text={"__CITY__": "Denver", "__SCOPE__": "Construction permits",
+      "__HEADLINE__": "Private jobs just permitted by the City and County of Denver, worth an estimated",
+      "__CALL_NOTE__": "Denver publishes permits once issued, with the contractor; the owner comes from the city's parcel records.",
+      "__PRO_PLURAL__": "Owners and contractors", "__PRO_TITLE__": "", "__CUT_NOTE__": "Change-of-contractor and special event permits come out.",
+      "__HOW_PULL__": "The City and County of Denver publishes every residential and commercial construction permit it issues, updated daily, with the valuation, class of work, units, the contractor, the neighborhood and the parcel. The city's parcel records add each property's owner and mailing address. Each permit is placed in one of Denver's 11 council districts by location (the two at-large seats cover the whole city).",
+      "__HOW_STAGE__": "Permit issued, then finaled (final inspection or certificate of occupancy). Denver publishes permits once issued, not while in review.",
+      "__HOW_CONTACT__": "Nearly every permit names the contractor, and the parcel records name the owner with a mailing address. No phones are published.",
+      "__SOURCE__": "Denver Open Data, Residential and Commercial Construction Permits and Parcels",
+      "__FOOTER__": "Built from public City and County of Denver permit and parcel records.", "__SHARE_NOTE__": ""}),
+  "ftw": dict(out="fortworth.html", data="__FL__", cfg=dict(key="ftw", city="Fort Worth", short="Fort Worth", agency="Fort Worth",
+      areaWord="council district", areas=[f"District {n}" for n in range(2, 12)] + ["Not yet mapped"], stages=["In review", "Approved", "Permit issued", "Finaled"], issuedAt=2, early=True,
+      florida=False, proRole="", permitSearch="https://aca-prod.accela.com/CFW/Default.aspx",
+      contactsNote="The owner is the property owner the city lists on the permit. Fort Worth publishes no contractor or phone; the Tarrant Appraisal District shows the owner's mailing address."),
+    text={"__CITY__": "Fort Worth", "__SCOPE__": "Building permit applications",
+      "__HEADLINE__": "Private jobs just filed with the City of Fort Worth, worth an estimated",
+      "__CALL_NOTE__": "\"In review\" is the earliest look: the application is in plan review or waiting on the applicant, and no permit has been issued.",
+      "__PRO_PLURAL__": "Property owners", "__PRO_TITLE__": "", "__CUT_NOTE__": "Void and withdrawn applications come out.",
+      "__HOW_PULL__": "The City of Fort Worth publishes every permit application from the day it is filed, updated daily, through plan review to issue and final, with the job value, use, units, square footage, project name and description, and the property owner. Buildings filed under one project name at one address are one project here, with their values added up. Each is placed in a council district by location; new projects the city hasn't given an address yet (and the few it hasn't located) are listed under \"Not yet mapped\".",
+      "__HOW_STAGE__": "In review (pending, plan review, incomplete or awaiting the applicant), approved, permit issued, finaled.",
+      "__HOW_CONTACT__": "Most applications name the property owner, often the builder or developer's company. No contractor or phone is published. On new subdivision lots the city sometimes still shows itself as owner; those houses are listed with no owner.",
+      "__SOURCE__": "City of Fort Worth Open Data, Development Permits",
+      "__FOOTER__": "Built from public City of Fort Worth permit records.", "__SHARE_NOTE__": ""}),
+  "lou": dict(out="louisville.html", data="__FL__", cfg=dict(key="lou", city="Louisville", short="Louisville", agency="Louisville Metro",
+      areaWord="council district", nAreas=26, stages=["Permit issued", "Completed"], issuedAt=0, early=False,
+      florida=False, proRole="", permitSearch="https://louisvilleky.gov/government/construction-review",
+      contactsNote="The contractor is as Louisville Metro lists it on the permit. No owners or phones are published; the Jefferson County PVA shows the owner. Trade contractors come from the electrical, HVAC and fire protection permits at the same address."),
+    text={"__CITY__": "Louisville", "__SCOPE__": "Active construction permits",
+      "__HEADLINE__": "Private jobs just permitted by Louisville Metro, worth an estimated",
+      "__CALL_NOTE__": "Louisville publishes permits once issued, with the contractor where one is named.",
+      "__PRO_PLURAL__": "Contractors", "__PRO_TITLE__": "", "__CUT_NOTE__": "New, addition, alteration and foundation permits; wrecking, parking lots and changes of use come out.",
+      "__HOW_PULL__": "Louisville Metro publishes every active construction permit it has issued in Jefferson County, updated daily, with the project cost, permit type, square footage, zoning, the contractor and the Metro Council district. Completed permits drop off the city's list. Electrical, HVAC and fire protection permits at the same address name the trade contractors.",
+      "__HOW_STAGE__": "Permit issued. Louisville publishes permits once issued, not while in review, and drops them when complete.",
+      "__HOW_CONTACT__": "About half the permits name the contractor; a few list trade contractors already holding permits at the address. No owners or phones are published; the Jefferson County PVA link shows the owner.",
+      "__SOURCE__": "Louisville Metro Open Data, Active Construction Permits",
+      "__FOOTER__": "Built from public Louisville Metro permit records.", "__SHARE_NOTE__": ""}),
+}
+for region, c in FL_CITIES.items():
+    if region not in HIDDEN:
+        app(c["out"], c["cfg"]["city"] + " · Contract Connect", "fl_body.html", "fl_script.js", region,
+            [("const CFG = __CFG__;", "const CFG = " + json.dumps(c["cfg"]) + ";"), ("const SRC = __FL__;", "const SRC = D.SRC;")],
+            list(c["text"].items()))
 
 # The published site: shared files, the landing, sign-in and legal pages, and the app of every region not hidden.
 if "--site" in sys.argv:

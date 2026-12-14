@@ -1,6 +1,6 @@
 # Contract Connect
 
-Early construction leads for New York City and Austin, Texas (Westchester County is built but hidden for now; see "Hiding a region"). Public landing page, sign-up, each user picks the boroughs, districts and towns they work in, then sees the call lists, project pages and trade estimates for those areas only.
+Early construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge, Denver, Fort Worth and Louisville (Westchester County is built but hidden for now; see "Hiding a region"). Public landing page, sign-up, each user picks the boroughs, districts and towns they work in, then sees the call lists, project pages and trade estimates for those areas only.
 
 ## Pages
 
@@ -11,17 +11,36 @@ Early construction leads for New York City and Austin, Texas (Westchester County
 | `areas.html` | Pick areas (first step after sign-up; "My areas" afterwards) |
 | `nyc.html` | NYC app: Department of Buildings filings |
 | `austin.html` | Austin app: site plans and building permits |
+| `sf.html` | San Francisco app: Department of Building Inspection filings |
+| `chicago.html` | Chicago app: Department of Buildings permits |
+| `nashville.html` | Nashville app: Metro Codes permit applications and permits |
+| `la.html` | Los Angeles app: LADBS permit submissions |
+| `seattle.html` | Seattle app: SDCI building permits and land use applications |
+| `miami.html` | Miami-Dade County app: county building permits |
+| `orlando.html` | Orlando app: City of Orlando permit applications |
+| `raleigh.html` | Raleigh app: City of Raleigh building permits |
+| `sanantonio.html` | San Antonio app: commercial project applications and permits |
+| `lasvegas.html` | Las Vegas app: City of Las Vegas building permits |
+| `boston.html` | Boston app: approved building permits |
+| `mesa.html` | Mesa, Arizona app: building permits from the day opened |
+| `neworleans.html` | New Orleans app: issued building permits |
+| `pittsburgh.html` | Pittsburgh app: issued building permits |
+| `cincinnati.html` | Cincinnati app: issued building permits |
+| `batonrouge.html` | Baton Rouge app: East Baton Rouge Parish building permits |
+| `denver.html` | Denver app: residential and commercial construction permits |
+| `fortworth.html` | Fort Worth app: building permit applications from the day filed |
+| `louisville.html` | Louisville app: active construction permits |
 | `westchester.html` | Westchester app: County Planning Board referrals (hidden for now) |
 
 ## Hiding a region
 
-`"hidden_regions"` in `site_config.json` lists regions to hide: `wc` (Westchester), `nyc`, `atx` (Austin). Westchester is hidden for now. A hidden region's page is not built or published, it drops out of the menus, the area picker, the landing page and sign-in routing, and the daily job skips its pull and upload. Its code and data stay in the repo, its rows already in Supabase are left alone, and users keep the areas they picked there (saving the area picker doesn't drop them). To bring it back, take it out of the list and push to `main`.
+`"hidden_regions"` in `site_config.json` lists regions to hide: `wc` (Westchester), `nyc`, `atx` (Austin), `sf` (San Francisco), `chi` (Chicago), `nash` (Nashville), `la` (Los Angeles), `sea` (Seattle), `mia` (Miami-Dade), `orl` (Orlando), `ral` (Raleigh), `sa` (San Antonio), `lv` (Las Vegas), `bos` (Boston), `mesa` (Mesa), `nola` (New Orleans), `pgh` (Pittsburgh), `cin` (Cincinnati), `btr` (Baton Rouge), `den` (Denver), `ftw` (Fort Worth), `lou` (Louisville). Westchester is hidden for now. A hidden region's page is not built or published, it drops out of the menus, the area picker, the landing page and sign-in routing, and the daily job skips its pull and upload. Its code and data stay in the repo, its rows already in Supabase are left alone, and users keep the areas they picked there (saving the area picker doesn't drop them). To bring it back, take it out of the list and push to `main`.
 
 Sources are in `src/`; `python3 build.py` writes the pages above plus `cc.js` and `cc.css`. **The built pages contain no project data.** After sign-in, the app pages load data from Supabase, and the database returns only rows in the areas the user picked.
 
 ## Map and trades
 
-- **Map** (`src/ccmap.js`, used by both apps): town and borough outlines, the user's areas lit up, one circle per project sized by the estimate for the user's trades (orange = call list, gray = filtered out). Zoom with the +/− buttons, Ctrl/⌘ + scroll, a double-click or two fingers; drag to move; click a town or borough to zoom to it. Outlines are in `data/shapes.json`, made by `python3 pull_shapes.py` from NYC Open Data (borough boundaries), Westchester County GIS (municipal boundaries) and Austin Open Data (council districts). Boundaries rarely change, so run it only if they do.
+- **Map** (`src/ccmap.js`, used by both apps): town and borough outlines, the user's areas lit up, one circle per project sized by the estimate for the user's trades (orange = call list, gray = filtered out). Zoom with the +/− buttons, Ctrl/⌘ + scroll, a double-click or two fingers; drag to move; click a town or borough to zoom to it. Outlines are in `data/shapes.json`, made by `python3 pull_shapes.py` from NYC Open Data (borough boundaries), Westchester County GIS (municipal boundaries) and Austin Open Data (council districts) DataSF (supervisor districts) the Chicago Data Portal (community areas) Nashville Open Data, LA Open Data and City of Seattle GIS (council districts). Boundaries rarely change, so run it only if they do.
 - **Trades**: each account can sell several trades. Estimates, tables and emails add up the selected trades; with one trade everything reads as before. Users pick trades at sign-up (on the areas page) and switch them with the "Selling" menu in the apps. They are saved in `profiles.trades` (add the column with `supabase/2026-11-add-trades.sql` on a database set up before this change).
 
 ## How access works
@@ -47,11 +66,27 @@ To look up a user or switch off someone's access: Supabase **Table Editor -> pro
 
 # Data sources and the two apps
 
-Three pages, same idea: find private construction jobs at the earliest public moment, size each trade's slice, and show who to contact.
+Fourteen pages, same idea: find private construction jobs at the earliest public moment, size each trade's slice, and show who to contact.
 
 - `westchester.html`: Westchester County, from County Planning Board referrals (described below; hidden for now).
 - `nyc.html`: New York City's five boroughs, from Department of Buildings filings (see "NYC").
-- `austin.html`: Austin's ten council districts, from site plans and building permits (see "Austin" at the end).
+- `austin.html`: Austin's ten council districts, from site plans and building permits (see "Austin").
+- `sf.html`: San Francisco's eleven supervisor districts, from Department of Building Inspection filings (see "San Francisco").
+- `chicago.html`: Chicago's 77 community areas, from Department of Buildings permits (see "Chicago").
+- `nashville.html`: Nashville's 35 council districts, from Metro Codes permit applications and permits (see "Nashville").
+- `la.html`: Los Angeles's 15 council districts, from LADBS building permit submissions (see "Los Angeles").
+- `seattle.html`: Seattle's 7 council districts, from SDCI building permits and land use applications (see "Seattle").
+- `miami.html` and `orlando.html`: Miami-Dade County's 13 commission districts and Orlando's 6 commissioner districts (see "Florida").
+- `raleigh.html`: Raleigh's 18 planning areas (see "Raleigh").
+- `sanantonio.html`, `lasvegas.html`, `boston.html`: San Antonio's 10 council districts, Las Vegas's 6 wards and Boston's 26 neighborhoods (see "San Antonio, Las Vegas and Boston").
+- `mesa.html`, `neworleans.html`: Mesa's 6 council districts and New Orleans' 5 council districts, A to E (see "Mesa and New Orleans").
+- `pittsburgh.html`, `cincinnati.html`, `batonrouge.html`: Pittsburgh's 9 council districts, Cincinnati's 50 neighborhoods and East Baton Rouge's 12 Metro Council districts (see "Pittsburgh, Cincinnati and Baton Rouge").
+- `denver.html`: Denver's 11 council districts (see "Denver").
+- `fortworth.html`, `louisville.html`: Fort Worth's 10 council districts (2 to 11) plus "Not yet mapped", and Louisville's 26 Metro Council districts (see "Fort Worth and Louisville" at the end).
+
+The account bar shows only the cities a user picked (cities are chosen once, at sign-up), with short labels when there are more than four.
+
+New cities are added only where the city publishes its permit filings as a live, daily-updated API, as NYC does.
 
 ## Westchester
 
@@ -109,7 +144,7 @@ There is no automated lookup: citysquared.com blocks automated browsers, so perm
 
 ## Automatic refresh
 
-`.github/workflows/refresh.yml` runs every morning at 10:17 UTC (about 5 to 6 am New York), on every push to `main`, and on demand from the Actions tab. It pulls fresh NYC filings (`pull_nyc.py`), Austin site plans and permits (`pull_austin.py`) and, unless Westchester is hidden, Westchester referrals (`pull_westchester.py`), uploads them to Supabase, rebuilds the pages and publishes them to GitHub Pages at https://rezcagroup.github.io/contract-connect/. Nothing is committed back; the fresh data goes only to the published site. If the county service is down, the Westchester page is published from the data already in the repo. Running the pull scripts by hand and committing is only needed to update the copies in the repo.
+`.github/workflows/refresh.yml` runs every morning at 10:17 UTC (about 5 to 6 am New York), on every push to `main`, and on demand from the Actions tab. It pulls fresh NYC filings (`pull_nyc.py`), Austin site plans and permits (`pull_austin.py`), San Francisco filings (`pull_sf.py`), Chicago permits (`pull_chicago.py`), Nashville permits (`pull_nashville.py`), Los Angeles submissions (`pull_la.py`), Seattle permits (`pull_seattle.py`), Miami-Dade permits (`pull_miami.py`), Orlando applications (`pull_orlando.py`), Raleigh permits (`pull_raleigh.py`), San Antonio (`pull_sanantonio.py`), Las Vegas (`pull_lasvegas.py`), Boston (`pull_boston.py`), Mesa and New Orleans permits (`pull_mesa.py`, `pull_neworleans.py`), Pittsburgh, Cincinnati and Baton Rouge permits (`pull_pittsburgh.py`, `pull_cincinnati.py`, `pull_batonrouge.py`), Denver permits (`pull_denver.py`), Fort Worth and Louisville permits (`pull_fortworth.py`, `pull_louisville.py`) and, unless Westchester is hidden, Westchester referrals (`pull_westchester.py`), uploads them to Supabase, rebuilds the pages and publishes them to GitHub Pages at https://rezcagroup.github.io/contract-connect/. Nothing is committed back; the fresh data goes only to the published site. If the county service is down, the Westchester page is published from the data already in the repo. Running the pull scripts by hand and committing is only needed to update the copies in the repo.
 
 ## Estimates
 
@@ -184,3 +219,227 @@ How the Austin page differs from NYC:
 - **Public work.** City, school district, county, state, university and other public owners are cut, as are site plans for public/civic land use.
 
 Source files: `src/austin_body.html`, `src/austin_script.js` (placeholder `__AUSTIN__`).
+
+## San Francisco
+
+`sf.html` is built from two DataSF datasets (Socrata API on `data.sf.gov`, no key needed):
+
+- `i98e-djp9` Building Permits: every permit application from the day it is filed, with status (filed, approved, issued, complete), estimated cost (or DBI's revised cost, if higher), existing and proposed units and stories, use, construction type, block and lot, and supervisor district. No floor area.
+- `3pee-9qhc` Building Permits Contacts: the people and firms on each permit by role (architect, engineer, contractor, permit expediter, authorized agent, project contact), with the contractor's California license number. No phone numbers, emails or owners.
+
+Refresh (needs network access to `data.sf.gov`):
+
+```
+python3 pull_sf.py         # last 180 days; pass a number for a different window
+python3 build.py
+```
+
+`pull_sf.py` keeps new buildings, additions and alterations with $500,000+ cost or 5+ new homes, filed in the window, one row per permit, and writes `data/sf.json`. Follow-up filings on earlier permits (revisions, deferred MEP submittals, as-builts) are left out. Set `SF_APP_TOKEN` to avoid rate limits.
+
+How the San Francisco page differs from NYC:
+
+- **Contacts.** Names and firms only. A contractor's card links to the California license lookup (CSLB), which shows their business phone; the lookup sometimes asks for the license number, which the card shows. Touch 1 goes to the architect (or the agent or expediter); Touch 2 goes to the contractor, when one is named.
+- **Value.** Always the cost estimated on the permit; there is no cost-per-square-foot setting.
+- **Public work.** DBI doesn't publish owners, so public work is cut where the description or the firms name a public agency.
+
+Source files: `src/sf_body.html`, `src/sf_script.js` (placeholder `__SF__`).
+
+## Chicago
+
+`chicago.html` is built from the City of Chicago Data Portal (Socrata API, no key needed):
+
+- `ydr8-5enu` Building Permits: every permit the Department of Buildings issues, with the reported cost, the work description, community area, ward and property PIN, and up to 15 contacts (owner, architect, general contractor, electrical, plumbing, HVAC and masonry contractors, expediter), each with a city. No floor area, no phone numbers.
+- `igwz-8jzy` Boundaries - Community Areas: the names and outlines of the 77 community areas, which users pick as their areas.
+
+Refresh (needs network access to `data.cityofchicago.org`):
+
+```
+python3 pull_chicago.py    # last 180 days; pass a number for a different window
+python3 build.py
+```
+
+`pull_chicago.py` keeps new construction, renovation/alteration and express permits issued in the window with $500,000+ reported cost or 5+ new homes, groups permits at one address into one project (taking the largest cost, since phases repeat it), reads stories and units from the description where stated, and writes `data/chicago.json`. Set `CHICAGO_APP_TOKEN` to avoid rate limits.
+
+How the Chicago page differs from NYC:
+
+- **Later stage.** Chicago publishes permits once issued, not while in review. Stage is permit issued, under inspection, complete.
+- **The whole team is named.** Owner, architect, GC and the electrical, plumbing, HVAC and masonry contractors are usually on the permit. Each row shows whether the selected trade is still open (no contractor of that trade on the permit) or already named, and the project page warns when it's named. Trades the city doesn't list (concrete, framing, site work, roofing, windows, painting) are always open.
+- **Areas.** 77 community areas; the app shows a dropdown instead of buttons when a user has more than six.
+
+Source files: `src/chicago_body.html`, `src/chicago_script.js` (placeholder `__CHICAGO__`).
+
+## Nashville
+
+`nashville.html` is built from three Nashville Open Data ArcGIS feature services (public, no key needed):
+
+- Building Permit Applications: building permits in plans review, not yet issued (the earliest public step).
+- Building Permits Issued: the same permits once issued. Both give type and use, construction cost, a description, parcel, council district, location and one contact name. No phone numbers, no owner.
+- Trade Permits: electrical, plumbing and gas/mechanical permits with the trade contractor's company, matched to a building permit by parcel (filed on or after the building permit).
+
+Refresh (needs network access to `services2.arcgis.com`):
+
+```
+python3 pull_nashville.py  # last 180 days; pass a number for a different window
+python3 build.py
+```
+
+`pull_nashville.py` keeps new buildings, additions, rehabs, shells and tenant finish-outs with $500,000+ construction cost, filed or issued in the window, reads floor area, units and stories from the description where stated, and writes `data/nashville.json`.
+
+How the Nashville page differs from NYC:
+
+- **Stage.** In plans review or permit issued.
+- **Homes.** About half the jobs are $500K+ new houses, so the call list has a commercial / homes setting.
+- **Contacts.** One permit contact (usually the builder) plus the trade contractors; the project page warns when the selected trade's permit is already pulled. Owners come from the parcel viewer link.
+
+Source files: `src/nashville_body.html`, `src/nashville_script.js` (placeholder `__NASHVILLE__`).
+
+## Los Angeles
+
+`la.html` is built from LA Open Data (Socrata API, no key needed):
+
+- `gwh9-jnip` Building and Safety - Building Permits Submitted from 2020 to Present: every permit from the day it's submitted to LADBS, through plan check, to issue, with valuation, floor area, dwelling units added, height, construction type, use, council district, community plan area, neighborhood council and APN. **No names** (owner, applicant, architect or contractor), and LADBS refreshes it **weekly**.
+- `pxeu-7j74` LA Council Districts: the 15 district outlines.
+
+Refresh (needs network access to `data.lacity.org`):
+
+```
+python3 pull_la.py         # last 180 days; pass a number for a different window
+python3 build.py
+```
+
+`pull_la.py` keeps new buildings, additions and alterations with $500,000+ valuation or 5+ new homes, leaves out supplemental permits (rechecks and revisions), reads units and stories from the description where the record leaves them blank, tags 2025 wildfire rebuilds, and writes `data/la.json`. Set `LA_APP_TOKEN` to avoid rate limits.
+
+How the Los Angeles page differs from NYC:
+
+- **No names.** Each project links to the LA County Assessor (owner of record, by APN), the LADBS permit report (applicant and any contractor on file) and ZIMAS. The email is addressed to the owner, to fill in. The "Repeat players" tab is "Hot spots": community plan areas, neighborhood councils and ZIP codes with several jobs.
+- **Wildfire rebuilds.** Tagged, with a call-list setting to show only rebuilds or leave them out.
+- **Stage.** Submitted, plan check, ready to issue, permit issued, complete, from the LADBS status.
+
+Source files: `src/la_body.html`, `src/la_script.js` (placeholder `__LA__`).
+
+## Seattle
+
+`seattle.html` is built from Seattle Open Data (Socrata API, no key needed):
+
+- `76t5-zqzr` Building Permits (SDCI): every permit from the day the application is accepted, through review and corrections, to issue, with estimated cost, housing units added, description, permit class and type, related land use case, a link to the Seattle Services Portal record and the location. A contractor company is named on only a few.
+- `ht3q-kdvx` Land Use Permits: Master Use Permits, filed before the building permit. Kept when no building permit on the list points to them, and when they're a building job (not a lot split, unit-lot subdivision, boundary adjustment or fee change).
+- `m8qx-ubtq` (data.wa.gov) L&I Contractor License Data: the phone for a named contractor.
+
+Refresh (needs network access to `data.seattle.gov` and `data.wa.gov`, and `data/shapes.json` with the Seattle districts):
+
+```
+python3 pull_seattle.py    # building permits from the last 180 days, land use from the last 365
+python3 build.py
+```
+
+Seattle's permits don't name a council district, so `pull_seattle.py` places each one in a district by its location, using the outlines in `data/shapes.json` (made by `python3 pull_shapes.py sea`). Set `SEATTLE_APP_TOKEN` to avoid rate limits.
+
+How the Seattle page differs from NYC:
+
+- **Almost no names.** No owner, applicant or architect; a contractor on a few permits (with an L&I phone where it matches). Each project links to its Seattle Services Portal record (applicant and contacts on file) and the King County parcel viewer (owner of record). The "Repeat players" tab is "Hot spots": districts, ZIP codes and any repeat contractor.
+- **Stage.** Land use review, building permit review, ready to issue, permit issued, complete.
+
+Source files: `src/seattle_body.html`, `src/seattle_script.js` (placeholder `__SEATTLE__`).
+
+## Florida (Miami-Dade and Orlando)
+
+Both cities share one page: `src/fl_body.html` and `src/fl_script.js`. Each pull script writes the same row format (stage, kind, contacts with phones, trade contractors and record links are worked out in Python), and `FL_CITIES` in `build.py` sets the city name, districts, stage names and page text.
+
+**Miami-Dade** (`pull_miami.py`), from Miami-Dade County's ArcGIS services:
+
+- Building Permits Issued By Miami-Dade County: every building permit the county issues (mostly unincorporated Miami-Dade), with estimated value, use, square footage, units, floors, scope categories, owner, architect, and the contractor with Florida license number and phone. **Issued permits only.**
+- Property Point View: each folio's location and the owner's mailing address. The permits carry no location, so each is placed in a commission district by its parcel point (outlines from `python3 pull_shapes.py mia`).
+
+Permits under one master permit (a building's windows, roof and so on, each repeating the project's value) are one project: the value is counted once and the other permits' contractors are listed as trade contractors. A project whose only permit is for one trade is labeled as that trade's job, and its contractor as that trade's contractor, not the GC. Roof-only, fence, demolition and event permits are left out.
+
+**Orlando** (`pull_orlando.py`), from `data.cityoforlando.net` (Socrata):
+
+- `ryhf-m453` Permit Applications: every application from the day it's processed, through review cycles, to issue and certificate of occupancy, with estimated cost, square footage, project name, work type, commissioner district, property owner and contractor (company, qualifier, address, phone). Electrical, mechanical, plumbing and fire permits at the same parcel name the trade contractors.
+- The portal's firewall refuses a `$where` that combines several quoted conditions with AND, so the application type is sent as a plain column filter.
+- The records carry no coordinates; the US Census batch geocoder places each address (about two thirds match; the rest are left off the map but stay on every list).
+
+Refresh:
+
+```
+python3 pull_miami.py      # issued in the last 180 days
+python3 pull_orlando.py    # processed in the last 180 days
+python3 build.py
+```
+
+## Raleigh
+
+`raleigh.html` uses the same shared page as Miami-Dade and Orlando (`FL_CITIES` in `build.py`, with `florida=False`, which leaves out the Florida trade notes). `pull_raleigh.py` reads the City of Raleigh's "Building Permits Issued Past 180 Days" ArcGIS service: every building permit issued in the last 180 days, with estimated cost, square footage, stories, housing units, project name and description, the parcel owner with mailing address, and the contractor with phone, email and NC license. **Issued permits only.**
+
+The areas are Raleigh's 18 Citizen Advisory Council planning areas ("Five Points", "Midtown" ...): the council-district layer is on a server this project can't reach, and the permits don't name an area, so each permit is placed by its location (outlines from `python3 pull_shapes.py ral`). That layer also lists council chairs' personal contacts; they are not used.
+
+```
+python3 pull_raleigh.py
+python3 build.py
+```
+
+## San Antonio, Las Vegas and Boston
+
+All three use the shared page (`FL_CITIES` in `build.py`, `florida=False`).
+
+- **San Antonio** (`pull_sanantonio.py`, CKAN on `data.sanantonio.gov`, dataset `building-permits`): Commercial Project Applications from the day they're submitted (declared valuation, floor area, project name, council district, location and the primary contact, a person and company), plus issued commercial permits. An issued permit at an application's address moves that project to "permit issued"; several applications at one address are one project. The city's review-track prefixes ("Complex Plans - ", "EXPRESS - ") are dropped from project names. No phones or owners; the Bexar Appraisal District link shows the owner. The city states no valuation on house applications, so this is commercial work only.
+- **Las Vegas** (`pull_lasvegas.py`, City of Las Vegas ArcGIS): issued building permits (new buildings, multifamily, tenant improvements, over-the-counter; grading, fences, signs and pools left out) with declared valuation, the applicant (usually the contractor's company), the parcel owner with mailing address and the Nevada contractor license numbers. The city's parcel layer (`CLV_PARCELS_POLY`) gives each permit's ward and map location. City of Las Vegas only, not unincorporated Clark County.
+- **Boston** (`pull_boston.py`, Analyze Boston): approved building permits with declared valuation, work type, description, square footage and applicant; the FY2026 property assessment (resource `ee73430d-...`) adds each parcel's owner and mailing address; electrical, plumbing and fire alarm permits at the same parcel are listed as trade contractors. Each permit is placed in one of 26 neighborhoods by location (outlines from `python3 pull_shapes.py bos`). Update the assessment resource id when the city publishes a new fiscal year.
+
+```
+python3 pull_sanantonio.py
+python3 pull_lasvegas.py
+python3 pull_boston.py
+python3 build.py
+```
+
+## Mesa and New Orleans
+
+Both use the shared page (`FL_CITIES` in `build.py`, `florida=False`).
+
+- **Mesa, Arizona** (`pull_mesa.py`, Socrata on `data.mesaaz.gov`, dataset `dzpk-hxfb`): every building permit from the day it's opened, updated daily, with total valuation, type of work, project name and description, square footage, dwelling units, council district, location, the applicant, and the contractor with phone, email and Arizona ROC license. "Fees Due" and "Fees Paid" permits are shown as "Not yet issued", the earliest stage. No owners are published; the Maricopa County Assessor link covers that.
+- **New Orleans** (`pull_neworleans.py`, Socrata on `data.nola.gov`, dataset `rcm3-fn58`): issued new construction and renovation permits of $250K+ (the other cities use $500K; New Orleans has few large permits) with construction value, description, land use, owner, applicant and contractor. Electrical, HVAC, gas, generator, elevator, roofing and hood permits at the same parcel (PIN) are listed as trade contractors; their stated value repeats the whole project's, so they aren't rows of their own. Most permits don't name a council district, so each is placed in District A to E by location (outlines from `python3 pull_shapes.py nola`, dataset `d49t-wy6p`). Published once issued, not in review.
+
+```
+python3 pull_mesa.py
+python3 pull_neworleans.py
+python3 build.py
+```
+
+## Pittsburgh, Cincinnati and Baton Rouge
+
+All three use the shared page (`FL_CITIES` in `build.py`, `florida=False`) and publish permits once issued.
+
+- **Pittsburgh** (`pull_pittsburgh.py`, WPRDC CKAN, PLI Permits resource `f4d1177a-...`): building permits of $250K+ (lower than most cities' $500K, as Pittsburgh has few large permits) with total project value, work type, description, council district (1 to 9), neighborhood and location. Building permits name no owner or contractor, so the pull adds the owner's mailing address from the Allegheny County Property Assessments (resource `65855e14-...`; the county publishes no owner names, so the address stands in for the name) and lists the contractors on electrical, mechanical, sprinkler and fire alarm permits at the same parcel. Owners whose mailing address is the City-County Building, the County Courthouse or the Housing Authority are marked public.
+- **Cincinnati** (`pull_cincinnati.py`, Socrata on `data.cincinnati-oh.gov`, dataset `uhjb-xac9`): building permits (new, addition, alteration, repair) with estimated cost, use group, square footage, units, the contractor's company and a link to the permit on CAGIS. HVAC, plumbing, fire protection and elevator permits at the same parcel are trade contractors. Placed in one of 50 statistical neighborhoods by location (`python3 pull_shapes.py cin`); the US Census geocoder places the few without a location. No owners; the Hamilton County Auditor link covers that.
+- **Baton Rouge** (`pull_batonrouge.py`, Socrata on `data.brla.gov`, dataset `7fq7-8j7r`): East Baton Rouge Parish new building, addition, remodel and shell build-out permits of $250K+ (lower than most cities' $500K, as the parish has few large permits) with project value, description, owner, applicant and contractor (company, qualifying person, address). Trade permits at the same address are trade contractors, and a later occupancy permit there marks the job complete. Placed in one of 12 Metro Council districts by location (`python3 pull_shapes.py btr`).
+
+```
+python3 pull_pittsburgh.py
+python3 pull_cincinnati.py
+python3 pull_batonrouge.py
+python3 build.py
+```
+
+## Denver
+
+Uses the shared page (`FL_CITIES` in `build.py`, `florida=False`).
+
+- **Denver** (`pull_denver.py`, Denver Open Data ArcGIS): the Residential (`ODC_DEV_RESIDENTIALCONSTPERMIT_P`) and Commercial (`ODC_DEV_COMMERCIALCONSTPERMIT_P`) Construction Permits, issued with $500K+ valuation: new buildings, additions, alterations and tenant finishes, repairs, foundations and other structures (change-of-contractor and special event permits left out). Each names the contractor; the parcel layer (`ODC_PROP_PARCELS_A`) adds the owner and mailing address by schedule number. A final or certificate of occupancy date marks the job finaled. Placed in one of 11 council districts by location (`python3 pull_shapes.py den`; the two at-large seats have no district and are skipped). Published once issued; no phones.
+
+```
+python3 pull_denver.py
+python3 build.py
+```
+
+## Fort Worth and Louisville
+
+Both use the shared page (`FL_CITIES` in `build.py`, `florida=False`).
+
+- **Fort Worth** (`pull_fortworth.py`, City of Fort Worth ArcGIS `CIVIC/Permits` MapServer layer 0): residential and commercial building permit applications (new, addition, remodel) with $500K+ job value, from the day filed: in review, approved, issued, finaled (void and withdrawn left out). The owner is on most; no contractor or phone is published. Buildings filed under one project name at one address are one row with their values added up. Placed in council districts 2 to 11 by location (the mayor holds seat 1; `python3 pull_shapes.py ftw`). The US Census geocoder places the few the city didn't; new projects the city hasn't given an address ("FOR REVIEW ONLY WAY") are listed under the area "Not yet mapped", off the map. On new subdivision lots the city sometimes still shows itself as owner; those houses get no owner and aren't marked public.
+- **Louisville** (`pull_louisville.py`, Louisville Metro ArcGIS `active_construction_permits`): new, addition, alteration and foundation permits with $250K+ project cost (lower than most cities' $500K, as Louisville has few large permits) and the contractor where named (about half). Electrical, HVAC and fire protection permits at the same address are trade contractors. 26 Metro Council districts from the permit (location as a fallback; `python3 pull_shapes.py lou`). The city lists only active permits, so completed ones drop off; no owners or phones.
+
+```
+python3 pull_fortworth.py
+python3 pull_louisville.py
+python3 build.py
+```

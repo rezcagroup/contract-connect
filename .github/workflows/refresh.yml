@@ -1,4 +1,4 @@
-# Pulls fresh NYC DOB filings, Austin site plans and permits, and Westchester County referrals every morning (the schedule fires several times a day because GitHub delays cron runs),
+# Pulls fresh NYC DOB filings, Austin site plans and permits, San Francisco DBI filings, Chicago permits, Nashville permits, Los Angeles permits, Seattle permits, Miami-Dade, Orlando, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge, Denver, Fort Worth and Louisville permits and Westchester County referrals every morning (the schedule fires several times a day because GitHub delays cron runs),
 # uploads them to Supabase (where signed-in users read only the areas they picked), rebuilds the Contract Connect pages and publishes them with GitHub Pages.
 # The published pages hold no project data.
 # Needs repository secrets SUPABASE_URL and SUPABASE_SECRET_KEY (Settings -> Secrets and variables -> Actions).
@@ -49,6 +49,81 @@ jobs:
         env:
           AUSTIN_APP_TOKEN: ${{ secrets.AUSTIN_APP_TOKEN }}
         run: python3 pull_austin.py
+      - name: Pull San Francisco building permit filings
+        # If DataSF is down, publish with the San Francisco data already in the repo.
+        continue-on-error: true
+        env:
+          SF_APP_TOKEN: ${{ secrets.SF_APP_TOKEN }}
+        run: python3 pull_sf.py
+      - name: Pull Chicago building permits
+        # If the Chicago Data Portal is down, publish with the Chicago data already in the repo.
+        continue-on-error: true
+        env:
+          CHICAGO_APP_TOKEN: ${{ secrets.CHICAGO_APP_TOKEN }}
+        run: python3 pull_chicago.py
+      - name: Pull Nashville building permits
+        # If Nashville Open Data is down, publish with the Nashville data already in the repo.
+        continue-on-error: true
+        run: python3 pull_nashville.py
+      - name: Pull Los Angeles building permit submissions
+        # If LA Open Data is down, publish with the Los Angeles data already in the repo.
+        continue-on-error: true
+        env:
+          LA_APP_TOKEN: ${{ secrets.LA_APP_TOKEN }}
+        run: python3 pull_la.py
+      - name: Pull Seattle building permits and land use applications
+        # If Seattle Open Data is down, publish with the Seattle data already in the repo.
+        continue-on-error: true
+        env:
+          SEATTLE_APP_TOKEN: ${{ secrets.SEATTLE_APP_TOKEN }}
+        run: python3 pull_seattle.py
+      - name: Pull Miami-Dade County building permits
+        # If the county service is down, publish with the Miami-Dade data already in the repo.
+        continue-on-error: true
+        run: python3 pull_miami.py
+      - name: Pull Orlando permit applications
+        # If Orlando's portal is down, publish with the Orlando data already in the repo.
+        continue-on-error: true
+        env:
+          ORLANDO_APP_TOKEN: ${{ secrets.ORLANDO_APP_TOKEN }}
+        run: python3 pull_orlando.py
+      - name: Pull Raleigh building permits
+        # If Raleigh's service is down, publish with the Raleigh data already in the repo.
+        continue-on-error: true
+        run: python3 pull_raleigh.py
+      - name: Pull San Antonio commercial applications and permits
+        continue-on-error: true
+        run: python3 pull_sanantonio.py
+      - name: Pull Las Vegas building permits
+        continue-on-error: true
+        run: python3 pull_lasvegas.py
+      - name: Pull Boston approved building permits
+        continue-on-error: true
+        run: python3 pull_boston.py
+      - name: Pull Mesa building permits
+        continue-on-error: true
+        run: python3 pull_mesa.py
+      - name: Pull New Orleans building permits
+        continue-on-error: true
+        run: python3 pull_neworleans.py
+      - name: Pull Pittsburgh building permits
+        continue-on-error: true
+        run: python3 pull_pittsburgh.py
+      - name: Pull Cincinnati building permits
+        continue-on-error: true
+        run: python3 pull_cincinnati.py
+      - name: Pull Baton Rouge building permits
+        continue-on-error: true
+        run: python3 pull_batonrouge.py
+      - name: Pull Denver construction permits
+        continue-on-error: true
+        run: python3 pull_denver.py
+      - name: Pull Fort Worth permit applications
+        continue-on-error: true
+        run: python3 pull_fortworth.py
+      - name: Pull Louisville construction permits
+        continue-on-error: true
+        run: python3 pull_louisville.py
       - name: Pull Westchester County referrals
         # Skipped while Westchester is in "hidden_regions" in site_config.json.
         # If the county service is down, publish with the Westchester data already in the repo.
