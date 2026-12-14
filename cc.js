@@ -22,10 +22,13 @@ CC.ALL_REGIONS = {nyc:{name:'New York City', short:'NYC', page:'nyc.html', unit:
   mia:{name:'Miami-Dade', short:'Miami', page:'miami.html', unit:'commission districts', one:'commission district'},
   orl:{name:'Orlando', short:'Orlando', page:'orlando.html', unit:'commissioner districts', one:'commissioner district'},
   ral:{name:'Raleigh', short:'Raleigh', page:'raleigh.html', unit:'planning areas', one:'planning area'},
+  sa:{name:'San Antonio', short:'S.A.', page:'sanantonio.html', unit:'council districts', one:'council district'},
+  lv:{name:'Las Vegas', short:'Vegas', page:'lasvegas.html', unit:'wards', one:'ward'},
+  bos:{name:'Boston', short:'Boston', page:'boston.html', unit:'neighborhoods', one:'neighborhood'},
   wc:{name:'Westchester', short:'Westchester', page:'westchester.html', unit:'towns', one:'town'}};
 CC.HIDDEN = ["wc"];
 CC.REGIONS = Object.fromEntries(Object.entries(CC.ALL_REGIONS).filter(([k])=>!CC.HIDDEN.includes(k)));
-CC.ASSUME_KEYS = ['wcl-assume','nyc-assume','atx-assume','sf-assume','chi-assume','nash-assume','la-assume','sea-assume','mia-assume','orl-assume','ral-assume'];  // each app's saved settings in this browser
+CC.ASSUME_KEYS = ['wcl-assume','nyc-assume','atx-assume','sf-assume','chi-assume','nash-assume','la-assume','sea-assume','mia-assume','orl-assume','ral-assume','sa-assume','lv-assume','bos-assume'];  // each app's saved settings in this browser
 
 function notReady(){
   document.body.className = 'cc-page';

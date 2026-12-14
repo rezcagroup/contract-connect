@@ -1,6 +1,6 @@
 # Contract Connect
 
-Early construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville and Raleigh (Westchester County is built but hidden for now; see "Hiding a region"). Public landing page, sign-up, each user picks the boroughs, districts and towns they work in, then sees the call lists, project pages and trade estimates for those areas only.
+Early construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas and Boston (Westchester County is built but hidden for now; see "Hiding a region"). Public landing page, sign-up, each user picks the boroughs, districts and towns they work in, then sees the call lists, project pages and trade estimates for those areas only.
 
 ## Pages
 
@@ -19,11 +19,14 @@ Early construction leads for New York City, Los Angeles, Chicago, Miami-Dade, Sa
 | `miami.html` | Miami-Dade County app: county building permits |
 | `orlando.html` | Orlando app: City of Orlando permit applications |
 | `raleigh.html` | Raleigh app: City of Raleigh building permits |
+| `sanantonio.html` | San Antonio app: commercial project applications and permits |
+| `lasvegas.html` | Las Vegas app: City of Las Vegas building permits |
+| `boston.html` | Boston app: approved building permits |
 | `westchester.html` | Westchester app: County Planning Board referrals (hidden for now) |
 
 ## Hiding a region
 
-`"hidden_regions"` in `site_config.json` lists regions to hide: `wc` (Westchester), `nyc`, `atx` (Austin), `sf` (San Francisco), `chi` (Chicago), `nash` (Nashville), `la` (Los Angeles), `sea` (Seattle), `mia` (Miami-Dade), `orl` (Orlando), `ral` (Raleigh). Westchester is hidden for now. A hidden region's page is not built or published, it drops out of the menus, the area picker, the landing page and sign-in routing, and the daily job skips its pull and upload. Its code and data stay in the repo, its rows already in Supabase are left alone, and users keep the areas they picked there (saving the area picker doesn't drop them). To bring it back, take it out of the list and push to `main`.
+`"hidden_regions"` in `site_config.json` lists regions to hide: `wc` (Westchester), `nyc`, `atx` (Austin), `sf` (San Francisco), `chi` (Chicago), `nash` (Nashville), `la` (Los Angeles), `sea` (Seattle), `mia` (Miami-Dade), `orl` (Orlando), `ral` (Raleigh), `sa` (San Antonio), `lv` (Las Vegas), `bos` (Boston). Westchester is hidden for now. A hidden region's page is not built or published, it drops out of the menus, the area picker, the landing page and sign-in routing, and the daily job skips its pull and upload. Its code and data stay in the repo, its rows already in Supabase are left alone, and users keep the areas they picked there (saving the area picker doesn't drop them). To bring it back, take it out of the list and push to `main`.
 
 Sources are in `src/`; `python3 build.py` writes the pages above plus `cc.js` and `cc.css`. **The built pages contain no project data.** After sign-in, the app pages load data from Supabase, and the database returns only rows in the areas the user picked.
 
@@ -55,7 +58,7 @@ To look up a user or switch off someone's access: Supabase **Table Editor -> pro
 
 # Data sources and the two apps
 
-Eleven pages, same idea: find private construction jobs at the earliest public moment, size each trade's slice, and show who to contact.
+Fourteen pages, same idea: find private construction jobs at the earliest public moment, size each trade's slice, and show who to contact.
 
 - `westchester.html`: Westchester County, from County Planning Board referrals (described below; hidden for now).
 - `nyc.html`: New York City's five boroughs, from Department of Buildings filings (see "NYC").
@@ -66,7 +69,8 @@ Eleven pages, same idea: find private construction jobs at the earliest public m
 - `la.html`: Los Angeles's 15 council districts, from LADBS building permit submissions (see "Los Angeles").
 - `seattle.html`: Seattle's 7 council districts, from SDCI building permits and land use applications (see "Seattle").
 - `miami.html` and `orlando.html`: Miami-Dade County's 13 commission districts and Orlando's 6 commissioner districts (see "Florida").
-- `raleigh.html`: Raleigh's 18 planning areas (see "Raleigh" at the end).
+- `raleigh.html`: Raleigh's 18 planning areas (see "Raleigh").
+- `sanantonio.html`, `lasvegas.html`, `boston.html`: San Antonio's 10 council districts, Las Vegas's 6 wards and Boston's 26 neighborhoods (see "San Antonio, Las Vegas and Boston" at the end).
 
 The account bar shows only the cities a user picked (cities are chosen once, at sign-up), with short labels when there are more than four.
 
@@ -128,7 +132,7 @@ There is no automated lookup: citysquared.com blocks automated browsers, so perm
 
 ## Automatic refresh
 
-`.github/workflows/refresh.yml` runs every morning at 10:17 UTC (about 5 to 6 am New York), on every push to `main`, and on demand from the Actions tab. It pulls fresh NYC filings (`pull_nyc.py`), Austin site plans and permits (`pull_austin.py`), San Francisco filings (`pull_sf.py`), Chicago permits (`pull_chicago.py`), Nashville permits (`pull_nashville.py`), Los Angeles submissions (`pull_la.py`), Seattle permits (`pull_seattle.py`), Miami-Dade permits (`pull_miami.py`), Orlando applications (`pull_orlando.py`), Raleigh permits (`pull_raleigh.py`) and, unless Westchester is hidden, Westchester referrals (`pull_westchester.py`), uploads them to Supabase, rebuilds the pages and publishes them to GitHub Pages at https://rezcagroup.github.io/contract-connect/. Nothing is committed back; the fresh data goes only to the published site. If the county service is down, the Westchester page is published from the data already in the repo. Running the pull scripts by hand and committing is only needed to update the copies in the repo.
+`.github/workflows/refresh.yml` runs every morning at 10:17 UTC (about 5 to 6 am New York), on every push to `main`, and on demand from the Actions tab. It pulls fresh NYC filings (`pull_nyc.py`), Austin site plans and permits (`pull_austin.py`), San Francisco filings (`pull_sf.py`), Chicago permits (`pull_chicago.py`), Nashville permits (`pull_nashville.py`), Los Angeles submissions (`pull_la.py`), Seattle permits (`pull_seattle.py`), Miami-Dade permits (`pull_miami.py`), Orlando applications (`pull_orlando.py`), Raleigh permits (`pull_raleigh.py`), San Antonio (`pull_sanantonio.py`), Las Vegas (`pull_lasvegas.py`), Boston (`pull_boston.py`) and, unless Westchester is hidden, Westchester referrals (`pull_westchester.py`), uploads them to Supabase, rebuilds the pages and publishes them to GitHub Pages at https://rezcagroup.github.io/contract-connect/. Nothing is committed back; the fresh data goes only to the published site. If the county service is down, the Westchester page is published from the data already in the repo. Running the pull scripts by hand and committing is only needed to update the copies in the repo.
 
 ## Estimates
 
@@ -358,5 +362,20 @@ The areas are Raleigh's 18 Citizen Advisory Council planning areas ("Five Points
 
 ```
 python3 pull_raleigh.py
+python3 build.py
+```
+
+## San Antonio, Las Vegas and Boston
+
+All three use the shared page (`FL_CITIES` in `build.py`, `florida=False`).
+
+- **San Antonio** (`pull_sanantonio.py`, CKAN on `data.sanantonio.gov`, dataset `building-permits`): Commercial Project Applications from the day they're submitted (declared valuation, floor area, project name, council district, location and the primary contact, a person and company), plus issued commercial permits. An issued permit at an application's address moves that project to "permit issued"; several applications at one address are one project. The city's review-track prefixes ("Complex Plans - ", "EXPRESS - ") are dropped from project names. No phones or owners; the Bexar Appraisal District link shows the owner. The city states no valuation on house applications, so this is commercial work only.
+- **Las Vegas** (`pull_lasvegas.py`, City of Las Vegas ArcGIS): issued building permits (new buildings, multifamily, tenant improvements, over-the-counter; grading, fences, signs and pools left out) with declared valuation, the applicant (usually the contractor's company), the parcel owner with mailing address and the Nevada contractor license numbers. The city's parcel layer (`CLV_PARCELS_POLY`) gives each permit's ward and map location. City of Las Vegas only, not unincorporated Clark County.
+- **Boston** (`pull_boston.py`, Analyze Boston): approved building permits with declared valuation, work type, description, square footage and applicant; the FY2026 property assessment (resource `ee73430d-...`) adds each parcel's owner and mailing address; electrical, plumbing and fire alarm permits at the same parcel are listed as trade contractors. Each permit is placed in one of 26 neighborhoods by location (outlines from `python3 pull_shapes.py bos`). Update the assessment resource id when the city publishes a new fiscal year.
+
+```
+python3 pull_sanantonio.py
+python3 pull_lasvegas.py
+python3 pull_boston.py
 python3 build.py
 ```

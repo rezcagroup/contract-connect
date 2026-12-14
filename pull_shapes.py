@@ -17,7 +17,10 @@ Sources (public, no key):
   Orlando  City Commissioner Districts, City of Orlando ArcGIS service (named "District 1" to "District 6")
   Raleigh  Citizen Advisory Council areas, City of Raleigh ArcGIS service (18 named planning areas, "Five Points",
         "Midtown" ...); pull_raleigh.py places each permit in one. The council-district layer is not reachable.
-Writes data/shapes.json: {"nyc": {"Brooklyn": [[ring, ...], ...]}, "wc": {...}, ..., "sea": {...}, "mia": {...}, "orl": {...}, "ral": {...}} with rings as [[lng, lat], ...],
+  San Antonio  City Council Districts, City of San Antonio ArcGIS service (named "District 1" to "District 10")
+  Las Vegas  City Council Wards, City of Las Vegas ArcGIS service (named "Ward 1" to "Ward 6"; county islands left out)
+  Boston  BPDA Neighborhoods, Boston Planning ArcGIS service (26 neighborhoods, "Back Bay", "Dorchester" ...)
+Writes data/shapes.json: {"nyc": {"Brooklyn": [[ring, ...], ...]}, "wc": {...}, ..., "sea": {...}, "mia": {...}, "orl": {...}, "ral": {...}, "sa": {...}, "lv": {...}, "bos": {...}} with rings as [[lng, lat], ...],
 simplified to about 40 m and rounded to 5 decimals (about 1 m), small islands dropped. build.py puts it in the pages.
 """
 import json, math, sys, urllib.request
@@ -42,8 +45,14 @@ SOURCES = {
             "?where=1%3D1&outFields=CommissionerDistrictID&outSR=4326&f=geojson", "CommissionerDistrictID"),
     "ral": ("https://services.arcgis.com/v400IkDOw1ad7Yad/arcgis/rest/services/Raleigh_Citizen_Advisory_Council/FeatureServer/0/query"
             "?where=1%3D1&outFields=name&outSR=4326&f=geojson", "name"),
+    "sa": ("https://services.arcgis.com/g1fRTDLeMgspWrYp/arcgis/rest/services/CouncilDistricts/FeatureServer/2/query"
+           "?where=1%3D1&outFields=District&outSR=4326&f=geojson", "District"),
+    "lv": ("https://services1.arcgis.com/F1v0ufATbBQScMtY/arcgis/rest/services/Council_Wards/FeatureServer/337/query"
+           "?where=WARD+IN+(%271%27,%272%27,%273%27,%274%27,%275%27,%276%27)&outFields=WARD&outSR=4326&f=geojson", "WARD"),
+    "bos": ("https://gis.bostonplans.org/hosting/rest/services/Hosted/Boston_Neighborhood_Boundaries/FeatureServer/5/query"
+            "?where=1%3D1&outFields=name&outSR=4326&f=geojson", "name"),
 }
-NAME = {"sf": lambda v: f"District {int(float(v))}", "nash": lambda v: f"District {int(float(v))}", "la": lambda v: f"District {int(float(v))}", "sea": lambda v: f"District {int(float(v))}", "mia": lambda v: f"District {int(float(v))}", "orl": lambda v: f"District {int(float(v))}", "chi": lambda v: " ".join(w.capitalize() for w in v.split())}  # how a region's area names are written, where the source differs
+NAME = {"sf": lambda v: f"District {int(float(v))}", "nash": lambda v: f"District {int(float(v))}", "la": lambda v: f"District {int(float(v))}", "sea": lambda v: f"District {int(float(v))}", "mia": lambda v: f"District {int(float(v))}", "orl": lambda v: f"District {int(float(v))}", "sa": lambda v: f"District {int(float(v))}", "lv": lambda v: f"Ward {int(float(v))}", "chi": lambda v: " ".join(w.capitalize() for w in v.split())}  # how a region's area names are written, where the source differs
 TOL = 0.0004          # simplification tolerance in degrees of latitude (~40 m)
 MIN_AREA = 2e-6       # drop islands smaller than this (square degrees, ~0.02 sq km)
 

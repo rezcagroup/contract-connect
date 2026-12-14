@@ -55,7 +55,7 @@ const STAGES = CFG.stages, DONE = STAGES.length-1;
 const jobs = SRC.rows.map(r=>{
   const j = Object.assign({}, r);
   j.kind = {k:r.kind[0], t:r.kind[1], w:r.kind[2]};
-  j.title = j.name || j.addr;
+  j.title = j.name || j.addr || 'Permit '+j.id;
   j.owner = j.contacts.find(c=>c[0]==='Owner') || null;
   j.gc = j.contacts.find(c=>c[0]==='Contractor') || null;
   j.arch = j.contacts.find(c=>c[0]==='Architect') || null;
@@ -202,7 +202,8 @@ function home(){
   const c=callJobs();
   $('#h-big').textContent=fmt$(sum(c,'value'));
   const early=c.filter(j=>j.stage<CFG.issuedAt), phones=c.filter(hasPhone);
-  $('#h-lede').innerHTML=`<b>${fmtN(scope.length)}</b> permits of ${fmt$(SRC.minCost)} or more ${CFG.early?'were filed':'were issued'} in ${esc(A.area||ALLA())} in the last ${A.days} days. <b>${c.length}</b> are private, local-builder size and ${stageLabel()}. That's about <b>${fmt$(sum(c,'tv'))}</b> of ${esc(tdo())} work, and <b>${phones.length}</b> of them come with a phone number${CFG.early?`; <b>${early.length}</b> are still in review`:''}.`;
+  const PHONES = jobs.some(hasPhone);  // cities that publish no phone numbers skip the phone count
+  $('#h-lede').innerHTML=`<b>${fmtN(scope.length)}</b> permits of ${fmt$(SRC.minCost)} or more ${CFG.early?'were filed':'were issued'} in ${esc(A.area||ALLA())} in the last ${A.days} days. <b>${c.length}</b> are private, local-builder size and ${stageLabel()}. That's about <b>${fmt$(sum(c,'tv'))}</b> of ${esc(tdo())} work${PHONES?`, and <b>${phones.length}</b> of them come with a phone number`:''}${CFG.early?`; <b>${early.length}</b> are still in review`:''}.`;
   const s1=scope.filter(j=>j.c1),s2=scope.filter(j=>j.c2),s3=scope.filter(j=>j.c3);
   const steps=[[CFG.early?'Filed':'Issued',`Permits, last ${A.days} days`,scope],['Cut 1','Private owner, still active',s1],['Cut 2',`A real job: ${fmt$(SRC.minCost)}+ value or 5+ units`,s2],['Cut 3','Local-builder size: under $50M',s3],['Call list',A.stage==='open'?'Not yet complete':A.stage==='pre'?STAGES[0]:'Permit issued',c]];
   $('#funnel').innerHTML=`<div class="pad" style="padding-bottom:4px"><h3 style="margin:2px 0 8px">From every permit to the first call</h3></div>`+
@@ -210,7 +211,7 @@ function home(){
   const ds={};c.forEach(j=>{ds[j.dist]=(ds[j.dist]||0)+1});
   const topD=Object.entries(ds).sort((a,b)=>b[1]-a[1])[0];
   $('#tiles').innerHTML=[
-    ['With a phone number',phones.length,'call-list jobs with a number to call'],
+    PHONES?['With a phone number',phones.length,'call-list jobs with a number to call']:['With a named contact',c.filter(j=>j.contacts.length).length,'call-list jobs naming who to reach'],
     [CFG.early?'Still in review':'New construction',CFG.early?early.length:c.filter(j=>j.kind.k==='new').length,CFG.early?'call-list jobs with no permit issued yet':'ground-up projects on the call list'],
     ['Commercial',c.filter(j=>!j.res).length,'call-list jobs that aren\'t houses'],
     ['Busiest district',topD?topD[1]:0,topD?esc(topD[0])+' jobs on the list':'']
@@ -221,8 +222,9 @@ function home(){
 }
 function head(rank){return `<thead><tr>${rank?'<th>#</th>':''}<th>Date</th><th>Project</th><th>Type and stage</th><th class="num">Sq ft</th><th class="num">Units</th><th class="num">Est. ${esc(tcol())}</th><th class="num">Score</th></tr></thead>`}
 function row(j,rank){
-  const sub=[j.title!==j.addr?j.addr:'', j.city||j.dist, j.owner?j.owner[1]:'', j.gc?'GC '+j.gc[1]:''].filter(Boolean).join(' · ');
-  const d=j.desc||j.scope.join(', ')||j.use;
+  const who=j.owner?j.owner[1]:j.gc?'GC '+j.gc[1]:j.contacts.length?j.contacts[0][1]:'';
+  const sub=[j.title!==j.addr?j.addr:'', j.city||j.dist, who, j.owner&&j.gc?'GC '+j.gc[1]:''].filter(Boolean).join(' · ');
+  const d=j.desc||j.scope.join(', ')||(j.use!=='Commercial'?j.use:'');
   return `<tr class="row" data-id="${esc(j.id)}">${rank!==undefined?`<td class="rank">${rank}</td>`:''}<td class="num" style="text-align:left;white-space:nowrap">${fdate(j.date)}<div class="sub">${ago(j)}</div></td><td><div class="addr">${esc(j.title)}${newPill(j)}${gcPill(j)}</div><div class="sub">${esc(sub)}</div><div class="sub" style="max-width:52ch;margin-top:2px">${esc(d.length>150?d.slice(0,150).replace(/\s+\S*$/,'')+'…':d)}</div></td><td>${kindPill(j)}<div style="margin-top:4px">${stagePill(j)}</div></td><td class="num">${j.sqft?fmtN(j.sqft):'·'}</td><td class="num">${j.units>1?j.units:'·'}</td><td class="num">${fmt$(j.tv)}</td><td class="num">${j.score||'·'}</td></tr>`;
 }
 function bind(sel){document.querySelectorAll(sel+' tr.row').forEach(tr=>{tr.tabIndex=0;tr.setAttribute('aria-label','Open '+(tr.querySelector('.addr')||tr).textContent.trim().slice(0,90));tr.onclick=()=>{location.hash='job-'+tr.dataset.id};tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tr.onclick()}}})}

@@ -17,7 +17,10 @@ Pages (written to the repo root and published by the daily GitHub job; a new pag
   miami.html        Miami-Dade County app (county building permits)
   orlando.html      Orlando app (City of Orlando permit applications)
   raleigh.html      Raleigh app (City of Raleigh building permits)
-  (miami.html, orlando.html and raleigh.html share src/fl_body.html and src/fl_script.js, set up by FL_CITIES below)
+  sanantonio.html   San Antonio app (commercial project applications and permits)
+  lasvegas.html     Las Vegas app (City of Las Vegas building permits)
+  boston.html       Boston app (approved building permits)
+  (miami, orlando, raleigh, sanantonio, lasvegas and boston share src/fl_body.html and src/fl_script.js, set up by FL_CITIES below)
 
 Regions listed in "hidden_regions" in site_config.json are not built or published, and drop out of the menus.
   privacy.html, terms.html, accessibility.html   legal pages (contact email from site_config.json)
@@ -45,7 +48,7 @@ SITE = "https://rezcagroup.github.io/contract-connect/"
 # Link previews (texts, Slack, social posts) for the landing page.
 SHARE = ('<meta property="og:type" content="website">\n<meta property="og:site_name" content="Contract Connect">\n'
          '<meta property="og:title" content="Contract Connect: find the job before everyone else bids it">\n'
-         '<meta property="og:description" content="Early private construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville and Raleigh, sized for your trade, with who to call.">\n'
+         '<meta property="og:description" content="Early private construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas and Boston, sized for your trade, with who to call.">\n'
          f'<meta property="og:url" content="{SITE}">\n<meta property="og:image" content="{SITE}assets/og-image.png">\n'
          '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
          '<meta name="twitter:card" content="summary_large_image">\n')
@@ -93,7 +96,7 @@ def app(out, title, body, script, region, swaps, body_swaps=()):
 
 
 cfg = json.loads((R / "site_config.json").read_text())
-APPS = {"nyc": "nyc.html", "atx": "austin.html", "sf": "sf.html", "chi": "chicago.html", "nash": "nashville.html", "la": "la.html", "sea": "seattle.html", "mia": "miami.html", "orl": "orlando.html", "ral": "raleigh.html", "wc": "westchester.html"}
+APPS = {"nyc": "nyc.html", "atx": "austin.html", "sf": "sf.html", "chi": "chicago.html", "nash": "nashville.html", "la": "la.html", "sea": "seattle.html", "mia": "miami.html", "orl": "orlando.html", "ral": "raleigh.html", "sa": "sanantonio.html", "lv": "lasvegas.html", "bos": "boston.html", "wc": "westchester.html"}
 HIDDEN = [r for r in cfg.get("hidden_regions", []) if r in APPS]
 if len(HIDDEN) == len(APPS):
     raise SystemExit("site_config.json hides every region; leave at least one out of hidden_regions.")
@@ -149,6 +152,9 @@ AREA_GROUPS = {
     "mia": ("Miami-Dade County", "13 commission districts", [f"District {n}" for n in range(1, 14)]),
     "orl": ("Orlando", "6 commissioner districts", [f"District {n}" for n in range(1, 7)]),
     "ral": ("Raleigh", "18 planning areas", sorted(SHAPES.get("ral", {}))),
+    "sa": ("San Antonio", "10 council districts", [f"District {n}" for n in range(1, 11)]),
+    "lv": ("Las Vegas", "6 wards", [f"Ward {n}" for n in range(1, 7)]),
+    "bos": ("Boston", "26 neighborhoods", sorted(SHAPES.get("bos", {}))),
     "wc": ("Westchester County", "all 45 cities, towns and villages", sorted(SHAPES.get("wc", {}))),
 }
 landing = landing.replace("__AREA_GROUPS__", "\n".join(
@@ -190,7 +196,7 @@ if "sea" not in HIDDEN:
   app("seattle.html", "Seattle · Contract Connect", "seattle_body.html", "seattle_script.js", "sea", [
     ("const SRC = __SEATTLE__;", "const SRC = D.SRC;")])
 
-# Miami-Dade, Orlando and Raleigh: one shared page (src/fl_body.html, src/fl_script.js), set up per city here.
+# Miami-Dade, Orlando, Raleigh, San Antonio, Las Vegas and Boston: one shared page (src/fl_body.html, src/fl_script.js), set up per city here.
 FL_CITIES = {
   "mia": dict(out="miami.html", data="__FL__", cfg=dict(key="mia", city="Miami-Dade County", short="Miami-Dade", agency="Miami-Dade",
       areaWord="commission district", nAreas=13, stages=["Permit issued", "Under inspection", "Certificate issued"], issuedAt=0, early=False,
@@ -233,6 +239,45 @@ FL_CITIES = {
       "__HOW_CONTACT__": "Nearly every permit names the contractor with a phone number, email and NC license number, and the parcel owner with a mailing address.",
       "__SOURCE__": "City of Raleigh Open Data, Building Permits Issued Past 180 Days",
       "__FOOTER__": "Built from public City of Raleigh building permit records.", "__SHARE_NOTE__": ""}),
+  "sa": dict(out="sanantonio.html", data="__FL__", cfg=dict(key="sa", city="San Antonio", short="San Antonio", agency="San Antonio",
+      areaWord="council district", nAreas=10, stages=["Application in review", "Permit issued"], issuedAt=1, early=True,
+      florida=False, proRole="", permitSearch="https://aca-prod.accela.com/COSA/Default.aspx",
+      contactsNote="The contact is the primary contact the city lists on the application: a person, and the company where given. No phone numbers are published; the Bexar Appraisal District shows the owner."),
+    text={"__CITY__": "San Antonio", "__SCOPE__": "Commercial project applications",
+      "__HEADLINE__": "Private commercial projects just filed with the City of San Antonio, worth an estimated",
+      "__CALL_NOTE__": "\"Application in review\" is the earliest look: the commercial project has been submitted and no permit has been issued.",
+      "__PRO_PLURAL__": "Applicant contacts", "__PRO_TITLE__": "", "__CUT_NOTE__": "Commercial project applications only; the city states no valuation on house applications.",
+      "__HOW_PULL__": "The City of San Antonio publishes every permit application from the day it is submitted, and every permit once issued. For commercial work the Commercial Project Application comes first, with the declared valuation, floor area, project name, address, council district and the primary contact (a person and their company). A permit issued at the same address moves the project to permit issued.",
+      "__HOW_STAGE__": "Application in review, then permit issued.",
+      "__HOW_CONTACT__": "Nearly every application names a primary contact, usually the applicant's project manager or the contractor's permit person. No phones or owners are published; the Bexar Appraisal District link shows the owner of record.",
+      "__SOURCE__": "City of San Antonio Open Data, Building Permits (Applications Submitted and Permits Issued)",
+      "__FOOTER__": "Built from public City of San Antonio permit records.", "__SHARE_NOTE__": ""}),
+  "lv": dict(out="lasvegas.html", data="__FL__", cfg=dict(key="lv", city="Las Vegas", short="Las Vegas", agency="Las Vegas",
+      areaWord="ward", areas=["Ward 1", "Ward 2", "Ward 3", "Ward 4", "Ward 5", "Ward 6"], stages=["Permit issued", "Closed"], issuedAt=0, early=False,
+      florida=False, proRole="", permitSearch="https://www.lasvegasnevada.gov/Business/Permits-Licenses/Building-Permits",
+      contactsNote="The owner and mailing address are the parcel owner of record. The applicant is who filed the permit, usually the contractor's company, with the Nevada contractor license numbers on the permit."),
+    text={"__CITY__": "Las Vegas", "__SCOPE__": "Building permits",
+      "__HEADLINE__": "Private jobs just permitted by the City of Las Vegas, worth an estimated",
+      "__CALL_NOTE__": "The city publishes permits once issued, with the owner and the applicant (usually the contractor).",
+      "__PRO_PLURAL__": "Owners and applicants", "__PRO_TITLE__": "", "__CUT_NOTE__": "New buildings, multifamily, tenant improvements and over-the-counter building permits; grading, fences, signs and pools come out.",
+      "__HOW_PULL__": "The City of Las Vegas publishes every building permit it issues, with the declared valuation and work type, the applicant (usually the contractor's company) with address, the parcel owner with mailing address, and the Nevada contractor license numbers on the permit. The city's parcel records give each permit's ward and map location. This is the City of Las Vegas only, not unincorporated Clark County (the Strip).",
+      "__HOW_STAGE__": "Permit issued, then closed. The city publishes permits once issued, not while in review.",
+      "__HOW_CONTACT__": "Every permit names the parcel owner with a mailing address, and the applicant with the contractor's Nevada license numbers. No phones are published.",
+      "__SOURCE__": "City of Las Vegas Open Data, Building Permits and City Parcels",
+      "__FOOTER__": "Built from public City of Las Vegas building permit and parcel records.", "__SHARE_NOTE__": ""}),
+  "bos": dict(out="boston.html", data="__FL__", cfg=dict(key="bos", city="Boston", short="Boston", agency="Boston ISD",
+      areaWord="neighborhood", areas=sorted(SHAPES.get("bos", {})), stages=["Permit approved", "Closed"], issuedAt=0, early=False,
+      florida=False, proRole="", permitSearch="https://www.boston.gov/departments/inspectional-services",
+      contactsNote="The owner and mailing address come from the city's FY2026 property assessment. The applicant is who filed the permit, often the contractor. Trade contractors come from the electrical, plumbing and fire alarm permits at the same parcel."),
+    text={"__CITY__": "Boston", "__SCOPE__": "Approved building permits",
+      "__HEADLINE__": "Private jobs just approved by Boston Inspectional Services, worth an estimated",
+      "__CALL_NOTE__": "Boston publishes permits once approved, with the applicant; the owner comes from the property assessment.",
+      "__PRO_PLURAL__": "Owners and applicants", "__PRO_TITLE__": "", "__CUT_NOTE__": "Roof, solar and low-voltage permits come out; electrical, plumbing and fire alarm permits are shown as trade contractors.",
+      "__HOW_PULL__": "Boston's Inspectional Services Department publishes every building permit it approves, with the declared valuation, work type, description, square footage, the applicant and the parcel. The city's FY2026 property assessment adds each parcel's owner and mailing address, and electrical, plumbing and fire alarm permits at the same parcel name the trade contractors. Each permit is placed in its neighborhood by location.",
+      "__HOW_STAGE__": "Permit approved, then closed. Boston publishes permits once approved, not while in review.",
+      "__HOW_CONTACT__": "Nearly every permit names the applicant, and the assessment names the owner with a mailing address. Trade contractors are shown where their permits are pulled. No phones are published.",
+      "__SOURCE__": "Analyze Boston, Approved Building Permits and Property Assessment FY2026",
+      "__FOOTER__": "Built from public City of Boston permit and assessing records.", "__SHARE_NOTE__": ""}),
 }
 for region, c in FL_CITIES.items():
     if region not in HIDDEN:
