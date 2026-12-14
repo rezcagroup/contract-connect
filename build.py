@@ -22,7 +22,10 @@ Pages (written to the repo root and published by the daily GitHub job; a new pag
   boston.html       Boston app (approved building permits)
   mesa.html         Mesa, Arizona app (building permits, from the day opened)
   neworleans.html   New Orleans app (issued building permits)
-  (miami, orlando, raleigh, sanantonio, lasvegas, boston, mesa and neworleans share src/fl_body.html and src/fl_script.js, set up by FL_CITIES below)
+  pittsburgh.html   Pittsburgh app (issued building permits)
+  cincinnati.html   Cincinnati app (issued building permits)
+  batonrouge.html   Baton Rouge app (East Baton Rouge Parish building permits)
+  (miami, orlando, raleigh, sanantonio, lasvegas, boston, mesa, neworleans, pittsburgh, cincinnati and batonrouge share src/fl_body.html and src/fl_script.js, set up by FL_CITIES below)
 
 Regions listed in "hidden_regions" in site_config.json are not built or published, and drop out of the menus.
   privacy.html, terms.html, accessibility.html   legal pages (contact email from site_config.json)
@@ -50,7 +53,7 @@ SITE = "https://rezcagroup.github.io/contract-connect/"
 # Link previews (texts, Slack, social posts) for the landing page.
 SHARE = ('<meta property="og:type" content="website">\n<meta property="og:site_name" content="Contract Connect">\n'
          '<meta property="og:title" content="Contract Connect: find the job before everyone else bids it">\n'
-         '<meta property="og:description" content="Early private construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa and New Orleans, sized for your trade, with who to call.">\n'
+         '<meta property="og:description" content="Early private construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati and Baton Rouge, sized for your trade, with who to call.">\n'
          f'<meta property="og:url" content="{SITE}">\n<meta property="og:image" content="{SITE}assets/og-image.png">\n'
          '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
          '<meta name="twitter:card" content="summary_large_image">\n')
@@ -98,7 +101,7 @@ def app(out, title, body, script, region, swaps, body_swaps=()):
 
 
 cfg = json.loads((R / "site_config.json").read_text())
-APPS = {"nyc": "nyc.html", "atx": "austin.html", "sf": "sf.html", "chi": "chicago.html", "nash": "nashville.html", "la": "la.html", "sea": "seattle.html", "mia": "miami.html", "orl": "orlando.html", "ral": "raleigh.html", "sa": "sanantonio.html", "lv": "lasvegas.html", "bos": "boston.html", "mesa": "mesa.html", "nola": "neworleans.html", "wc": "westchester.html"}
+APPS = {"nyc": "nyc.html", "atx": "austin.html", "sf": "sf.html", "chi": "chicago.html", "nash": "nashville.html", "la": "la.html", "sea": "seattle.html", "mia": "miami.html", "orl": "orlando.html", "ral": "raleigh.html", "sa": "sanantonio.html", "lv": "lasvegas.html", "bos": "boston.html", "mesa": "mesa.html", "nola": "neworleans.html", "pgh": "pittsburgh.html", "cin": "cincinnati.html", "btr": "batonrouge.html", "wc": "westchester.html"}
 HIDDEN = [r for r in cfg.get("hidden_regions", []) if r in APPS]
 if len(HIDDEN) == len(APPS):
     raise SystemExit("site_config.json hides every region; leave at least one out of hidden_regions.")
@@ -159,6 +162,9 @@ AREA_GROUPS = {
     "bos": ("Boston", "26 neighborhoods", sorted(SHAPES.get("bos", {}))),
     "mesa": ("Mesa, Arizona", "6 council districts", [f"District {n}" for n in range(1, 7)]),
     "nola": ("New Orleans", "5 council districts", [f"District {c}" for c in "ABCDE"]),
+    "pgh": ("Pittsburgh", "9 council districts", [f"District {n}" for n in range(1, 10)]),
+    "cin": ("Cincinnati", "50 neighborhoods", sorted(SHAPES.get("cin", {}))),
+    "btr": ("Baton Rouge", "12 Metro Council districts", [f"District {n}" for n in range(1, 13)]),
     "wc": ("Westchester County", "all 45 cities, towns and villages", sorted(SHAPES.get("wc", {}))),
 }
 landing = landing.replace("__AREA_GROUPS__", "\n".join(
@@ -200,7 +206,7 @@ if "sea" not in HIDDEN:
   app("seattle.html", "Seattle · Contract Connect", "seattle_body.html", "seattle_script.js", "sea", [
     ("const SRC = __SEATTLE__;", "const SRC = D.SRC;")])
 
-# Miami-Dade, Orlando, Raleigh, San Antonio, Las Vegas, Boston, Mesa and New Orleans: one shared page (src/fl_body.html, src/fl_script.js), set up per city here.
+# Miami-Dade, Orlando, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati and Baton Rouge: one shared page (src/fl_body.html, src/fl_script.js), set up per city here.
 FL_CITIES = {
   "mia": dict(out="miami.html", data="__FL__", cfg=dict(key="mia", city="Miami-Dade County", short="Miami-Dade", agency="Miami-Dade",
       areaWord="commission district", nAreas=13, stages=["Permit issued", "Under inspection", "Certificate issued"], issuedAt=0, early=False,
@@ -308,6 +314,45 @@ FL_CITIES = {
       "__HOW_CONTACT__": "Nearly every permit names the owner and the contractor, and most name the applicant. Trade contractors are shown where their permits are pulled. No phones are published.",
       "__SOURCE__": "City of New Orleans Open Data, BLDS Permits",
       "__FOOTER__": "Built from public City of New Orleans permit records.", "__SHARE_NOTE__": ""}),
+  "pgh": dict(out="pittsburgh.html", data="__FL__", cfg=dict(key="pgh", city="Pittsburgh", short="Pittsburgh", agency="Pittsburgh PLI",
+      areaWord="council district", nAreas=9, stages=["Permit issued", "Completed"], issuedAt=0, early=False,
+      florida=False, proRole="", permitSearch="https://pittsburghpa.gov/pli/",
+      contactsNote="Pittsburgh's building permits name no owner or contractor. The owner's mailing address is from Allegheny County's property records (the county doesn't publish owner names; the Real Estate link shows them). Trade contractors come from the electrical, mechanical, sprinkler and fire alarm permits at the same parcel."),
+    text={"__CITY__": "Pittsburgh", "__SCOPE__": "Building permits",
+      "__HEADLINE__": "Private jobs just permitted by the City of Pittsburgh, worth an estimated",
+      "__CALL_NOTE__": "Pittsburgh publishes permits once issued. The owner's mailing address and the trade contractors already on the job are the leads.",
+      "__PRO_PLURAL__": "Owner addresses and trade contractors", "__PRO_TITLE__": "", "__CUT_NOTE__": "",
+      "__HOW_PULL__": "The City of Pittsburgh's Department of Permits, Licenses and Inspections publishes every permit it issues, updated daily, with the total project value, work type, description, council district, neighborhood and location. Building permits name no owner or contractor, so the page adds the owner's mailing address from Allegheny County's property records and lists the contractors on the electrical, mechanical, sprinkler and fire alarm permits at the same parcel.",
+      "__HOW_STAGE__": "Permit issued, then completed. Pittsburgh publishes permits once issued, not while in review.",
+      "__HOW_CONTACT__": "Nearly every job has the owner's mailing address (the county doesn't publish owner names), and most list trade contractors already holding permits there. No phones are published.",
+      "__SOURCE__": "Western Pennsylvania Regional Data Center, PLI Permits and Allegheny County Property Assessments",
+      "__FOOTER__": "Built from public City of Pittsburgh permit and Allegheny County property records.", "__SHARE_NOTE__": ""}),
+  "cin": dict(out="cincinnati.html", data="__FL__", cfg=dict(key="cin", city="Cincinnati", short="Cincinnati", agency="Cincinnati",
+      areaWord="neighborhood", areas=sorted(SHAPES.get("cin", {})), stages=["Permit issued", "Finaled"], issuedAt=0, early=False,
+      florida=False, proRole="", permitSearch="https://cagis.hamilton-co.org/opal/",
+      contactsNote="The contractor is the company the city lists on the permit; the permit record link shows the full contact list. No owners are published; the Hamilton County Auditor shows the owner. Trade contractors come from the HVAC, plumbing, fire protection and elevator permits at the same parcel."),
+    text={"__CITY__": "Cincinnati", "__SCOPE__": "Building permits",
+      "__HEADLINE__": "Private jobs just permitted by the City of Cincinnati, worth an estimated",
+      "__CALL_NOTE__": "Cincinnati publishes permits once issued, with the contractor's company and a link to the permit record.",
+      "__PRO_PLURAL__": "Contractors", "__PRO_TITLE__": "", "__CUT_NOTE__": "New buildings, additions, alterations and repairs; signs, wrecking and parking lots come out.",
+      "__HOW_PULL__": "The City of Cincinnati publishes every permit it issues, updated daily, with the estimated project cost, work class, use group, square footage, units, the contractor's company and the parcel, plus a link to the permit's record on the county's permit system. HVAC, plumbing, fire protection and elevator permits at the same parcel name the trade contractors. Each permit is placed in one of Cincinnati's 50 statistical neighborhoods by location.",
+      "__HOW_STAGE__": "Permit issued, then finaled. Cincinnati publishes permits once issued, not while in review.",
+      "__HOW_CONTACT__": "Every permit names the contractor's company, and most list trade contractors already holding permits at the parcel. No phones or owners are published; the Hamilton County Auditor shows the owner of record.",
+      "__SOURCE__": "City of Cincinnati Open Data, Cincinnati Building Permits",
+      "__FOOTER__": "Built from public City of Cincinnati building permit records.", "__SHARE_NOTE__": ""}),
+  "btr": dict(out="batonrouge.html", data="__FL__", cfg=dict(key="btr", city="Baton Rouge", short="Baton Rouge", agency="EBR",
+      areaWord="council district", nAreas=12, stages=["Permit issued", "Occupancy permit issued"], issuedAt=0, early=False,
+      florida=False, proRole="", permitSearch="https://www.brla.gov/193/Permits-Inspections",
+      contactsNote="The owner, applicant and contractor (company and qualifying person, with address) are as the parish lists them on the permit. No phones are published."),
+    text={"__CITY__": "Baton Rouge", "__SCOPE__": "Building permits",
+      "__HEADLINE__": "Private jobs just permitted in East Baton Rouge Parish, worth an estimated",
+      "__CALL_NOTE__": "East Baton Rouge publishes permits once issued, with the owner, the applicant and the contractor.",
+      "__PRO_PLURAL__": "Owners, applicants and contractors", "__PRO_TITLE__": "", "__CUT_NOTE__": "New buildings, additions, remodels and shell build-outs; re-roofs, signs, fences and pools come out (trade permits are shown as trade contractors).",
+      "__HOW_PULL__": "The City of Baton Rouge and Parish of East Baton Rouge publish every permit they issue, updated daily, with the project value, permit type, description, square footage, the owner, the applicant and the contractor (company, qualifying person and address). This covers the whole parish, including Zachary, Baker and Central addresses the parish permits. Electrical, mechanical, plumbing, gas, generator and re-roof permits at the same address name the trade contractors. Each permit is placed in one of the 12 Metro Council districts by location.",
+      "__HOW_STAGE__": "Permit issued, then occupancy permit issued. The parish publishes permits once issued, not while in review.",
+      "__HOW_CONTACT__": "Nearly every permit names the contractor with the qualifying person and address; more than half name the owner. No phones are published.",
+      "__SOURCE__": "Open Data BR, EBR Building Permits",
+      "__FOOTER__": "Built from public East Baton Rouge Parish building permit records.", "__SHARE_NOTE__": ""}),
 }
 for region, c in FL_CITIES.items():
     if region not in HIDDEN:

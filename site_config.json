@@ -4,6 +4,6 @@
   "contact_email": "",
   "_contact_note": "Email shown on the privacy, terms and accessibility pages and in the footer. Leave empty to show a placeholder.",
   "hidden_regions": ["wc"],
-  "_hidden_note": "Regions to hide for now: wc (Westchester), nyc, atx (Austin), sf (San Francisco), chi (Chicago), nash (Nashville), la (Los Angeles), sea (Seattle), mia (Miami-Dade), orl (Orlando), ral (Raleigh), sa (San Antonio), lv (Las Vegas), bos (Boston), mesa (Mesa), nola (New Orleans). A hidden region's page isn't built or published, it drops out of the menus and area picker, and its daily pull and upload are skipped. Users keep the areas they picked there. Remove it from the list to bring it back.",
+  "_hidden_note": "Regions to hide for now: wc (Westchester), nyc, atx (Austin), sf (San Francisco), chi (Chicago), nash (Nashville), la (Los Angeles), sea (Seattle), mia (Miami-Dade), orl (Orlando), ral (Raleigh), sa (San Antonio), lv (Las Vegas), bos (Boston), mesa (Mesa), nola (New Orleans), pgh (Pittsburgh), cin (Cincinnati), btr (Baton Rouge). A hidden region's page isn't built or published, it drops out of the menus and area picker, and its daily pull and upload are skipped. Users keep the areas they picked there. Remove it from the list to bring it back.",
   "supabase_publishable_key": "sb_publishable_D1Kdu9-RiZa8eXasvXWlCw_G2Dnq-uz"
 }

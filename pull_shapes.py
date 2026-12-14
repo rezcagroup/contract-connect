@@ -21,8 +21,11 @@ Sources (public, no key):
   Las Vegas  City Council Wards, City of Las Vegas ArcGIS service (named "Ward 1" to "Ward 6"; county islands left out)
   Mesa  City Council Districts, City of Mesa ArcGIS service (named "District 1" to "District 6")
   New Orleans  City Council Districts, data.nola.gov dataset d49t-wy6p (named "District A" to "District E")
+  Pittsburgh  City Council Districts 2022, City of Pittsburgh ArcGIS service (named "District 1" to "District 9")
+  Cincinnati  Statistical Neighborhood Approximations 2020, CAGIS ArcGIS service (50 neighborhoods, "Avondale", "Over-the-Rhine" ...)
+  Baton Rouge  Metropolitan Council Districts, East Baton Rouge GIS (named "District 1" to "District 12"; the whole parish)
   Boston  BPDA Neighborhoods, Boston Planning ArcGIS service (26 neighborhoods, "Back Bay", "Dorchester" ...)
-Writes data/shapes.json: {"nyc": {"Brooklyn": [[ring, ...], ...]}, "wc": {...}, ..., "sea": {...}, "mia": {...}, "orl": {...}, "ral": {...}, "sa": {...}, "lv": {...}, "bos": {...}, "mesa": {...}, "nola": {...}} with rings as [[lng, lat], ...],
+Writes data/shapes.json: {"nyc": {"Brooklyn": [[ring, ...], ...]}, "wc": {...}, ..., "sea": {...}, "mia": {...}, "orl": {...}, "ral": {...}, "sa": {...}, "lv": {...}, "bos": {...}, "mesa": {...}, "nola": {...}, "pgh": {...}, "cin": {...}, "btr": {...}} with rings as [[lng, lat], ...],
 simplified to about 40 m and rounded to 5 decimals (about 1 m), small islands dropped. build.py puts it in the pages.
 """
 import json, math, sys, urllib.request
@@ -54,10 +57,16 @@ SOURCES = {
     "mesa": ("https://services2.arcgis.com/1gVyYKfYgW5Nxb1V/arcgis/rest/services/MesaCouncilDistricts/FeatureServer/0/query"
              "?where=1%3D1&outFields=DISTRICT&outSR=4326&f=geojson", "DISTRICT"),
     "nola": ("https://data.nola.gov/resource/d49t-wy6p.geojson", "districtid"),
+    "pgh": ("https://services1.arcgis.com/YZCmUqbcsUpOKfj7/arcgis/rest/services/PGHWebCouncilDistricts/FeatureServer/0/query"
+            "?where=1%3D1&outFields=council_district&outSR=4326&f=geojson", "council_district"),
+    "cin": ("https://services.arcgis.com/JyZag7oO4NteHGiq/arcgis/rest/services/Open_Data_Feature_Collection/FeatureServer/12/query"
+            "?where=1%3D1&outFields=SNA_NAME&outSR=4326&f=geojson", "SNA_NAME"),
+    "btr": ("https://maps.brla.gov/gis/rest/services/Governmental_Units/Council_District/MapServer/0/query"
+            "?where=1%3D1&outFields=DISTRICT_NUM&outSR=4326&f=geojson", "DISTRICT_NUM"),
     "bos": ("https://gis.bostonplans.org/hosting/rest/services/Hosted/Boston_Neighborhood_Boundaries/FeatureServer/5/query"
             "?where=1%3D1&outFields=name&outSR=4326&f=geojson", "name"),
 }
-NAME = {"sf": lambda v: f"District {int(float(v))}", "nash": lambda v: f"District {int(float(v))}", "la": lambda v: f"District {int(float(v))}", "sea": lambda v: f"District {int(float(v))}", "mia": lambda v: f"District {int(float(v))}", "orl": lambda v: f"District {int(float(v))}", "sa": lambda v: f"District {int(float(v))}", "lv": lambda v: f"Ward {int(float(v))}", "mesa": lambda v: f"District {int(float(v))}", "nola": lambda v: f"District {v.strip().upper()}", "chi": lambda v: " ".join(w.capitalize() for w in v.split())}  # how a region's area names are written, where the source differs
+NAME = {"sf": lambda v: f"District {int(float(v))}", "nash": lambda v: f"District {int(float(v))}", "la": lambda v: f"District {int(float(v))}", "sea": lambda v: f"District {int(float(v))}", "mia": lambda v: f"District {int(float(v))}", "orl": lambda v: f"District {int(float(v))}", "sa": lambda v: f"District {int(float(v))}", "lv": lambda v: f"Ward {int(float(v))}", "mesa": lambda v: f"District {int(float(v))}", "pgh": lambda v: f"District {int(float(v))}", "btr": lambda v: f"District {int(float(v))}", "cin": lambda v: v.replace("_", " / "), "nola": lambda v: f"District {v.strip().upper()}", "chi": lambda v: " ".join(w.capitalize() for w in v.split())}  # how a region's area names are written, where the source differs
 TOL = 0.0004          # simplification tolerance in degrees of latitude (~40 m)
 MIN_AREA = 2e-6       # drop islands smaller than this (square degrees, ~0.02 sq km)
 
