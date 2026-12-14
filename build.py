@@ -50,7 +50,13 @@ FONTS = '<link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font"
 # Theme before first paint (no flash of the wrong theme on refresh). Login and area pages get it through CC_HEAD.
 THEME = ('<script>(function(d){var t;try{t=localStorage.getItem("cc-theme")}catch(e){}'
          'd.dataset.theme=t==="light"?"light":"dark"})(document.documentElement)</script>\n')
-SB = '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="cc.js"></script>\n'
+# Supabase client, pinned to one exact release with a Subresource Integrity hash, so the browser refuses any changed file.
+# To upgrade: pick the new version, download its file from the same URL, and replace the version and the sha384 hash
+# (openssl dgst -sha384 -binary FILE | openssl base64 -A).
+SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"
+SUPABASE_SRI = "sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5"
+SB = (f'<script src="{SUPABASE_JS}" integrity="{SUPABASE_SRI}" crossorigin="anonymous"></script>\n'
+      '<script src="cc.js"></script>\n')
 ICONS = ('<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">\n'
          '<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">\n'
          '<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">\n<meta name="theme-color" content="#0b0c0f">\n')
