@@ -109,7 +109,13 @@ def districts(region, file, label, key="dist"):
     if not rows:
         print(f"{label}: no rows in data/{file}, skipped")
         return {}
-    projects = [{"region": region, "id": r["id"], "area": region + ":" + r[key], "payload": r, "run": RUN} for r in rows]
+    seen, projects = set(), []
+    for r in rows:  # one row per permit: Supabase refuses a batch that names the same (region, id) twice
+        if r["id"] not in seen:
+            seen.add(r["id"])
+            projects.append({"region": region, "id": r["id"], "area": region + ":" + r[key], "payload": r, "run": RUN})
+    if len(projects) < len(rows):
+        print(f"{label}: {len(rows) - len(projects)} repeated permit numbers in data/{file} skipped")
     upsert("projects", projects, "region,id")
     api("DELETE", f"projects?region=eq.{region}&run=neq.{RUN}")
     upsert("meta", [{"key": region, "payload": {k: v for k, v in src.items() if k != "rows"}}], "key")

@@ -91,8 +91,11 @@ def main():
             ring = ((p.get("_geo") or {}).get("rings") or [[]])[0]
             if ring:
                 lots[p["PRCLID"].lstrip("0")] = (clean(p.get("WARD")), round(sum(x for x, _ in ring) / len(ring), 5), round(sum(y for _, y in ring) / len(ring), 5))
-    out, missing = [], 0
+    out, missing, seen = [], 0, set()
     for r in rows:
+        if clean(r.get("APNO")) in seen:  # the city's layer repeats some permits word for word
+            continue
+        seen.add(clean(r.get("APNO")))
         ward, lng, lat = lots.get(str(r.get("PRCLID") or "").lstrip("0"), ("", 0, 0))
         if not ward.isdigit() or not 1 <= int(ward) <= 6:
             missing += 1
