@@ -85,8 +85,8 @@
   if(!list){ $('#page').innerHTML = '<div class="cc-empty"><h2>Areas are being set up</h2><p>Project data hasn\'t been loaded yet. Check back after the next morning update.</p></div>'; return; }
 
   const REG = Object.keys(CC.REGIONS).filter(k => (list[k]||[]).length);
-  const TITLES = {atx:'Austin, Texas', sf:'San Francisco', chi:'Chicago', nash:'Nashville', wc:'Westchester County'};
-  const SOURCES = {nyc:'Department of Buildings filings', atx:'City site plans and building permits', sf:'Building Inspection filings', chi:'Building permits, with the whole team named', nash:'Permit applications and permits', wc:'County Planning Board referrals'};
+  const TITLES = {atx:'Austin, Texas', sf:'San Francisco', chi:'Chicago', nash:'Nashville', la:'Los Angeles', wc:'Westchester County'};
+  const SOURCES = {nyc:'Department of Buildings filings', atx:'City site plans and building permits', sf:'Building Inspection filings', chi:'Building permits, with the whole team named', nash:'Permit applications and permits', la:'Permit submissions, no names published', wc:'County Planning Board referrals'};
   const regionOf = a => a.split(':')[0];
   const areasOf = k => (list[k]||[]).map(a => a.area);
   const kept = profile.areas.filter(a => !CC.REGIONS[regionOf(a)]);   // areas in hidden regions stay saved

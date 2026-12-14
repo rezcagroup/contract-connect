@@ -17,10 +17,11 @@ CC.ALL_REGIONS = {nyc:{name:'New York City', short:'NYC', page:'nyc.html', unit:
   sf:{name:'San Francisco', short:'SF', page:'sf.html', unit:'supervisor districts', one:'supervisor district'},
   chi:{name:'Chicago', short:'Chicago', page:'chicago.html', unit:'community areas', one:'community area'},
   nash:{name:'Nashville', short:'Nashville', page:'nashville.html', unit:'council districts', one:'council district'},
+  la:{name:'Los Angeles', short:'LA', page:'la.html', unit:'council districts', one:'council district'},
   wc:{name:'Westchester', short:'Westchester', page:'westchester.html', unit:'towns', one:'town'}};
 CC.HIDDEN = __HIDDEN__;
 CC.REGIONS = Object.fromEntries(Object.entries(CC.ALL_REGIONS).filter(([k])=>!CC.HIDDEN.includes(k)));
-CC.ASSUME_KEYS = ['wcl-assume','nyc-assume','atx-assume','sf-assume','chi-assume','nash-assume'];  // each app's saved settings in this browser
+CC.ASSUME_KEYS = ['wcl-assume','nyc-assume','atx-assume','sf-assume','chi-assume','nash-assume','la-assume'];  // each app's saved settings in this browser
 
 function notReady(){
   document.body.className = 'cc-page';
@@ -121,14 +122,15 @@ async function all(table, cols, filter){
 
 CC.signOut = async () => { await CC.sb.auth.signOut(); location.href = 'index.html'; };
 
-// The bar above every app page: brand, the two regions, Trades & areas, Log out. Phones get the icon and short labels.
+// The bar above every app page: brand, the user's cities (only those they picked), Trades & areas, Log out. Phones get the icon and short labels.
 CC.accountBar = (current, profile) => {
   const bar = document.createElement('div');
   bar.className = 'cc-bar';
   const n = r => profile.areas.filter(a=>a.startsWith(r+':')).length;
+  const shown = Object.entries(CC.REGIONS).filter(([k])=>n(k)>0||k===current);
   bar.innerHTML = `<div class="wrap cc-bar-in">
     <a class="cc-mark" href="${CC.home(profile)}" aria-label="Contract Connect home"><img class="cc-ic" src="assets/icon.png" alt="" width="512" height="512"><span class="c1">Contract</span><span class="c2">Connect</span></a>
-    <nav>${Object.entries(CC.REGIONS).map(([k,r])=>`<a href="${r.page}" class="${k===current?'on':''}"><span class="lg">${r.name}</span><span class="sm">${r.short}</span><i>${n(k)}</i></a>`).join('')}
+    <nav class="${shown.length>4?'many':''}">${shown.map(([k,r])=>`<a href="${r.page}" class="${k===current?'on':''}"><span class="lg">${r.name}</span><span class="sm">${r.short}</span><i>${n(k)}</i></a>`).join('')}
       <a href="areas.html" class="${current==='areas'?'on':''}"><span class="lg">Trades &amp; areas</span><span class="sm">Areas</span></a>
       <button type="button" id="cc-out">Log out</button>${CC.THEME_BTN}</nav></div>`;
   const skip = document.querySelector('.cc-skip');
@@ -217,7 +219,7 @@ CC.boot = async (region, start) => {
       });
       (await all('area_info', 'area,payload', q => q.like('area', 'wc:%'))).forEach(r => D.CONTACTS[r.area.slice(3)] = r.payload);
     } else {
-      // NYC, Austin, San Francisco, Chicago and Nashville: the pull info lives in meta under the region's key, one row per project in projects.
+      // Every region but Westchester: the pull info lives in meta under the region's key, one row per project in projects.
       D.SRC = Object.assign({pulled:'', since:'', altMinCost:500000, minCost:500000}, await CC.meta(region), {rows: rows.map(r=>r.payload)});
       D.NYC = D.SRC;
     }
