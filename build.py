@@ -20,7 +20,9 @@ Pages (written to the repo root and published by the daily GitHub job; a new pag
   sanantonio.html   San Antonio app (commercial project applications and permits)
   lasvegas.html     Las Vegas app (City of Las Vegas building permits)
   boston.html       Boston app (approved building permits)
-  (miami, orlando, raleigh, sanantonio, lasvegas and boston share src/fl_body.html and src/fl_script.js, set up by FL_CITIES below)
+  mesa.html         Mesa, Arizona app (building permits, from the day opened)
+  neworleans.html   New Orleans app (issued building permits)
+  (miami, orlando, raleigh, sanantonio, lasvegas, boston, mesa and neworleans share src/fl_body.html and src/fl_script.js, set up by FL_CITIES below)
 
 Regions listed in "hidden_regions" in site_config.json are not built or published, and drop out of the menus.
   privacy.html, terms.html, accessibility.html   legal pages (contact email from site_config.json)
@@ -48,7 +50,7 @@ SITE = "https://rezcagroup.github.io/contract-connect/"
 # Link previews (texts, Slack, social posts) for the landing page.
 SHARE = ('<meta property="og:type" content="website">\n<meta property="og:site_name" content="Contract Connect">\n'
          '<meta property="og:title" content="Contract Connect: find the job before everyone else bids it">\n'
-         '<meta property="og:description" content="Early private construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas and Boston, sized for your trade, with who to call.">\n'
+         '<meta property="og:description" content="Early private construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa and New Orleans, sized for your trade, with who to call.">\n'
          f'<meta property="og:url" content="{SITE}">\n<meta property="og:image" content="{SITE}assets/og-image.png">\n'
          '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
          '<meta name="twitter:card" content="summary_large_image">\n')
@@ -96,7 +98,7 @@ def app(out, title, body, script, region, swaps, body_swaps=()):
 
 
 cfg = json.loads((R / "site_config.json").read_text())
-APPS = {"nyc": "nyc.html", "atx": "austin.html", "sf": "sf.html", "chi": "chicago.html", "nash": "nashville.html", "la": "la.html", "sea": "seattle.html", "mia": "miami.html", "orl": "orlando.html", "ral": "raleigh.html", "sa": "sanantonio.html", "lv": "lasvegas.html", "bos": "boston.html", "wc": "westchester.html"}
+APPS = {"nyc": "nyc.html", "atx": "austin.html", "sf": "sf.html", "chi": "chicago.html", "nash": "nashville.html", "la": "la.html", "sea": "seattle.html", "mia": "miami.html", "orl": "orlando.html", "ral": "raleigh.html", "sa": "sanantonio.html", "lv": "lasvegas.html", "bos": "boston.html", "mesa": "mesa.html", "nola": "neworleans.html", "wc": "westchester.html"}
 HIDDEN = [r for r in cfg.get("hidden_regions", []) if r in APPS]
 if len(HIDDEN) == len(APPS):
     raise SystemExit("site_config.json hides every region; leave at least one out of hidden_regions.")
@@ -155,6 +157,8 @@ AREA_GROUPS = {
     "sa": ("San Antonio", "10 council districts", [f"District {n}" for n in range(1, 11)]),
     "lv": ("Las Vegas", "6 wards", [f"Ward {n}" for n in range(1, 7)]),
     "bos": ("Boston", "26 neighborhoods", sorted(SHAPES.get("bos", {}))),
+    "mesa": ("Mesa, Arizona", "6 council districts", [f"District {n}" for n in range(1, 7)]),
+    "nola": ("New Orleans", "5 council districts", [f"District {c}" for c in "ABCDE"]),
     "wc": ("Westchester County", "all 45 cities, towns and villages", sorted(SHAPES.get("wc", {}))),
 }
 landing = landing.replace("__AREA_GROUPS__", "\n".join(
@@ -196,7 +200,7 @@ if "sea" not in HIDDEN:
   app("seattle.html", "Seattle · Contract Connect", "seattle_body.html", "seattle_script.js", "sea", [
     ("const SRC = __SEATTLE__;", "const SRC = D.SRC;")])
 
-# Miami-Dade, Orlando, Raleigh, San Antonio, Las Vegas and Boston: one shared page (src/fl_body.html, src/fl_script.js), set up per city here.
+# Miami-Dade, Orlando, Raleigh, San Antonio, Las Vegas, Boston, Mesa and New Orleans: one shared page (src/fl_body.html, src/fl_script.js), set up per city here.
 FL_CITIES = {
   "mia": dict(out="miami.html", data="__FL__", cfg=dict(key="mia", city="Miami-Dade County", short="Miami-Dade", agency="Miami-Dade",
       areaWord="commission district", nAreas=13, stages=["Permit issued", "Under inspection", "Certificate issued"], issuedAt=0, early=False,
@@ -278,6 +282,32 @@ FL_CITIES = {
       "__HOW_CONTACT__": "Nearly every permit names the applicant, and the assessment names the owner with a mailing address. Trade contractors are shown where their permits are pulled. No phones are published.",
       "__SOURCE__": "Analyze Boston, Approved Building Permits and Property Assessment FY2026",
       "__FOOTER__": "Built from public City of Boston permit and assessing records.", "__SHARE_NOTE__": ""}),
+  "mesa": dict(out="mesa.html", data="__FL__", cfg=dict(key="mesa", city="Mesa", short="Mesa", agency="Mesa",
+      areaWord="council district", nAreas=6, stages=["Not yet issued", "Permit issued", "Certificate issued"], issuedAt=1, early=True,
+      florida=False, proRole="", permitSearch="https://aca-prod.accela.com/MESA/Default.aspx",
+      contactsNote="Names, the contractor's phone, email and Arizona ROC license are as the city lists them on the permit. No owners are published; the Maricopa County Assessor shows the owner of record."),
+    text={"__CITY__": "Mesa", "__SCOPE__": "Building permits",
+      "__HEADLINE__": "Private jobs just filed with the City of Mesa, worth an estimated",
+      "__CALL_NOTE__": "\"Not yet issued\" is the earliest look: the permit is through review with fees due or paid, and hasn't been issued.",
+      "__PRO_PLURAL__": "Contractors and applicants", "__PRO_TITLE__": "", "__CUT_NOTE__": "",
+      "__HOW_PULL__": "The City of Mesa, Arizona publishes every building permit from the day it is opened, updated daily, with the declared valuation, type of work, project name and description, square footage, dwelling units, council district and map location, the applicant, and the contractor with address, phone, email and Arizona ROC license number.",
+      "__HOW_STAGE__": "Not yet issued (fees due or paid), permit issued, certificate of occupancy or completion issued.",
+      "__HOW_CONTACT__": "Most permits name the contractor, about half with a phone and email, and nearly all name the applicant. No owners are published; the Maricopa County Assessor link shows the owner of record.",
+      "__SOURCE__": "City of Mesa Open Data, Building Permits",
+      "__FOOTER__": "Built from public City of Mesa building permit records.", "__SHARE_NOTE__": ""}),
+  "nola": dict(out="neworleans.html", data="__FL__", cfg=dict(key="nola", city="New Orleans", short="New Orleans", agency="New Orleans",
+      areaWord="council district", areas=[f"District {c}" for c in "ABCDE"], stages=["Permit issued", "Under inspection", "Finaled"], issuedAt=0, early=False,
+      florida=False, proRole="", permitSearch="https://onestopapp.nola.gov/",
+      contactsNote="The owner, applicant and contractor are as the city lists them on the permit. Trade contractors come from the electrical, mechanical, gas, generator, elevator and roofing permits at the same parcel. No phones are published."),
+    text={"__CITY__": "New Orleans", "__SCOPE__": "Building permits",
+      "__HEADLINE__": "Private jobs just permitted by the City of New Orleans, worth an estimated",
+      "__CALL_NOTE__": "New Orleans publishes permits once issued, with the owner, the applicant and the contractor.",
+      "__PRO_PLURAL__": "Owners, applicants and contractors", "__PRO_TITLE__": "", "__CUT_NOTE__": "New construction and renovation permits; demolition, signs, pools and stand-alone trade permits come out (trade permits are shown as trade contractors).",
+      "__HOW_PULL__": "The City of New Orleans publishes every permit it issues, updated daily, with the construction value, type, description and land use, the property owner, the applicant and the contractor. Electrical, mechanical, gas, generator, elevator and roofing permits at the same parcel name the trade contractors. Most permits don't name a council district, so the page places each by its location.",
+      "__HOW_STAGE__": "Permit issued, under inspection (foundation or meter release), finaled. New Orleans publishes permits once issued, not while in review.",
+      "__HOW_CONTACT__": "Nearly every permit names the owner and the contractor, and most name the applicant. Trade contractors are shown where their permits are pulled. No phones are published.",
+      "__SOURCE__": "City of New Orleans Open Data, BLDS Permits",
+      "__FOOTER__": "Built from public City of New Orleans permit records.", "__SHARE_NOTE__": ""}),
 }
 for region, c in FL_CITIES.items():
     if region not in HIDDEN:

@@ -19,8 +19,10 @@ Sources (public, no key):
         "Midtown" ...); pull_raleigh.py places each permit in one. The council-district layer is not reachable.
   San Antonio  City Council Districts, City of San Antonio ArcGIS service (named "District 1" to "District 10")
   Las Vegas  City Council Wards, City of Las Vegas ArcGIS service (named "Ward 1" to "Ward 6"; county islands left out)
+  Mesa  City Council Districts, City of Mesa ArcGIS service (named "District 1" to "District 6")
+  New Orleans  City Council Districts, data.nola.gov dataset d49t-wy6p (named "District A" to "District E")
   Boston  BPDA Neighborhoods, Boston Planning ArcGIS service (26 neighborhoods, "Back Bay", "Dorchester" ...)
-Writes data/shapes.json: {"nyc": {"Brooklyn": [[ring, ...], ...]}, "wc": {...}, ..., "sea": {...}, "mia": {...}, "orl": {...}, "ral": {...}, "sa": {...}, "lv": {...}, "bos": {...}} with rings as [[lng, lat], ...],
+Writes data/shapes.json: {"nyc": {"Brooklyn": [[ring, ...], ...]}, "wc": {...}, ..., "sea": {...}, "mia": {...}, "orl": {...}, "ral": {...}, "sa": {...}, "lv": {...}, "bos": {...}, "mesa": {...}, "nola": {...}} with rings as [[lng, lat], ...],
 simplified to about 40 m and rounded to 5 decimals (about 1 m), small islands dropped. build.py puts it in the pages.
 """
 import json, math, sys, urllib.request
@@ -49,10 +51,13 @@ SOURCES = {
            "?where=1%3D1&outFields=District&outSR=4326&f=geojson", "District"),
     "lv": ("https://services1.arcgis.com/F1v0ufATbBQScMtY/arcgis/rest/services/Council_Wards/FeatureServer/337/query"
            "?where=WARD+IN+(%271%27,%272%27,%273%27,%274%27,%275%27,%276%27)&outFields=WARD&outSR=4326&f=geojson", "WARD"),
+    "mesa": ("https://services2.arcgis.com/1gVyYKfYgW5Nxb1V/arcgis/rest/services/MesaCouncilDistricts/FeatureServer/0/query"
+             "?where=1%3D1&outFields=DISTRICT&outSR=4326&f=geojson", "DISTRICT"),
+    "nola": ("https://data.nola.gov/resource/d49t-wy6p.geojson", "districtid"),
     "bos": ("https://gis.bostonplans.org/hosting/rest/services/Hosted/Boston_Neighborhood_Boundaries/FeatureServer/5/query"
             "?where=1%3D1&outFields=name&outSR=4326&f=geojson", "name"),
 }
-NAME = {"sf": lambda v: f"District {int(float(v))}", "nash": lambda v: f"District {int(float(v))}", "la": lambda v: f"District {int(float(v))}", "sea": lambda v: f"District {int(float(v))}", "mia": lambda v: f"District {int(float(v))}", "orl": lambda v: f"District {int(float(v))}", "sa": lambda v: f"District {int(float(v))}", "lv": lambda v: f"Ward {int(float(v))}", "chi": lambda v: " ".join(w.capitalize() for w in v.split())}  # how a region's area names are written, where the source differs
+NAME = {"sf": lambda v: f"District {int(float(v))}", "nash": lambda v: f"District {int(float(v))}", "la": lambda v: f"District {int(float(v))}", "sea": lambda v: f"District {int(float(v))}", "mia": lambda v: f"District {int(float(v))}", "orl": lambda v: f"District {int(float(v))}", "sa": lambda v: f"District {int(float(v))}", "lv": lambda v: f"Ward {int(float(v))}", "mesa": lambda v: f"District {int(float(v))}", "nola": lambda v: f"District {v.strip().upper()}", "chi": lambda v: " ".join(w.capitalize() for w in v.split())}  # how a region's area names are written, where the source differs
 TOL = 0.0004          # simplification tolerance in degrees of latitude (~40 m)
 MIN_AREA = 2e-6       # drop islands smaller than this (square degrees, ~0.02 sq km)
 

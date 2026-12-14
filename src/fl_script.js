@@ -183,7 +183,7 @@ function areabar(){
   const bar=$('#borobar');
   bar.classList.toggle('hide', AREAS.length<2);
   if(AREAS.length<=6){
-    bar.innerHTML='<span class="lbl">'+AREA_LBL+'</span>'+[''].concat(AREAS).map(b=>`<button class="tbtn ${b===A.area?'on':''}" data-b="${esc(b)}" aria-pressed="${b===A.area}">${esc(b?b.replace('District ','D'):'All')}</button>`).join('');
+    bar.innerHTML='<span class="lbl">'+AREA_LBL+'</span>'+[''].concat(AREAS).map(b=>`<button class="tbtn ${b===A.area?'on':''}" data-b="${esc(b)}" aria-pressed="${b===A.area}">${esc(b?b.replace(/^District (\d+)$/,'D$1').replace(/^District ([A-Z])$/,'$1'):'All')}</button>`).join('');
     bar.querySelectorAll('.tbtn').forEach(b=>b.onclick=()=>{A.area=b.dataset.b;save();areabar();refresh()});
   } else {
     bar.innerHTML=`<label class="lbl" for="area-sel">${AREA_LBL}</label><span class="ctl" style="--r:20px;--gap:8px"><select id="area-sel">${[''].concat(AREAS).map(a=>`<option value="${esc(a)}" ${a===A.area?'selected':''}>${esc(a||`All ${AREAS.length} ${CFG.areaWord}s`)}</option>`).join('')}</select></span>`;
@@ -285,7 +285,7 @@ function jobView(id){
   if(!j){$('#v-job').innerHTML='<section><h2>Project not found</h2><p><a href="#jobs">Back to all permits</a></p></section>';return}
   const why=j.stage<0?`The application is ${j.status.toLowerCase()}.`:j.pub?'Public owner: goes to public bid.':!j.c2?'Under '+fmt$(SRC.minCost)+'.':!j.c3?'Over $50M: a major-GC job.':!j.inWin?`${j.age} days ago, outside the last ${A.days} days.`:j.stage>=DONE?'Already complete.':A.area&&j.dist!==A.area?'Outside the selected district.':A.res!=='all'?'Filtered out by the commercial / homes setting.':'Filtered out by the stage setting.';
   const same=j.owner?jobs.filter(x=>x!==j&&x.owner&&x.owner[1]===j.owner[1]).slice(0,10):[];
-  const dates=CFG.early?[j.applied,'',j.issued,'']:[j.issued,'',''];
+  const dates=STAGES.map((_,i)=>CFG.early&&i===0?j.applied:i===CFG.issuedAt?j.issued:'');  // filed date on the first stage, issue date on the permit stage
   const steps=STAGES.map((s,i)=>`<div class="${i<=j.stage?'on':''}">${s}${dates[i]?' · '+fdate(dates[i]):''}</div>`).join('');
   const N=tradeNeeds(j), keys=[...A.trades,...Object.keys(TRADES).filter(k=>!A.trades.includes(k))];
   const taken=takenBy(j);
