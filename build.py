@@ -26,7 +26,9 @@ Pages (written to the repo root and published by the daily GitHub job; a new pag
   cincinnati.html   Cincinnati app (issued building permits)
   batonrouge.html   Baton Rouge app (East Baton Rouge Parish building permits)
   denver.html       Denver app (residential and commercial construction permits)
-  (miami, orlando, raleigh, sanantonio, lasvegas, boston, mesa, neworleans, pittsburgh, cincinnati, batonrouge and denver share src/fl_body.html and src/fl_script.js, set up by FL_CITIES below)
+  fortworth.html    Fort Worth app (building permit applications, from the day filed)
+  louisville.html   Louisville app (active construction permits)
+  (miami, orlando, raleigh, sanantonio, lasvegas, boston, mesa, neworleans, pittsburgh, cincinnati, batonrouge, denver, fortworth and louisville share src/fl_body.html and src/fl_script.js, set up by FL_CITIES below)
 
 Regions listed in "hidden_regions" in site_config.json are not built or published, and drop out of the menus.
   privacy.html, terms.html, accessibility.html   legal pages (contact email from site_config.json)
@@ -54,7 +56,7 @@ SITE = "https://rezcagroup.github.io/contract-connect/"
 # Link previews (texts, Slack, social posts) for the landing page.
 SHARE = ('<meta property="og:type" content="website">\n<meta property="og:site_name" content="Contract Connect">\n'
          '<meta property="og:title" content="Contract Connect: find the job before everyone else bids it">\n'
-         '<meta property="og:description" content="Early private construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge and Denver, sized for your trade, with who to call.">\n'
+         '<meta property="og:description" content="Early private construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge, Denver, Fort Worth and Louisville, sized for your trade, with who to call.">\n'
          f'<meta property="og:url" content="{SITE}">\n<meta property="og:image" content="{SITE}assets/og-image.png">\n'
          '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
          '<meta name="twitter:card" content="summary_large_image">\n')
@@ -102,7 +104,7 @@ def app(out, title, body, script, region, swaps, body_swaps=()):
 
 
 cfg = json.loads((R / "site_config.json").read_text())
-APPS = {"nyc": "nyc.html", "atx": "austin.html", "sf": "sf.html", "chi": "chicago.html", "nash": "nashville.html", "la": "la.html", "sea": "seattle.html", "mia": "miami.html", "orl": "orlando.html", "ral": "raleigh.html", "sa": "sanantonio.html", "lv": "lasvegas.html", "bos": "boston.html", "mesa": "mesa.html", "nola": "neworleans.html", "pgh": "pittsburgh.html", "cin": "cincinnati.html", "btr": "batonrouge.html", "den": "denver.html", "wc": "westchester.html"}
+APPS = {"nyc": "nyc.html", "atx": "austin.html", "sf": "sf.html", "chi": "chicago.html", "nash": "nashville.html", "la": "la.html", "sea": "seattle.html", "mia": "miami.html", "orl": "orlando.html", "ral": "raleigh.html", "sa": "sanantonio.html", "lv": "lasvegas.html", "bos": "boston.html", "mesa": "mesa.html", "nola": "neworleans.html", "pgh": "pittsburgh.html", "cin": "cincinnati.html", "btr": "batonrouge.html", "den": "denver.html", "ftw": "fortworth.html", "lou": "louisville.html", "wc": "westchester.html"}
 HIDDEN = [r for r in cfg.get("hidden_regions", []) if r in APPS]
 if len(HIDDEN) == len(APPS):
     raise SystemExit("site_config.json hides every region; leave at least one out of hidden_regions.")
@@ -167,6 +169,8 @@ AREA_GROUPS = {
     "cin": ("Cincinnati", "50 neighborhoods", sorted(SHAPES.get("cin", {}))),
     "btr": ("Baton Rouge", "12 Metro Council districts", [f"District {n}" for n in range(1, 13)]),
     "den": ("Denver", "11 council districts", [f"District {n}" for n in range(1, 12)]),
+    "ftw": ("Fort Worth", "10 council districts", [f"District {n}" for n in range(2, 12)]),
+    "lou": ("Louisville", "26 Metro Council districts", [f"District {n}" for n in range(1, 27)]),
     "wc": ("Westchester County", "all 45 cities, towns and villages", sorted(SHAPES.get("wc", {}))),
 }
 landing = landing.replace("__AREA_GROUPS__", "\n".join(
@@ -208,7 +212,7 @@ if "sea" not in HIDDEN:
   app("seattle.html", "Seattle · Contract Connect", "seattle_body.html", "seattle_script.js", "sea", [
     ("const SRC = __SEATTLE__;", "const SRC = D.SRC;")])
 
-# Miami-Dade, Orlando, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge and Denver: one shared page (src/fl_body.html, src/fl_script.js), set up per city here.
+# Miami-Dade, Orlando, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge, Denver, Fort Worth and Louisville: one shared page (src/fl_body.html, src/fl_script.js), set up per city here.
 FL_CITIES = {
   "mia": dict(out="miami.html", data="__FL__", cfg=dict(key="mia", city="Miami-Dade County", short="Miami-Dade", agency="Miami-Dade",
       areaWord="commission district", nAreas=13, stages=["Permit issued", "Under inspection", "Certificate issued"], issuedAt=0, early=False,
@@ -368,6 +372,32 @@ FL_CITIES = {
       "__HOW_CONTACT__": "Nearly every permit names the contractor, and the parcel records name the owner with a mailing address. No phones are published.",
       "__SOURCE__": "Denver Open Data, Residential and Commercial Construction Permits and Parcels",
       "__FOOTER__": "Built from public City and County of Denver permit and parcel records.", "__SHARE_NOTE__": ""}),
+  "ftw": dict(out="fortworth.html", data="__FL__", cfg=dict(key="ftw", city="Fort Worth", short="Fort Worth", agency="Fort Worth",
+      areaWord="council district", areas=[f"District {n}" for n in range(2, 12)] + ["Not yet mapped"], stages=["In review", "Approved", "Permit issued", "Finaled"], issuedAt=2, early=True,
+      florida=False, proRole="", permitSearch="https://aca-prod.accela.com/CFW/Default.aspx",
+      contactsNote="The owner is the property owner the city lists on the permit. Fort Worth publishes no contractor or phone; the Tarrant Appraisal District shows the owner's mailing address."),
+    text={"__CITY__": "Fort Worth", "__SCOPE__": "Building permit applications",
+      "__HEADLINE__": "Private jobs just filed with the City of Fort Worth, worth an estimated",
+      "__CALL_NOTE__": "\"In review\" is the earliest look: the application is in plan review or waiting on the applicant, and no permit has been issued.",
+      "__PRO_PLURAL__": "Property owners", "__PRO_TITLE__": "", "__CUT_NOTE__": "Void and withdrawn applications come out.",
+      "__HOW_PULL__": "The City of Fort Worth publishes every permit application from the day it is filed, updated daily, through plan review to issue and final, with the job value, use, units, square footage, project name and description, and the property owner. Buildings filed under one project name at one address are one project here, with their values added up. Each is placed in a council district by location; new projects the city hasn't given an address yet (and the few it hasn't located) are listed under \"Not yet mapped\".",
+      "__HOW_STAGE__": "In review (pending, plan review, incomplete or awaiting the applicant), approved, permit issued, finaled.",
+      "__HOW_CONTACT__": "Most applications name the property owner, often the builder or developer's company. No contractor or phone is published. On new subdivision lots the city sometimes still shows itself as owner; those houses are listed with no owner.",
+      "__SOURCE__": "City of Fort Worth Open Data, Development Permits",
+      "__FOOTER__": "Built from public City of Fort Worth permit records.", "__SHARE_NOTE__": ""}),
+  "lou": dict(out="louisville.html", data="__FL__", cfg=dict(key="lou", city="Louisville", short="Louisville", agency="Louisville Metro",
+      areaWord="council district", nAreas=26, stages=["Permit issued", "Completed"], issuedAt=0, early=False,
+      florida=False, proRole="", permitSearch="https://louisvilleky.gov/government/construction-review",
+      contactsNote="The contractor is as Louisville Metro lists it on the permit. No owners or phones are published; the Jefferson County PVA shows the owner. Trade contractors come from the electrical, HVAC and fire protection permits at the same address."),
+    text={"__CITY__": "Louisville", "__SCOPE__": "Active construction permits",
+      "__HEADLINE__": "Private jobs just permitted by Louisville Metro, worth an estimated",
+      "__CALL_NOTE__": "Louisville publishes permits once issued, with the contractor where one is named.",
+      "__PRO_PLURAL__": "Contractors", "__PRO_TITLE__": "", "__CUT_NOTE__": "New, addition, alteration and foundation permits; wrecking, parking lots and changes of use come out.",
+      "__HOW_PULL__": "Louisville Metro publishes every active construction permit it has issued in Jefferson County, updated daily, with the project cost, permit type, square footage, zoning, the contractor and the Metro Council district. Completed permits drop off the city's list. Electrical, HVAC and fire protection permits at the same address name the trade contractors.",
+      "__HOW_STAGE__": "Permit issued. Louisville publishes permits once issued, not while in review, and drops them when complete.",
+      "__HOW_CONTACT__": "About half the permits name the contractor; a few list trade contractors already holding permits at the address. No owners or phones are published; the Jefferson County PVA link shows the owner.",
+      "__SOURCE__": "Louisville Metro Open Data, Active Construction Permits",
+      "__FOOTER__": "Built from public Louisville Metro permit records.", "__SHARE_NOTE__": ""}),
 }
 for region, c in FL_CITIES.items():
     if region not in HIDDEN:

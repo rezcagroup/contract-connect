@@ -12,7 +12,7 @@
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="cc.css?v=a1b102cb65">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="cc.js?v=0c5953e263"></script>
+<script src="cc.js?v=421db83822"></script>
 
 <style>
 /* Area picker. Glass panels from cc.css; corners concentric: panel 24 -> 16px inset -> tiles 10. */
@@ -94,8 +94,8 @@
   if(!list){ $('#page').innerHTML = '<div class="cc-empty"><h2>Areas are being set up</h2><p>Project data hasn\'t been loaded yet. Check back after the next morning update.</p></div>'; return; }
 
   const REG = Object.keys(CC.REGIONS).filter(k => (list[k]||[]).length);
-  const TITLES = {atx:'Austin, Texas', sf:'San Francisco', chi:'Chicago', nash:'Nashville', la:'Los Angeles', sea:'Seattle', mia:'Miami-Dade County', orl:'Orlando', ral:'Raleigh', sa:'San Antonio', lv:'Las Vegas', bos:'Boston', mesa:'Mesa, Arizona', nola:'New Orleans', pgh:'Pittsburgh', cin:'Cincinnati', btr:'Baton Rouge', den:'Denver', wc:'Westchester County'};
-  const SOURCES = {nyc:'Department of Buildings filings', atx:'City site plans and building permits', sf:'Building Inspection filings', chi:'Building permits, with the whole team named', nash:'Permit applications and permits', la:'Permit submissions, no names published', sea:'Permits and land use applications, few names', mia:'County permits with contractor phones', orl:'Permit applications with owners and phones', ral:'Permits with contractor phones and emails', sa:'Commercial project applications', lv:'Permits with owners and applicants', bos:'Approved permits with owners', mesa:'Permits from the day opened, with contractor phones', nola:'Issued permits with owners and contractors', pgh:'Permits with owner addresses and trade contractors', cin:'Permits with the contractor named', btr:'Parish permits with owners and contractors', den:'Permits with owners and contractors', wc:'County Planning Board referrals'};
+  const TITLES = {atx:'Austin, Texas', sf:'San Francisco', chi:'Chicago', nash:'Nashville', la:'Los Angeles', sea:'Seattle', mia:'Miami-Dade County', orl:'Orlando', ral:'Raleigh', sa:'San Antonio', lv:'Las Vegas', bos:'Boston', mesa:'Mesa, Arizona', nola:'New Orleans', pgh:'Pittsburgh', cin:'Cincinnati', btr:'Baton Rouge', den:'Denver', ftw:'Fort Worth', lou:'Louisville', wc:'Westchester County'};
+  const SOURCES = {nyc:'Department of Buildings filings', atx:'City site plans and building permits', sf:'Building Inspection filings', chi:'Building permits, with the whole team named', nash:'Permit applications and permits', la:'Permit submissions, no names published', sea:'Permits and land use applications, few names', mia:'County permits with contractor phones', orl:'Permit applications with owners and phones', ral:'Permits with contractor phones and emails', sa:'Commercial project applications', lv:'Permits with owners and applicants', bos:'Approved permits with owners', mesa:'Permits from the day opened, with contractor phones', nola:'Issued permits with owners and contractors', pgh:'Permits with owner addresses and trade contractors', cin:'Permits with the contractor named', btr:'Parish permits with owners and contractors', den:'Permits with owners and contractors', ftw:'Applications from the day filed, with owners', lou:'Active permits, some with contractors', wc:'County Planning Board referrals'};
   const regionOf = a => a.split(':')[0];
   const areasOf = k => (list[k]||[]).map(a => a.area);
   const kept = profile.areas.filter(a => !CC.REGIONS[regionOf(a)]);   // areas in hidden regions stay saved

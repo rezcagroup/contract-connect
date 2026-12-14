@@ -25,8 +25,10 @@ Sources (public, no key):
   Cincinnati  Statistical Neighborhood Approximations 2020, CAGIS ArcGIS service (50 neighborhoods, "Avondale", "Over-the-Rhine" ...)
   Baton Rouge  Metropolitan Council Districts, East Baton Rouge GIS (named "District 1" to "District 12"; the whole parish)
   Denver  City Council Districts, City and County of Denver ArcGIS service (named "District 1" to "District 13")
+  Fort Worth  City Council Districts, City of Fort Worth ArcGIS service (named "District 2" to "District 11"; the mayor holds seat 1)
+  Louisville  Metro Council Districts, LOJIC ArcGIS service (named "District 1" to "District 26"; all of Jefferson County)
   Boston  BPDA Neighborhoods, Boston Planning ArcGIS service (26 neighborhoods, "Back Bay", "Dorchester" ...)
-Writes data/shapes.json: {"nyc": {"Brooklyn": [[ring, ...], ...]}, "wc": {...}, ..., "sea": {...}, "mia": {...}, "orl": {...}, "ral": {...}, "sa": {...}, "lv": {...}, "bos": {...}, "mesa": {...}, "nola": {...}, "pgh": {...}, "cin": {...}, "btr": {...}, "den": {...}} with rings as [[lng, lat], ...],
+Writes data/shapes.json: {"nyc": {"Brooklyn": [[ring, ...], ...]}, "wc": {...}, ..., "sea": {...}, "mia": {...}, "orl": {...}, "ral": {...}, "sa": {...}, "lv": {...}, "bos": {...}, "mesa": {...}, "nola": {...}, "pgh": {...}, "cin": {...}, "btr": {...}, "den": {...}, "ftw": {...}, "lou": {...}} with rings as [[lng, lat], ...],
 simplified to about 40 m and rounded to 5 decimals (about 1 m), small islands dropped. build.py puts it in the pages.
 """
 import json, math, sys, urllib.request
@@ -66,10 +68,14 @@ SOURCES = {
             "?where=1%3D1&outFields=DISTRICT_NUM&outSR=4326&f=geojson", "DISTRICT_NUM"),
     "den": ("https://services1.arcgis.com/zdB7qR0BtYrg0Xpl/arcgis/rest/services/ODC_ADMN_COUNCILDIST_A/FeatureServer/3/query"
             "?where=1%3D1&outFields=DIST_NUM&outSR=4326&f=geojson", "DIST_NUM"),
+    "ftw": ("https://mapit.fortworthtexas.gov/ags/rest/services/CIVIC/OpenData_Boundaries/MapServer/2/query"
+            "?where=1%3D1&outFields=DISTRICT&outSR=4326&f=geojson", "DISTRICT"),
+    "lou": ("https://gis.lojic.org/maps/rest/services/LojicSolutions/OpenDataPolitical/MapServer/8/query"
+            "?where=1%3D1&outFields=COUNDIST&outSR=4326&f=geojson", "COUNDIST"),
     "bos": ("https://gis.bostonplans.org/hosting/rest/services/Hosted/Boston_Neighborhood_Boundaries/FeatureServer/5/query"
             "?where=1%3D1&outFields=name&outSR=4326&f=geojson", "name"),
 }
-NAME = {"sf": lambda v: f"District {int(float(v))}", "nash": lambda v: f"District {int(float(v))}", "la": lambda v: f"District {int(float(v))}", "sea": lambda v: f"District {int(float(v))}", "mia": lambda v: f"District {int(float(v))}", "orl": lambda v: f"District {int(float(v))}", "sa": lambda v: f"District {int(float(v))}", "lv": lambda v: f"Ward {int(float(v))}", "mesa": lambda v: f"District {int(float(v))}", "pgh": lambda v: f"District {int(float(v))}", "btr": lambda v: f"District {int(float(v))}", "den": lambda v: f"District {int(float(v))}", "cin": lambda v: v.replace("_", " / "), "nola": lambda v: f"District {v.strip().upper()}", "chi": lambda v: " ".join(w.capitalize() for w in v.split())}  # how a region's area names are written, where the source differs
+NAME = {"sf": lambda v: f"District {int(float(v))}", "nash": lambda v: f"District {int(float(v))}", "la": lambda v: f"District {int(float(v))}", "sea": lambda v: f"District {int(float(v))}", "mia": lambda v: f"District {int(float(v))}", "orl": lambda v: f"District {int(float(v))}", "sa": lambda v: f"District {int(float(v))}", "lv": lambda v: f"Ward {int(float(v))}", "mesa": lambda v: f"District {int(float(v))}", "pgh": lambda v: f"District {int(float(v))}", "btr": lambda v: f"District {int(float(v))}", "den": lambda v: f"District {int(float(v))}", "ftw": lambda v: f"District {int(float(v))}", "lou": lambda v: f"District {int(float(v))}", "cin": lambda v: v.replace("_", " / "), "nola": lambda v: f"District {v.strip().upper()}", "chi": lambda v: " ".join(w.capitalize() for w in v.split())}  # how a region's area names are written, where the source differs
 TOL = 0.0004          # simplification tolerance in degrees of latitude (~40 m)
 MIN_AREA = 2e-6       # drop islands smaller than this (square degrees, ~0.02 sq km)
 
