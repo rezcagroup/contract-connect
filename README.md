@@ -1,6 +1,6 @@
 # Contract Connect
 
-Early construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati and Baton Rouge (Westchester County is built but hidden for now; see "Hiding a region"). Public landing page, sign-up, each user picks the boroughs, districts and towns they work in, then sees the call lists, project pages and trade estimates for those areas only.
+Early construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge and Denver (Westchester County is built but hidden for now; see "Hiding a region"). Public landing page, sign-up, each user picks the boroughs, districts and towns they work in, then sees the call lists, project pages and trade estimates for those areas only.
 
 ## Pages
 
@@ -27,11 +27,12 @@ Early construction leads for New York City, Los Angeles, Chicago, Miami-Dade, Sa
 | `pittsburgh.html` | Pittsburgh app: issued building permits |
 | `cincinnati.html` | Cincinnati app: issued building permits |
 | `batonrouge.html` | Baton Rouge app: East Baton Rouge Parish building permits |
+| `denver.html` | Denver app: residential and commercial construction permits |
 | `westchester.html` | Westchester app: County Planning Board referrals (hidden for now) |
 
 ## Hiding a region
 
-`"hidden_regions"` in `site_config.json` lists regions to hide: `wc` (Westchester), `nyc`, `atx` (Austin), `sf` (San Francisco), `chi` (Chicago), `nash` (Nashville), `la` (Los Angeles), `sea` (Seattle), `mia` (Miami-Dade), `orl` (Orlando), `ral` (Raleigh), `sa` (San Antonio), `lv` (Las Vegas), `bos` (Boston), `mesa` (Mesa), `nola` (New Orleans), `pgh` (Pittsburgh), `cin` (Cincinnati), `btr` (Baton Rouge). Westchester is hidden for now. A hidden region's page is not built or published, it drops out of the menus, the area picker, the landing page and sign-in routing, and the daily job skips its pull and upload. Its code and data stay in the repo, its rows already in Supabase are left alone, and users keep the areas they picked there (saving the area picker doesn't drop them). To bring it back, take it out of the list and push to `main`.
+`"hidden_regions"` in `site_config.json` lists regions to hide: `wc` (Westchester), `nyc`, `atx` (Austin), `sf` (San Francisco), `chi` (Chicago), `nash` (Nashville), `la` (Los Angeles), `sea` (Seattle), `mia` (Miami-Dade), `orl` (Orlando), `ral` (Raleigh), `sa` (San Antonio), `lv` (Las Vegas), `bos` (Boston), `mesa` (Mesa), `nola` (New Orleans), `pgh` (Pittsburgh), `cin` (Cincinnati), `btr` (Baton Rouge), `den` (Denver). Westchester is hidden for now. A hidden region's page is not built or published, it drops out of the menus, the area picker, the landing page and sign-in routing, and the daily job skips its pull and upload. Its code and data stay in the repo, its rows already in Supabase are left alone, and users keep the areas they picked there (saving the area picker doesn't drop them). To bring it back, take it out of the list and push to `main`.
 
 Sources are in `src/`; `python3 build.py` writes the pages above plus `cc.js` and `cc.css`. **The built pages contain no project data.** After sign-in, the app pages load data from Supabase, and the database returns only rows in the areas the user picked.
 
@@ -77,7 +78,8 @@ Fourteen pages, same idea: find private construction jobs at the earliest public
 - `raleigh.html`: Raleigh's 18 planning areas (see "Raleigh").
 - `sanantonio.html`, `lasvegas.html`, `boston.html`: San Antonio's 10 council districts, Las Vegas's 6 wards and Boston's 26 neighborhoods (see "San Antonio, Las Vegas and Boston").
 - `mesa.html`, `neworleans.html`: Mesa's 6 council districts and New Orleans' 5 council districts, A to E (see "Mesa and New Orleans").
-- `pittsburgh.html`, `cincinnati.html`, `batonrouge.html`: Pittsburgh's 9 council districts, Cincinnati's 50 neighborhoods and East Baton Rouge's 12 Metro Council districts (see "Pittsburgh, Cincinnati and Baton Rouge" at the end).
+- `pittsburgh.html`, `cincinnati.html`, `batonrouge.html`: Pittsburgh's 9 council districts, Cincinnati's 50 neighborhoods and East Baton Rouge's 12 Metro Council districts (see "Pittsburgh, Cincinnati and Baton Rouge").
+- `denver.html`: Denver's 11 council districts (see "Denver" at the end).
 
 The account bar shows only the cities a user picked (cities are chosen once, at sign-up), with short labels when there are more than four.
 
@@ -139,7 +141,7 @@ There is no automated lookup: citysquared.com blocks automated browsers, so perm
 
 ## Automatic refresh
 
-`.github/workflows/refresh.yml` runs every morning at 10:17 UTC (about 5 to 6 am New York), on every push to `main`, and on demand from the Actions tab. It pulls fresh NYC filings (`pull_nyc.py`), Austin site plans and permits (`pull_austin.py`), San Francisco filings (`pull_sf.py`), Chicago permits (`pull_chicago.py`), Nashville permits (`pull_nashville.py`), Los Angeles submissions (`pull_la.py`), Seattle permits (`pull_seattle.py`), Miami-Dade permits (`pull_miami.py`), Orlando applications (`pull_orlando.py`), Raleigh permits (`pull_raleigh.py`), San Antonio (`pull_sanantonio.py`), Las Vegas (`pull_lasvegas.py`), Boston (`pull_boston.py`), Mesa and New Orleans permits (`pull_mesa.py`, `pull_neworleans.py`), Pittsburgh, Cincinnati and Baton Rouge permits (`pull_pittsburgh.py`, `pull_cincinnati.py`, `pull_batonrouge.py`) and, unless Westchester is hidden, Westchester referrals (`pull_westchester.py`), uploads them to Supabase, rebuilds the pages and publishes them to GitHub Pages at https://rezcagroup.github.io/contract-connect/. Nothing is committed back; the fresh data goes only to the published site. If the county service is down, the Westchester page is published from the data already in the repo. Running the pull scripts by hand and committing is only needed to update the copies in the repo.
+`.github/workflows/refresh.yml` runs every morning at 10:17 UTC (about 5 to 6 am New York), on every push to `main`, and on demand from the Actions tab. It pulls fresh NYC filings (`pull_nyc.py`), Austin site plans and permits (`pull_austin.py`), San Francisco filings (`pull_sf.py`), Chicago permits (`pull_chicago.py`), Nashville permits (`pull_nashville.py`), Los Angeles submissions (`pull_la.py`), Seattle permits (`pull_seattle.py`), Miami-Dade permits (`pull_miami.py`), Orlando applications (`pull_orlando.py`), Raleigh permits (`pull_raleigh.py`), San Antonio (`pull_sanantonio.py`), Las Vegas (`pull_lasvegas.py`), Boston (`pull_boston.py`), Mesa and New Orleans permits (`pull_mesa.py`, `pull_neworleans.py`), Pittsburgh, Cincinnati and Baton Rouge permits (`pull_pittsburgh.py`, `pull_cincinnati.py`, `pull_batonrouge.py`), Denver permits (`pull_denver.py`) and, unless Westchester is hidden, Westchester referrals (`pull_westchester.py`), uploads them to Supabase, rebuilds the pages and publishes them to GitHub Pages at https://rezcagroup.github.io/contract-connect/. Nothing is committed back; the fresh data goes only to the published site. If the county service is down, the Westchester page is published from the data already in the repo. Running the pull scripts by hand and committing is only needed to update the copies in the repo.
 
 ## Estimates
 
@@ -412,5 +414,16 @@ All three use the shared page (`FL_CITIES` in `build.py`, `florida=False`) and p
 python3 pull_pittsburgh.py
 python3 pull_cincinnati.py
 python3 pull_batonrouge.py
+python3 build.py
+```
+
+## Denver
+
+Uses the shared page (`FL_CITIES` in `build.py`, `florida=False`).
+
+- **Denver** (`pull_denver.py`, Denver Open Data ArcGIS): the Residential (`ODC_DEV_RESIDENTIALCONSTPERMIT_P`) and Commercial (`ODC_DEV_COMMERCIALCONSTPERMIT_P`) Construction Permits, issued with $500K+ valuation: new buildings, additions, alterations and tenant finishes, repairs, foundations and other structures (change-of-contractor and special event permits left out). Each names the contractor; the parcel layer (`ODC_PROP_PARCELS_A`) adds the owner and mailing address by schedule number. A final or certificate of occupancy date marks the job finaled. Placed in one of 11 council districts by location (`python3 pull_shapes.py den`; the two at-large seats have no district and are skipped). Published once issued; no phones.
+
+```
+python3 pull_denver.py
 python3 build.py
 ```

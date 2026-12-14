@@ -25,7 +25,8 @@ Pages (written to the repo root and published by the daily GitHub job; a new pag
   pittsburgh.html   Pittsburgh app (issued building permits)
   cincinnati.html   Cincinnati app (issued building permits)
   batonrouge.html   Baton Rouge app (East Baton Rouge Parish building permits)
-  (miami, orlando, raleigh, sanantonio, lasvegas, boston, mesa, neworleans, pittsburgh, cincinnati and batonrouge share src/fl_body.html and src/fl_script.js, set up by FL_CITIES below)
+  denver.html       Denver app (residential and commercial construction permits)
+  (miami, orlando, raleigh, sanantonio, lasvegas, boston, mesa, neworleans, pittsburgh, cincinnati, batonrouge and denver share src/fl_body.html and src/fl_script.js, set up by FL_CITIES below)
 
 Regions listed in "hidden_regions" in site_config.json are not built or published, and drop out of the menus.
   privacy.html, terms.html, accessibility.html   legal pages (contact email from site_config.json)
@@ -53,7 +54,7 @@ SITE = "https://rezcagroup.github.io/contract-connect/"
 # Link previews (texts, Slack, social posts) for the landing page.
 SHARE = ('<meta property="og:type" content="website">\n<meta property="og:site_name" content="Contract Connect">\n'
          '<meta property="og:title" content="Contract Connect: find the job before everyone else bids it">\n'
-         '<meta property="og:description" content="Early private construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati and Baton Rouge, sized for your trade, with who to call.">\n'
+         '<meta property="og:description" content="Early private construction leads for New York City, Los Angeles, Chicago, Miami-Dade, San Francisco, Seattle, Austin, Orlando, Nashville, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge and Denver, sized for your trade, with who to call.">\n'
          f'<meta property="og:url" content="{SITE}">\n<meta property="og:image" content="{SITE}assets/og-image.png">\n'
          '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
          '<meta name="twitter:card" content="summary_large_image">\n')
@@ -101,7 +102,7 @@ def app(out, title, body, script, region, swaps, body_swaps=()):
 
 
 cfg = json.loads((R / "site_config.json").read_text())
-APPS = {"nyc": "nyc.html", "atx": "austin.html", "sf": "sf.html", "chi": "chicago.html", "nash": "nashville.html", "la": "la.html", "sea": "seattle.html", "mia": "miami.html", "orl": "orlando.html", "ral": "raleigh.html", "sa": "sanantonio.html", "lv": "lasvegas.html", "bos": "boston.html", "mesa": "mesa.html", "nola": "neworleans.html", "pgh": "pittsburgh.html", "cin": "cincinnati.html", "btr": "batonrouge.html", "wc": "westchester.html"}
+APPS = {"nyc": "nyc.html", "atx": "austin.html", "sf": "sf.html", "chi": "chicago.html", "nash": "nashville.html", "la": "la.html", "sea": "seattle.html", "mia": "miami.html", "orl": "orlando.html", "ral": "raleigh.html", "sa": "sanantonio.html", "lv": "lasvegas.html", "bos": "boston.html", "mesa": "mesa.html", "nola": "neworleans.html", "pgh": "pittsburgh.html", "cin": "cincinnati.html", "btr": "batonrouge.html", "den": "denver.html", "wc": "westchester.html"}
 HIDDEN = [r for r in cfg.get("hidden_regions", []) if r in APPS]
 if len(HIDDEN) == len(APPS):
     raise SystemExit("site_config.json hides every region; leave at least one out of hidden_regions.")
@@ -165,6 +166,7 @@ AREA_GROUPS = {
     "pgh": ("Pittsburgh", "9 council districts", [f"District {n}" for n in range(1, 10)]),
     "cin": ("Cincinnati", "50 neighborhoods", sorted(SHAPES.get("cin", {}))),
     "btr": ("Baton Rouge", "12 Metro Council districts", [f"District {n}" for n in range(1, 13)]),
+    "den": ("Denver", "11 council districts", [f"District {n}" for n in range(1, 12)]),
     "wc": ("Westchester County", "all 45 cities, towns and villages", sorted(SHAPES.get("wc", {}))),
 }
 landing = landing.replace("__AREA_GROUPS__", "\n".join(
@@ -206,7 +208,7 @@ if "sea" not in HIDDEN:
   app("seattle.html", "Seattle · Contract Connect", "seattle_body.html", "seattle_script.js", "sea", [
     ("const SRC = __SEATTLE__;", "const SRC = D.SRC;")])
 
-# Miami-Dade, Orlando, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati and Baton Rouge: one shared page (src/fl_body.html, src/fl_script.js), set up per city here.
+# Miami-Dade, Orlando, Raleigh, San Antonio, Las Vegas, Boston, Mesa, New Orleans, Pittsburgh, Cincinnati, Baton Rouge and Denver: one shared page (src/fl_body.html, src/fl_script.js), set up per city here.
 FL_CITIES = {
   "mia": dict(out="miami.html", data="__FL__", cfg=dict(key="mia", city="Miami-Dade County", short="Miami-Dade", agency="Miami-Dade",
       areaWord="commission district", nAreas=13, stages=["Permit issued", "Under inspection", "Certificate issued"], issuedAt=0, early=False,
@@ -353,6 +355,19 @@ FL_CITIES = {
       "__HOW_CONTACT__": "Nearly every permit names the contractor with the qualifying person and address; more than half name the owner. No phones are published.",
       "__SOURCE__": "Open Data BR, EBR Building Permits",
       "__FOOTER__": "Built from public East Baton Rouge Parish building permit records.", "__SHARE_NOTE__": ""}),
+  "den": dict(out="denver.html", data="__FL__", cfg=dict(key="den", city="Denver", short="Denver", agency="Denver",
+      areaWord="council district", nAreas=11, stages=["Permit issued", "Finaled"], issuedAt=0, early=False,
+      florida=False, proRole="", permitSearch="https://aca-prod.accela.com/DENVER/Default.aspx",
+      contactsNote="The contractor is as the city lists it on the permit. The owner and mailing address come from Denver's parcel records. No phones are published."),
+    text={"__CITY__": "Denver", "__SCOPE__": "Construction permits",
+      "__HEADLINE__": "Private jobs just permitted by the City and County of Denver, worth an estimated",
+      "__CALL_NOTE__": "Denver publishes permits once issued, with the contractor; the owner comes from the city's parcel records.",
+      "__PRO_PLURAL__": "Owners and contractors", "__PRO_TITLE__": "", "__CUT_NOTE__": "Change-of-contractor and special event permits come out.",
+      "__HOW_PULL__": "The City and County of Denver publishes every residential and commercial construction permit it issues, updated daily, with the valuation, class of work, units, the contractor, the neighborhood and the parcel. The city's parcel records add each property's owner and mailing address. Each permit is placed in one of Denver's 11 council districts by location (the two at-large seats cover the whole city).",
+      "__HOW_STAGE__": "Permit issued, then finaled (final inspection or certificate of occupancy). Denver publishes permits once issued, not while in review.",
+      "__HOW_CONTACT__": "Nearly every permit names the contractor, and the parcel records name the owner with a mailing address. No phones are published.",
+      "__SOURCE__": "Denver Open Data, Residential and Commercial Construction Permits and Parcels",
+      "__FOOTER__": "Built from public City and County of Denver permit and parcel records.", "__SHARE_NOTE__": ""}),
 }
 for region, c in FL_CITIES.items():
     if region not in HIDDEN:
