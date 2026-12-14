@@ -71,6 +71,38 @@ def title(v):
                     else w.upper() if w.strip(".,").upper() in UPPER or ("&" in w and len(w) <= 5) else cap(w) for w in v.split()) if v.isupper() else v
 
 
+COMPANY = re.compile(r"\b(LLC|L\.?L\.?C|INC|LP|LLLP|LLP|LTD|CORP|CORPORATION|CO|COMPANY|TRUST|BANK|CHURCH|MINISTRIES|ASSOCIATION|ASSN|"
+                     r"PARTNERS|PARTNERSHIP|HOLDINGS|PROPERTIES|INVESTMENTS|DEVELOPMENT|HOMES|BUILDERS|GROUP|FUND|FOUNDATION|ISD|DISTRICT|"
+                     r"UNIVERSITY|COLLEGE|COUNTY|AUTHORITY|SERIES|VENTURES|CAPITAL|REALTY|ENTERPRISES)\b\.?", re.I)
+SUFFIX = {"jr": " Jr", "sr": " Sr", "ii": " II", "iii": " III", "iv": " IV", "tr": ", trustee", "trustee": ", trustee", "trste": ", trustee",
+          "etal": " et al", "et al": " et al", "etux": " et ux", "et ux": " et ux", "etvir": " et vir", "et vir": " et vir", "est": " estate", "estate": " estate"}
+
+
+def person(v):
+    """The appraisal district writes names last name first: "YU, HUEY-MIN" -> "Huey-Min Yu", "MOORE, RICHARD ALLEN TR" ->
+    "Richard Allen Moore, trustee", "DANNON COMPANY INC, THE" -> "The Dannon Company INC", "FORT WORTH, CITY OF" ->
+    "City of Fort Worth". Companies with a comma ("TLUS CHI AVONDALE OWNER, LP.") stay as they are."""
+    v = title(v)
+    m = re.fullmatch(r"(.+?),\s*(the|city of|county of|state of|town of)\.?", v, re.I)
+    if m:
+        v = f"{m[2].capitalize()} {m[1]}"
+    elif v.count(",") == 1 and not COMPANY.search(v):
+        last, first = (x.strip() for x in v.split(","))
+        tail = ""
+        while (suf := re.search(r"\s+(" + "|".join(sorted(SUFFIX, key=len, reverse=True)) + r")\.?$", first, re.I)):  # "IRVIN E TR ETAL"
+            tail = SUFFIX[suf[1].lower()] + tail
+            first = first[:suf.start()].strip()
+        two = re.split(r"\s+(?:etux|et ux|etvir|et vir|&|and)\s+", first, maxsplit=1, flags=re.I)  # "MARIA ETUX JOSE" -> Maria and Jose
+        first = " and ".join(two) if len(two) == 2 and two[1] else first
+        v = f"{first} {last}{tail}" if first else last
+    elif "," not in v and not COMPANY.search(v):
+        # No comma, but a spouse marks it as "LAST FIRST ETUX FIRST": "MCCARTHY THOMAS B ETUX JULIE E" -> Thomas B and Julie E McCarthy
+        m = re.fullmatch(r"(\S+)\s+(.+?)\s+(?:etux|et ux|etvir|et vir)\s+(.+)", v, re.I)
+        if m:
+            v = f"{m[2]} and {m[3]} {m[1]}"
+    return re.sub(r"\bMc([a-z])", lambda m: "Mc" + m[1].upper(), re.sub(r"\bCity Of\b", "City of", v))
+
+
 def num(v):
     try:
         return float(re.sub(r"[,$\s]", "", str(v or "")) or 0)
@@ -170,7 +202,7 @@ def main():
             # They stay on every list under their own area, off the map.
             unplaced += 1
             dist, lat, lng = UNMAPPED, 0, 0
-        owner = title(r.get("Owner_Full_Name"))
+        owner = person(r.get("Owner_Full_Name"))
         res = clean(r.get("Permit_Type")).startswith("Residential")
         if res and re.search(r"CITY OF FORT WORTH|FORT WORTH CITY OF", owner, re.I):
             owner = ""  # new lots the county hasn't re-assigned yet still show the city as owner: these are private builders' houses
