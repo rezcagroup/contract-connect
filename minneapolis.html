@@ -243,7 +243,7 @@ table.mini tr:hover td{background:none}
     <section>
       <div class="eyebrow" id="call-count"></div>
       <h2>Call list</h2>
-      <p class="lede">Private projects with real scope, sized for a local builder, ranked by score. Pick a district at the top, then how far back to look, which stage, and whether you want commercial jobs, homes or both. Minneapolis publishes permits once issued, with the owner and the contractor.</p>
+      <p class="lede">Private projects with real scope, sized for a local builder, ranked by score. Pick a district at the top, then how far back to look, which stage, and whether you want commercial jobs, homes or both. Minneapolis publishes permits once issued, with the owner and the contractor; the phone comes from Minnesota's license lists.</p>
     </section>
     <div class="panel">
       <div class="controls" id="assume1"></div>
@@ -282,7 +282,7 @@ table.mini tr:hover td{background:none}
     <section class="prose">
       <h2>How it works</h2>
       <h3>1 · Pull</h3>
-      <p>The City of Minneapolis publishes every permit it issues, updated daily, with the value, work type, occupancy, new dwelling units, the applicant (usually the contractor) with address, the property owner, the ward and neighborhood, and the plan reviewer's notes, which often name the architect or engineer. Mechanical and plumbing permits at the same parcel name the trade contractors. <span id="how-pull"></span></p>
+      <p>The City of Minneapolis publishes every permit it issues, updated daily, with the value, work type, occupancy, new dwelling units, the applicant (usually the contractor) with address, the property owner, the ward and neighborhood, and the plan reviewer's notes, which often name the architect or engineer. Mechanical and plumbing permits at the same parcel name the trade contractors. Minnesota's Department of Labor and Industry publishes every licensed contractor, electrical, plumbing and mechanical business with its phone; the page matches the contractor and trade contractors to it on the exact business name. <span id="how-pull"></span></p>
       <h3>2 · Cut</h3>
       <ul>
         <li><b>Private work.</b> Jobs owned by the county, the city, the school board, the state and other public owners come out. They go to public bid.</li>
@@ -299,8 +299,8 @@ table.mini tr:hover td{background:none}
       <table class="mini" id="sharetable"></table>
       <p class="note">These are rough numbers for qualifying leads, not estimates to bid from.</p>
       <h3>6 · Who to contact</h3>
-      <p>Nearly every permit names the contractor (a few name the architect who filed instead) and most name the owner; some name the architect or engineer. Trade contractors are shown where their permits are pulled. No phones are published.</p>
-      <p>Source: City of Minneapolis Open Data, CCS Permits, updated every morning.</p>
+      <p>Nearly every permit names the contractor (a few name the architect who filed instead) and most name the owner; some name the architect or engineer. Trade contractors are shown where their permits are pulled. Nearly every job has a phone for the contractor or a trade contractor, from the state license lists.</p>
+      <p>Source: City of Minneapolis Open Data, CCS Permits, and Minnesota Department of Labor and Industry license lists, updated every morning.</p>
     </section>
   </div>
 
@@ -317,7 +317,7 @@ CC.boot('mpls', function(D){
 // CFG (filled by build.py per city): {key, city, agency, areaWord, nAreas or areas:[...], stages:[...], issuedAt, early,
 //   florida, proRole}. florida: true adds the Florida notes (block construction, wind code, impact windows) to the trade
 //   cards. proRole: the contact role for the second Repeat players table ("Architect"...); none hides that table.
-const CFG = {"key": "mpls", "city": "Minneapolis", "short": "Minneapolis", "agency": "Minneapolis", "areaWord": "ward", "areas": ["Ward 1", "Ward 2", "Ward 3", "Ward 4", "Ward 5", "Ward 6", "Ward 7", "Ward 8", "Ward 9", "Ward 10", "Ward 11", "Ward 12", "Ward 13"], "stages": ["Permit issued", "Closed"], "issuedAt": 0, "early": false, "florida": false, "proRole": "Architect", "permitSearch": "https://www.minneapolismn.gov/business-services/licenses-permits-inspections/", "contactsNote": "The owner and the applicant (usually the contractor, sometimes the architect, with address) are as the city lists them on the permit. The architect or engineer comes from the plan reviewer's notes where named. Trade contractors are the applicants on the mechanical and plumbing permits at the same parcel. No phones are published."};
+const CFG = {"key": "mpls", "city": "Minneapolis", "short": "Minneapolis", "agency": "Minneapolis", "areaWord": "ward", "areas": ["Ward 1", "Ward 2", "Ward 3", "Ward 4", "Ward 5", "Ward 6", "Ward 7", "Ward 8", "Ward 9", "Ward 10", "Ward 11", "Ward 12", "Ward 13"], "stages": ["Permit issued", "Closed"], "issuedAt": 0, "early": false, "florida": false, "proRole": "Architect", "permitSearch": "https://www.minneapolismn.gov/business-services/licenses-permits-inspections/", "contactsNote": "The owner and the applicant (usually the contractor, sometimes the architect, with address) are as the city lists them on the permit. The architect or engineer comes from the plan reviewer's notes where named. Trade contractors are the applicants on the mechanical and plumbing permits at the same parcel. Phones and emails come from Minnesota's contractor license lists, matched on the exact business name."};
 const SRC = D.SRC;
 const PULLED = SRC.pulled, SINCE = SRC.since;
 const NOW = new Date(), TODAY = Date.UTC(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());

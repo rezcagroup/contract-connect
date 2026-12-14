@@ -7,11 +7,14 @@ Source (City of Minneapolis ArcGIS on services.arcgis.com, public, no key needed
       type, occupancy, new dwelling units, the applicant (usually the contractor) with address, the property owner,
       the ward, neighborhood and location, and the plan reviewer's notes, which often name the architect or engineer.
       Mechanical and plumbing permits at the same parcel name the trade contractors. Published once issued.
+  Minnesota Department of Labor and Industry license exports (secure.doli.state.mn.us/ccld/data, public, no key): every
+      licensed residential contractor, registered contractor, electrical, plumbing and mechanical business with its
+      phone. The contractor's and trade contractors' phones come from an exact match on the business name.
 
 Kept: commercial and residential building permits (new, addition, remodel) with $500,000+ value; roof and wind
 repair permits left out. Rows use the shared format read by src/fl_script.js.
 """
-import datetime, json, re, sys, time, urllib.error, urllib.parse, urllib.request
+import csv, datetime, io, json, re, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 from pull_seattle import district_of
 
@@ -91,6 +94,44 @@ def notes(text):
     return (desc if len(desc) <= 320 else desc[:317].rsplit(" ", 1)[0] + "..."), pros
 
 
+# Minnesota Department of Labor and Industry license exports: every licensed business with its phone, public and free.
+# Minneapolis permits name the contractor but give no phone; an exact match on the business name finds it.
+MN_EXPORTS = ["Residential_Contractors", "Contractor_Registrations", "Electrical", "Plumbing", "Mechanical_Contractor_Bond"]
+MN_URL = "https://secure.doli.state.mn.us/ccld/data/MNDLILicRegCertExport_{}.csv"
+NAME_STOP = {"LLC", "INC", "CO", "CORP", "CORPORATION", "COMPANY", "THE", "LTD", "LP", "LLP", "PLLC", "PC", "OF", "AND", "DBA", "MN",
+             "MINNESOTA", "INCORPORATED", "A"}
+
+
+def name_key(n):
+    """"Frerichs Construction Co" and "FRERICHS CONSTRUCTION COMPANY" -> "FRERICHS CONSTRUCTION"."""
+    return " ".join(w for w in re.sub(r"[^A-Z0-9 ]", " ", str(n or "").upper().replace("&", " AND ")).split() if w not in NAME_STOP)
+
+
+def mn_phones():
+    """{name key: (phone, email, license)} for Minnesota-licensed businesses with a phone; an active license wins over an
+    expired one. Empty if the state's site can't be reached: the page then shows no phones, as before."""
+    idx = {}
+    for f in MN_EXPORTS:
+        try:
+            req = urllib.request.Request(MN_URL.format(f), headers={"User-Agent": "Mozilla/5.0 (contract-connect-pull)"})
+            with urllib.request.urlopen(req, timeout=300) as r:
+                text = r.read().decode("latin-1")
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            print(f"Minnesota license list {f} unavailable ({e}); skipped", file=sys.stderr)
+            continue
+        for row in csv.DictReader(io.StringIO(text)):
+            digits = re.sub(r"\D", "", row.get("Phone_No") or "")[-10:]
+            if row.get("Bus_Pers") != "Business" or len(digits) != 10 or digits[0] in "01":
+                continue
+            active = (row.get("Status") or "").lower() == "issued"
+            lic = f"MN {row.get('License_Type', '').lower()} license {row.get('Lic_Number', '')}".replace("contractor registration license", "contractor registration")
+            for n in (row.get("Name"), row.get("DBA_Name")):
+                k = name_key(n)
+                if len(k) >= 4 and (k not in idx or (active and not idx[k][3])):
+                    idx[k] = (f"({digits[:3]}) {digits[3:6]}-{digits[6:]}", (row.get("Email_Address") or "").strip().lower(), lic, active)
+    return idx
+
+
 def main():
     today = datetime.date.today()
     since = (today - datetime.timedelta(days=DAYS)).isoformat()
@@ -107,6 +148,7 @@ def main():
             co = title(t.get("applicantName"))
             if co:
                 trades.setdefault(clean(t.get("APN")), {}).setdefault(SUBS[t["permitType"]], co)
+    phones = mn_phones()
     out, unplaced = [], 0
     for r in rows:
         ward = clean(r.get("Wards"))
@@ -124,7 +166,8 @@ def main():
             where = ", ".join(x for x in (clean(r.get("applicantAddress1")), clean(r.get("applicantCity"))) if x)
             # The applicant is usually the contractor, sometimes the architect or engineer who filed for the owner.
             role = "Architect" if re.search(r"architect|design|engineer|studio|\bAIA\b", gc, re.I) else "Contractor"
-            contacts.append([role, gc, "", "Applicant on the permit" + (f" · {where}" if where else "")])
+            ph = phones.get(name_key(gc))
+            contacts.append([role, gc, ph[0] if ph else "", " · ".join(x for x in ("Applicant on the permit", where, ph[2] if ph else "", ph[1] if ph else "") if x)])
         contacts += pros[:2]
         res = clean(r.get("permitType")) == "Res"
         kind = KINDS[clean(r.get("workType"))]
@@ -139,7 +182,7 @@ def main():
             "res": res, "kind": kind, "use": USE.get(clean(r.get("occupancyType")), clean(r.get("occupancyType"))) or ("Residential" if res else "Commercial"), "name": "", "desc": desc,
             "cost": round(r.get("permit_Value") or 0), "sqft": 0, "units": int(float(clean(r.get("dwellingUnitsNew")) or 0)), "stories": 0,
             "scope": [], "contacts": contacts,
-            "subs": [[t, c, ""] for t, c in trades.get(apn, {}).items() if c.upper() != gc.upper()],
+            "subs": [[t, c, (phones.get(name_key(c)) or ("",))[0]] for t, c in trades.get(apn, {}).items() if c.upper() != gc.upper()],
             "pub": bool(PUBLIC.search(owner)),
             "links": [["Hennepin County property search", f"Parcel {apn}: owner, mailing address and taxes",
                        "https://www16.co.hennepin.mn.us/pins/"]] if apn else [],
@@ -151,7 +194,8 @@ def main():
           f"{sum(1 for x in out if any(c[0] == 'Owner' for c in x['contacts']))} with an owner, "
           f"{sum(1 for x in out if any(c[0] == 'Contractor' for c in x['contacts']))} with a contractor as applicant, "
           f"{sum(1 for x in out if any(c[0] in ('Architect', 'Engineer') for c in x['contacts']))} with an architect or engineer, "
-          f"{sum(1 for x in out if x['subs'])} with trade contractors")
+          f"{sum(1 for x in out if x['subs'])} with trade contractors, "
+          f"{sum(1 for x in out if any(c[2] for c in x['contacts']) or any(s[2] for s in x['subs']))} with a phone from Minnesota's license lists")
 
 
 if __name__ == "__main__":
