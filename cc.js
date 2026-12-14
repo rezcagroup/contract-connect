@@ -33,10 +33,12 @@ CC.ALL_REGIONS = {nyc:{name:'New York City', short:'NYC', page:'nyc.html', unit:
   den:{name:'Denver', short:'Denver', page:'denver.html', unit:'council districts', one:'council district'},
   ftw:{name:'Fort Worth', short:'FTW', page:'fortworth.html', unit:'council districts', one:'council district'},
   lou:{name:'Louisville', short:'Lou', page:'louisville.html', unit:'council districts', one:'council district'},
+  cbus:{name:'Columbus', short:'Cbus', page:'columbus.html', unit:'council districts', one:'council district'},
+  mpls:{name:'Minneapolis', short:'Mpls', page:'minneapolis.html', unit:'wards', one:'ward'},
   wc:{name:'Westchester', short:'Westchester', page:'westchester.html', unit:'towns', one:'town'}};
 CC.HIDDEN = ["wc"];
 CC.REGIONS = Object.fromEntries(Object.entries(CC.ALL_REGIONS).filter(([k])=>!CC.HIDDEN.includes(k)));
-CC.ASSUME_KEYS = ['wcl-assume','nyc-assume','atx-assume','sf-assume','chi-assume','nash-assume','la-assume','sea-assume','mia-assume','orl-assume','ral-assume','sa-assume','lv-assume','bos-assume','mesa-assume','nola-assume','pgh-assume','cin-assume','btr-assume','den-assume','ftw-assume','lou-assume'];  // each app's saved settings in this browser
+CC.ASSUME_KEYS = ['wcl-assume','nyc-assume','atx-assume','sf-assume','chi-assume','nash-assume','la-assume','sea-assume','mia-assume','orl-assume','ral-assume','sa-assume','lv-assume','bos-assume','mesa-assume','nola-assume','pgh-assume','cin-assume','btr-assume','den-assume','ftw-assume','lou-assume','cbus-assume','mpls-assume'];  // each app's saved settings in this browser
 
 function notReady(){
   document.body.className = 'cc-page';
