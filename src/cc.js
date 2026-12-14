@@ -144,7 +144,7 @@ function cityMenu(shown, current, n){
   const cur = shown.find(([k])=>k===current);
   const label = cur ? `<span class="lg">${cur[1].name}</span><span class="sm">${cur[1].short}</span><i>${n(cur[0])}</i>` : `<span>Cities</span><i>${shown.length}</i>`;
   const links = shown.map(([k,r])=>`<a href="${r.page}" class="${k===current?'on':''}"${k===current?' aria-current="page"':''}><span>${r.name}</span><i>${n(k)}</i></a>`).join('');
-  return `<details class="cc-cities${cur?' on':''}"><summary aria-label="Your cities">${label}<b aria-hidden="true">▾</b></summary><div class="cc-cities-menu" role="menu">${links}</div></details>`;
+  return `<details class="cc-cities${cur?' on':''}"><summary>${label}<b aria-hidden="true">▾</b></summary><div class="cc-cities-menu" role="menu">${links}</div></details>`;
 }
 
 // The bar above every app page: brand, the user's cities (only those they picked), Trades & areas, Log out. Phones get the icon and short labels.
