@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-GQ38qXhwqlYUWCTh6K5hsc9up929VfBCXPIJ1ZOe/5o=' 'sha256-tGSAT8ty3YyRdpQPW21kAwMdFYfq5JoK3W8D+xgtELI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://oalgkxghwxosmmjirzti.supabase.co wss://oalgkxghwxosmmjirzti.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-GQ38qXhwqlYUWCTh6K5hsc9up929VfBCXPIJ1ZOe/5o=' 'sha256-On14ZFRuziumT+lR0MRDyt/GgWozQ+XRYijqiSR8Y8E='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://oalgkxghwxosmmjirzti.supabase.co wss://oalgkxghwxosmmjirzti.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,7 +14,7 @@
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="cc.css?v=d49ebb7b75">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script>
-<script src="cc.js?v=542f154c4d"></script>
+<script src="cc.js?v=ce178c72f5"></script>
 
 <style>
 /* Area picker. Glass panels from cc.css; corners concentric: panel 24 -> 16px inset -> tiles 10. */
@@ -193,18 +193,24 @@
   }
 
   function bind(){
-    document.querySelectorAll('[data-city]').forEach(c => c.onclick = () => {
-      const k = c.dataset.city;
-      if(cities.has(k)){ cities.delete(k); areasOf(k).forEach(a => picked.delete(a)); }
-      else { cities.add(k); areasOf(k).forEach(a => picked.add(a)); }   // a new city starts with every area on
-      if(step===1){ c.setAttribute('aria-pressed', cities.has(k)); sync(); return; }
-      render();
-      // Show the city just added, and remind them to save.
-      const sec = document.querySelector(`[data-r="${k}"]`);
-      if(sec){ sec.scrollIntoView({behavior:'smooth', block:'start'}); sec.classList.add('just-added'); }
-      $('#msg').className = 'msg'; $('#msg').textContent = `${CC.REGIONS[k].name} added with all ${areasOf(k).length} ${CC.REGIONS[k].unit}. Save to keep it.`;
-    });
+    document.querySelectorAll('[data-city]').forEach(c => c.onclick = () => toggleCity(c.dataset.city, c));
     document.querySelectorAll('.tog input').forEach(b => b.onchange = () => { b.checked ? picked.add(b.value) : picked.delete(b.value); sync(); });
+    bindRest();
+  }
+
+  // A city card (sign-up step 2 toggles it; the settings page's "Add a city" adds it), or ?add=<city> from a city page.
+  function toggleCity(k, c){
+    if(cities.has(k)){ cities.delete(k); areasOf(k).forEach(a => picked.delete(a)); }
+    else { cities.add(k); areasOf(k).forEach(a => picked.add(a)); }   // a new city starts with every area on
+    if(step===1){ if(c) c.setAttribute('aria-pressed', cities.has(k)); sync(); return; }
+    render();
+    // Show the city just added, and remind them to save.
+    const sec = document.querySelector(`[data-r="${k}"]`);
+    if(sec){ sec.scrollIntoView({behavior:'smooth', block:'start'}); sec.classList.add('just-added'); }
+    $('#msg').className = 'msg'; $('#msg').textContent = `${CC.REGIONS[k].name} added with all ${areasOf(k).length} ${CC.REGIONS[k].unit}. Save to keep it.`;
+  }
+
+  function bindRest(){
     document.querySelectorAll('.cc-chip').forEach(c => c.onclick = () => {
       const k=c.dataset.t; trades = trades.includes(k) ? trades.filter(x=>x!==k) : [...trades, k];
       c.setAttribute('aria-pressed', trades.includes(k)); sync();
@@ -250,6 +256,9 @@
   }
 
   render();
+  // From a city page's "Add <city>" button (areas.html?add=den): add that city, ready to save.
+  const want = new URLSearchParams(location.search).get('add');
+  if(step===0 && want && REG.includes(want) && !cities.has(want)) toggleCity(want);
 })();
 </script>
 </body>

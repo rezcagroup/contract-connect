@@ -237,7 +237,8 @@ CC.boot = async (region, start) => {
   const R = CC.ALL_REGIONS[region];
   const mine = profile.areas.filter(a=>a.startsWith(region+':')).map(a=>a.slice(region.length+1));
   if(!profile.has_access) return message('Your access is paused', '<p>Contact us to turn your account back on.</p>');
-  if(!mine.length) return message(`No ${R.name} areas picked`, `<p>Turn on the ${R.unit} you work in to see projects here.</p><p><a class="cc-btn" href="areas.html">Pick ${R.unit}</a></p>`);
+  // A city the customer hasn't added: one button opens their settings with it added (all its areas on), ready to save.
+  if(!mine.length) return message(`${R.name} isn't one of your cities yet`, `<p>Add ${R.name} to your cities to see its projects. All of its ${R.unit} start turned on, and you can narrow them down before you save.</p><p><a class="cc-btn" href="areas.html?add=${region}">Add ${R.name}</a></p>`);
   const scope = document.getElementById('cc-scope');
   if(scope) scope.textContent += ` · your ${mine.length} ${mine.length===1?R.one:R.unit}`;
   CC.segment(document.querySelector('nav.tabs'));
