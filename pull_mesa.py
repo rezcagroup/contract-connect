@@ -8,7 +8,11 @@ Source (Socrata on data.mesaaz.gov, public, no key needed):
       council district, map location, the applicant, and the contractor with address, phone, email and
       Arizona ROC license number. A permit shows "Fees Due" or "Fees Paid" before it is issued.
 
-Kept: permits opened in the window with $500,000+ total valuation. Rows use the shared format read by src/fl_script.js.
+Kept: permits opened in the window with $500,000+ total valuation. Mesa fills in the valuation days or weeks after a permit
+is opened (most permits opened in the last two weeks have none yet), so new commercial and multifamily permits with no
+valuation are kept too when their name or description reads as a new building, a big addition or a project of 5+ units
+("GROUND UP", "new tilt-up building", "261 multifamily units", "18,000 SF"). They carry "noval": true and cost 0; the page
+lists them as "value not stated yet". Rows use the shared format read by src/fl_script.js.
 """
 import datetime, json, re, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
@@ -21,6 +25,13 @@ MIN_COST = 500000
 KINDS = {"Single Family (Detached)": ["new", "New house", 15], "Single Family (Attached)": ["new", "New townhouse", 15],
          "Multi-Family Residential": ["new", "Multifamily", 25], "Commercial/Industrial Projects": ["new", "Commercial project", 25],
          "Other Commercial": ["amend", "Commercial alteration", 10], "Tenant Improvement (Interior Only)": ["amend", "Tenant improvement", 10]}
+BIG = re.compile(r"GROUND.?UP|TILT.?UP|SHELL BUILDING|CORE AND SHELL|\bNEW (CONSTRUCTION|BUILDING|SHELL|OFFICE|WAREHOUSE|MULTI)|"
+                 r"\bNEW\b[^.]{0,40}\b(BUILDING|FACILITY|STATION|BANK|RESTAURANT|STORE|HOTEL|CLINIC)|\bEXPANSION\b|\bADDITION\b|"
+                 r"\b([5-9]|\d{2,})\s+(MULTI.?FAMILY\s+|DWELLING\s+|APARTMENT\s+)?UNITS\b|\b\d{1,3},?\d{3}\s*(SF|SQ)", re.I)
+# Permit names of equipment, racking and other trade work at a (sometimes new) building; "AFP26-..." are Boeing's in-plant
+# work orders. Only the name is checked: a new building's description often mentions its separate civil or fire permits.
+SMALL = re.compile(r"PERGOLA|CANOP|RACK(S|ING)?\b|FENCE|\bSIGNS?\b|MAGLOCK|ACCESS CONTROL|SOLAR|GENERATOR|EQUIPMENT|CRANES?\b|"
+                   r"FIBER|TEST BENCH|LINEN|\bCIVIL\b|\bAFP\d|\bEP LAB\b|DEMOLITION ONLY", re.I)
 DONE = {"C of O Issued", "C of C Issued", "Finaled", "Closed"}
 PUBLIC = re.compile(r"\b(CITY OF MESA|MARICOPA COUNTY|STATE OF ARIZONA|ARIZONA STATE UNIVERSITY|UNITED STATES|"
                     r"SCHOOL DISTRICT|PUBLIC SCHOOLS|MESA PUBLIC|HOUSING AUTHORITY|SALT RIVER PROJECT)\b", re.I)
@@ -90,6 +101,15 @@ def main():
         if len(page) < 5000:
             break
         offset += 5000
+    # Not valued yet: new buildings and big jobs only (the rest of the unvalued permits are mostly small trade work).
+    seen = {r.get("permit_number") for r in rows}
+    unvalued = get({"$where": f"opened_date >= '{since}' AND (total_valuation IS NULL OR total_valuation = 0) AND "
+                              "type_of_work IN ('Commercial/Industrial Projects', 'Multi-Family Residential')", "$limit": 50000})
+    for r in unvalued:
+        name = clean(r.get("application_name"))
+        if r.get("permit_number") not in seen and BIG.search(name + " " + clean(r.get("description_of_work"))) and not SMALL.search(name):
+            r["_noval"] = True
+            rows.append(r)
     shapes = json.loads((R / "data" / "shapes.json").read_text()).get("mesa", {})
     out, skipped, moved = [], 0, 0
     for r in rows:
@@ -117,7 +137,7 @@ def main():
         res = clean(r.get("permit_type")) == "RES" or kind[1] == "Multifamily"
         words = {"one": 1, "single": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
         stories = re.search(r"\b(\d+|one|single|two|three|four|five|six)[- ]stor(?:y|ies)", desc, re.I)
-        units = int(num(r.get("number_of_dwelling_units"))) or int((re.search(r"(\d+)[- ]units?\b", desc, re.I) or [0, 0])[1])
+        units = int(num(r.get("number_of_dwelling_units"))) or int((re.search(r"(\d+)[- ](?:multi-?family |dwelling |apartment )?units?\b", desc, re.I) or [0, 0])[1])
         parcel = clean(r.get("parcel_number"))
         name = title(r.get("application_name"))
         if re.fullmatch(r"(NSFR|SFR|LOT)\b.*", name, re.I):  # "NSFR LOT 424": a builder's lot number, not a project name
@@ -137,6 +157,8 @@ def main():
             "pub": clean(r.get("public_owned")) == "Y" or bool(PUBLIC.search(app + " " + name)),
             "links": links,
         })
+        if r.get("_noval"):
+            out[-1]["noval"] = True
     out.sort(key=lambda x: x["date"], reverse=True)
     print(f"{moved} permits placed in the district their map location falls in, not the one the city labels")
     if not out:
@@ -144,7 +166,7 @@ def main():
     (R / "data/mesa.json").write_text(json.dumps({"pulled": today.isoformat(), "since": since, "minCost": MIN_COST, "rows": out},
                                                  separators=(",", ":"), ensure_ascii=False))
     print(f"Wrote data/mesa.json: {len(out)} permits opened since {since} ({skipped} without a council district or of another type left out); "
-          f"{sum(1 for x in out if x['stage'] == 0)} not yet issued, "
+          f"{sum(1 for x in out if x.get('noval'))} new buildings with no valuation yet, {sum(1 for x in out if x['stage'] == 0)} not yet issued, "
           f"{sum(1 for x in out if any(c[0] == 'Contractor' for c in x['contacts']))} with a contractor, "
           f"{sum(1 for x in out if any(c[2] for c in x['contacts']))} with a phone")
 
