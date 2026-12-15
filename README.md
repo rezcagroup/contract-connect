@@ -361,7 +361,7 @@ Permits under one master permit (a building's windows, roof and so on, each repe
 
 - `ryhf-m453` Permit Applications: every application from the day it's processed, through review cycles, to issue and certificate of occupancy, with estimated cost, square footage, project name, work type, commissioner district, property owner and contractor (company, qualifier, address, phone). Electrical, mechanical, plumbing and fire permits at the same parcel name the trade contractors.
 - The portal's firewall refuses a `$where` that combines several quoted conditions with AND, so the application type is sent as a plain column filter.
-- The records carry no coordinates; the US Census batch geocoder places each address (about two thirds match; the rest are left off the map but stay on every list).
+- The records carry no coordinates; the US Census batch geocoder places each address (about two thirds match). Orange County's own address lookups (`ocgis4.ocfl.net`, `PUBLIC_SITUS_ADDRESS_LOC`, then `PublicCompositeLoc_AGO`) place most of the rest, mostly new streets around Lake Nona and the airport; a county point is kept only if it falls in the permit's commissioner district. About 7 of 274 jobs stay off the map, still on every list.
 
 Refresh:
 
