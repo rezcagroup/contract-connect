@@ -56,6 +56,18 @@ def query(where):
         offset += 5000
 
 
+UPPER = {"LLC", "LP", "LLP", "INC", "LTD", "PC", "PLLC", "II", "III", "IV", "USA", "LA", "DBA", "JV", "HVAC", "MEP", "AIA", "RNGD", "NOLA"}
+
+
+def name(v):
+    """Names the city writes in ALL CAPS ("PERRIER ESQUERRE CONTRACTORS, LLC") in title case; others as written."""
+    v = clean(v)
+    if not v.isupper():
+        return v
+    cap = lambda w: "-".join(p.capitalize() for p in w.split("-"))
+    return " ".join(w if any(c.isdigit() for c in w) else w.upper() if w.strip(".,").upper() in UPPER else cap(w) for w in v.split())
+
+
 def clean(v):
     return " ".join(str(v or "").split())
 
@@ -91,7 +103,7 @@ def main():
     trades = {}
     for i in range(0, len(pins), 100):
         for t in query(f"filingdate >= '{early}' AND type IN ({quote(SUBS)}) AND pin IN ({quote(pins[i:i + 100])})"):
-            co = clean(t.get("contractors"))
+            co = name(t.get("contractors"))
             if co:
                 trades.setdefault(clean(t.get("pin")), {}).setdefault(SUBS[t["type"]], co)
     out, unplaced = [], 0
@@ -103,7 +115,7 @@ def main():
         if not dist:
             unplaced += 1
             continue
-        owner, app, gc = clean(r.get("owner")), clean(r.get("applicant")), clean(r.get("contractors"))
+        owner, app, gc = name(r.get("owner")), name(r.get("applicant")), name(r.get("contractors"))
         contacts = []
         if owner:
             contacts.append(["Owner", owner, "", "Property owner of record"])
