@@ -12,6 +12,7 @@ Kept: permits opened in the window with $500,000+ total valuation. Rows use the 
 """
 import datetime, json, re, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
+from pull_seattle import mapped_district
 
 R = Path(__file__).parent
 API = "https://data.mesaaz.gov/resource/dzpk-hxfb.json"
@@ -89,13 +90,17 @@ def main():
         if len(page) < 5000:
             break
         offset += 5000
-    out, skipped = [], 0
+    shapes = json.loads((R / "data" / "shapes.json").read_text()).get("mesa", {})
+    out, skipped, moved = [], 0, 0
     for r in rows:
         dist = clean(r.get("council_district"))
         kind = KINDS.get(clean(r.get("type_of_work")))
         if not dist.isdigit() or not 1 <= int(dist) <= 6 or not kind:
             skipped += 1
             continue
+        label = f"District {int(dist)}"
+        dist = mapped_district(num(r.get("longitude")), num(r.get("latitude")), shapes, label)
+        moved += dist != label
         status, issued = clean(r.get("status")), clean(r.get("issued_date"))[:10]
         stage = 2 if status in DONE else 1 if issued else 0
         desc = summary(r.get("description_of_work"))
@@ -122,7 +127,7 @@ def main():
             links.append(["Maricopa County Assessor", f"Parcel {parcel}: owner, mailing address and property records",
                           "https://mcassessor.maricopa.gov/mcs/?q=" + urllib.parse.quote(parcel)])
         out.append({
-            "id": clean(r.get("permit_number")), "addr": title(r.get("property_address")), "dist": f"District {int(dist)}",
+            "id": clean(r.get("permit_number")), "addr": title(r.get("property_address")), "dist": dist,
             "lat": round(num(r.get("latitude")), 5), "lng": round(num(r.get("longitude")), 5), "city": "",
             "date": clean(r.get("opened_date"))[:10], "applied": clean(r.get("opened_date"))[:10], "issued": issued,
             "stage": stage, "status": status or ("Issued" if issued else "Fees due"),
@@ -133,6 +138,7 @@ def main():
             "links": links,
         })
     out.sort(key=lambda x: x["date"], reverse=True)
+    print(f"{moved} permits placed in the district their map location falls in, not the one the city labels")
     if not out:
         sys.exit("No rows came back; keeping the existing data/mesa.json")
     (R / "data/mesa.json").write_text(json.dumps({"pulled": today.isoformat(), "since": since, "minCost": MIN_COST, "rows": out},

@@ -109,6 +109,16 @@ def district_of(lng, lat, shapes):
     return best[1] if best[0] < 0.01 else ""  # within about 1 km of a district
 
 
+def mapped_district(lng, lat, shapes, label):
+    """The district whose map outline holds the point, where that differs from the city's own label (which can predate
+    redistricting); otherwise the city's label. Keeps the district filter and the map in agreement."""
+    if lat and lng:
+        for name, polys in shapes.items():
+            if any(inside(lng, lat, p[0]) and not any(inside(lng, lat, h) for h in p[1:]) for p in polys):
+                return name
+    return label
+
+
 WORDS = {w: i for i, w in enumerate("one two three four five six seven eight nine ten eleven twelve".split(), 1)}
 
 
