@@ -16,6 +16,7 @@ issued in the window. One row per building permit.
 """
 import datetime, json, re, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
+from pull_seattle import mapped_district
 
 R = Path(__file__).parent
 FS = "https://services2.arcgis.com/HdTo6HJqh92wn4D8/arcgis/rest/services/"
@@ -117,6 +118,8 @@ def main():
             if trade and co:
                 subs.setdefault(clean(t["Parcel"]), []).append([trade, co, day(t.get("Date_Entered"))])
 
+    shapes = json.loads((R / "data" / "shapes.json").read_text()).get("nash", {})
+    moved = 0
     out = []
     for pid, p in permits.items():
         dist = clean(p.get("Council_Dist"))
@@ -124,6 +127,8 @@ def main():
             dist = f"District {int(float(dist))}"
         except ValueError:
             continue
+        label, dist = dist, mapped_district(num(p.get("Lon")), num(p.get("Lat")), shapes, dist)
+        moved += dist != label
         purpose = clean(p.get("Purpose"))
         typ = clean(p.get("Permit_Type_Description"))
         entered, iss = day(p.get("Date_Entered")), day(p.get("Date_Issued"))
@@ -142,6 +147,7 @@ def main():
             "subs": list({s[0]: s for s in sorted(subs.get(parcel, []), key=lambda s: s[2], reverse=True) if s[2] >= entered}.values()),
         })
     out.sort(key=lambda x: x["date"], reverse=True)
+    print(f"{moved} permits placed in the district their map location falls in, not the one the city labels")
     if not out:
         sys.exit("No rows came back; keeping the existing data/nashville.json")
     (R / "data/nashville.json").write_text(json.dumps({"pulled": today.isoformat(), "since": since.isoformat(), "minCost": MIN_COST, "rows": out},

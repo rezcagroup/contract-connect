@@ -15,7 +15,7 @@ value repeats the whole project's, so they aren't rows of their own). Rows use t
 """
 import datetime, json, re, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
-from pull_seattle import district_of
+from pull_seattle import district_of, mapped_district
 
 R = Path(__file__).parent
 API = "https://data.nola.gov/resource/rcm3-fn58.json"
@@ -112,6 +112,7 @@ def main():
         lat, lng = num(loc.get("latitude")), num(loc.get("longitude"))
         letter = clean(r.get("councildist")).strip(",").upper()
         dist = f"District {letter}" if letter in "ABCDE" and len(letter) == 1 else district_of(lng, lat, shapes) if lat else ""
+        dist = mapped_district(lng, lat, shapes, dist) if dist else dist
         if not dist:
             unplaced += 1
             continue
@@ -142,7 +143,7 @@ def main():
             "date": clean(r.get("issuedate"))[:10], "applied": clean(r.get("filingdate"))[:10], "issued": clean(r.get("issuedate"))[:10],
             "stage": STAGE.get(status, 0), "status": status or "Permit Issued",
             "res": res, "kind": KINDS[r["type"]], "use": use, "name": "", "desc": desc,
-            "cost": round(num(r.get("constrval"))), "sqft": int(num(r.get("bldgarea"))),
+            "cost": round(num(r.get("constrval"))), "sqft": max(0, int(num(r.get("bldgarea")))),  # the city enters -1 for "not stated"
             "units": int(units[1]) if units else (1 if use == "Single Family" else 0),
             "stories": (words.get(stories[1].lower()) or int(stories[1])) if stories else 0,
             "scope": [], "contacts": contacts, "subs": subs, "pub": bool(PUBLIC.search(owner)), "links": links,

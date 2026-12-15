@@ -13,6 +13,7 @@ Supplemental permits (rechecks and revisions filed against an earlier permit) ar
 """
 import datetime, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
+from pull_seattle import mapped_district
 
 R = Path(__file__).parent
 HOST = "https://data.lacity.org/resource/"
@@ -92,6 +93,7 @@ def main():
     types = ",".join("'" + t + "'" for t in TYPES)
     rows = get("gwh9-jnip", **{"$where": f"submitted_date >= '{since}' AND permit_type in ({types}) AND "
                                          f"(valuation::number >= {MIN_COST} OR du_changed::number >= {MIN_UNITS})"})
+    shapes = json.loads((R / "data" / "shapes.json").read_text()).get("la", {})
     out, seen = [], set()
     for r in sorted(rows, key=lambda r: r.get("status_date", ""), reverse=True):
         pid, desc = clean(r.get("permit_nbr")), clean(r.get("work_desc"))
@@ -102,6 +104,7 @@ def main():
         if pid in seen or not 1 <= int(num(r.get("cd"))) <= 15 or FOLLOW_UP.search(desc):
             continue
         seen.add(pid)
+        dist = mapped_district(num(r.get("lon")), num(r.get("lat")), shapes, dist)
         out.append({
             "id": pid, "addr": title(r.get("primary_address")), "dist": dist, "zip": clean(r.get("zip_code"))[:5],
             "plan": clean(r.get("cpa")), "council": title(r.get("cnc")), "apn": clean(r.get("apn")), "zone": clean(r.get("zone")),
@@ -109,8 +112,8 @@ def main():
             "date": day(r.get("submitted_date")), "issued": day(r.get("issue_date")), "cofo": day(r.get("cofo_date")),
             "status": clean(r.get("status_desc")), "statusDate": day(r.get("status_date")),
             "type": clean(r.get("permit_type")), "sub": clean(r.get("permit_sub_type")), "use": clean(r.get("use_desc")),
-            "desc": desc[:1200], "cost": round(num(r.get("valuation"))), "sqft": round(num(r.get("square_footage"))),
-            "units": int(num(r.get("du_changed"))) or units_in(desc), "stories": stories_in(desc), "height": round(num(r.get("height"))), "constr": clean(r.get("construction")),
+            "desc": desc[:1200], "cost": round(num(r.get("valuation"))), "sqft": max(0, round(num(r.get("square_footage")))),  # net change: negative when floor area is removed
+            "units": max(0, int(num(r.get("du_changed")))) or units_in(desc), "stories": stories_in(desc), "height": round(num(r.get("height"))), "constr": clean(r.get("construction")),
             "review": clean(r.get("business_unit")), "fire": bool(FIRE.search(desc)),
             "ev": clean(r.get("ev")) == "Y", "solar": clean(r.get("solar")) == "Y",
         })

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-8WLtQs/bNdiOELCMIgVva/j2wO+Uo+0FjDNQFu8S0yo=' 'sha256-CpAeR7aMXBVY099eTP6Q1iqW+e9g8kjQqfx62E7kPmY=' 'sha256-ugH4Pg39c5FQCdTDn2JQs8u+4FBSNyno5qZXVMayttI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://oalgkxghwxosmmjirzti.supabase.co wss://oalgkxghwxosmmjirzti.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-5Yxnf7hCitqClhQgfkyXKEL27Kt/wYWlqZzDzXefRgE=' 'sha256-8WLtQs/bNdiOELCMIgVva/j2wO+Uo+0FjDNQFu8S0yo=' 'sha256-CpAeR7aMXBVY099eTP6Q1iqW+e9g8kjQqfx62E7kPmY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://oalgkxghwxosmmjirzti.supabase.co wss://oalgkxghwxosmmjirzti.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -607,7 +607,7 @@ function jobView(id){
   const people=[...j.contacts, ...j.subs.map(s=>[s[0]+' contractor', s[1], s[2], 'Holds the '+s[0].toLowerCase().replace(/ \(hvac\)/,'')+' permit on this project'])];
   $('#v-job').innerHTML=`<section>
     <div class="crumb"><a href="#call-list">Call list</a> / ${esc(j.dist)} / ${esc(j.id)}</div>
-    <div class="job-hero"><div><h2>${esc(j.title)}</h2><div class="sub" style="margin:-4px 0 8px">${j.title!==j.addr?esc(j.addr)+' · ':''}${esc(j.city?j.city+' · ':'')}${esc(j.dist)} · <b style="color:var(--ink)">${CFG.early?'Filed':'Issued'} ${fdate(j.date)}</b> (${ago(j)})${newPill(j)}</div><div>${kindPill(j)} ${stagePill(j)} ${j.c4?`<span class="chip">Call list · score ${j.score}</span>`:`<span class="chip">Not on the call list. ${esc(why)}</span>`}</div></div>
+    <div class="job-hero"><div><h2>${esc(j.title)}</h2><div class="sub" style="margin:-4px 0 8px">${j.addr&&j.title!==j.addr?esc(j.addr)+' · ':''}${esc(j.city?j.city+' · ':'')}${esc(j.dist)} · <b style="color:var(--ink)">${CFG.early?'Filed':'Issued'} ${fdate(j.date)}</b> (${ago(j)})${newPill(j)}</div><div>${kindPill(j)} ${stagePill(j)} ${j.c4?`<span class="chip">Call list · score ${j.score}</span>`:`<span class="chip">Not on the call list. ${esc(why)}</span>`}</div></div>
     <div style="text-align:right"><div class="eyebrow">Est. ${esc(tcol())}</div><div class="big">${fmt$(j.tv)}</div><div class="sub">of ${fmt$(j.value)} estimated value on the permit</div></div></div>
   </section>
   ${taken.length?`<div class="panel pad" style="margin-bottom:20px;border-color:var(--bad)"><h3 style="margin:0 0 4px">Your trade's permit is already pulled</h3><p class="note" style="margin:0">${taken.map(s=>`${esc(s[1])} holds the ${esc(s[0].toLowerCase())} permit${s[2]?', '+esc(s[2]):''}.`).join(' ')} That contractor is likely on the job; this one is better for supplying them.</p></div>`:''}
