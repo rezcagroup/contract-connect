@@ -136,7 +136,7 @@ def app(out, title, body, script, region, swaps, body_swaps=()):
     head = (SRC / "head.html").read_text().replace("Westchester Construction Lead Machine", title)
     head += ICONS + FONTS + '<link rel="stylesheet" href="cc.css">\n' + SB + '<script src="ccmap.js"></script>\n'
     # Town / borough outlines for the map (public boundary data, not project data).
-    head += '<script>window.CC_SHAPES=' + json.dumps(SHAPES.get(region, {}), separators=(',', ':')) + ';</script>\n'
+    head += '<script>window.CC_SHAPES=' + json.dumps(SHAPES.get(region, {}), separators=(',', ':')).replace('<', '\\u003c') + ';</script>\n'
     write(out, head + (SRC / "css.txt").read_text() + "\n</head>\n" + body_html
           + f"<script>\nCC.boot('{region}', function(D){{\n" + js + "\n});\n</script>\n</body>\n</html>\n")
 
@@ -211,7 +211,7 @@ AREA_GROUPS = {
     "lou": ("Louisville", "26 Metro Council districts", [f"District {n}" for n in range(1, 27)]),
     "cbus": ("Columbus, Ohio", "9 council districts", [f"District {n}" for n in range(1, 10)]),
     "mpls": ("Minneapolis", "13 wards", [f"Ward {n}" for n in range(1, 14)]),
-    "wc": ("Westchester County", "all 45 cities, towns and villages", sorted(SHAPES.get("wc", {}))),
+    "wc": ("Westchester County", f"{len(SHAPES.get('wc', {}))} cities, towns and villages", sorted(SHAPES.get("wc", {}))),
 }
 # What each city's leads come from, for the landing page's city list: US region, whether its records show a project
 # before the permit is issued (True) or once it is (False), the records used, and who they name.
@@ -523,7 +523,7 @@ FL_CITIES = {
 for region, c in FL_CITIES.items():
     if region not in HIDDEN:
         app(c["out"], c["cfg"]["city"] + " · Contract Connect", "fl_body.html", "fl_script.js", region,
-            [("const CFG = __CFG__;", "const CFG = " + json.dumps(c["cfg"]) + ";"), ("const SRC = __FL__;", "const SRC = D.SRC;")],
+            [("const CFG = __CFG__;", "const CFG = " + json.dumps(c["cfg"]).replace("<", "\\u003c") + ";"), ("const SRC = __FL__;", "const SRC = D.SRC;")],
             list(c["text"].items()))
 
 # The published site: shared files, the landing, sign-in and legal pages, and the app of every region not hidden.

@@ -33,14 +33,14 @@ const A = {psf:500, trades:['concrete'], days:30, boro:'', stage:'open'};
 try{const s=JSON.parse(localStorage.getItem('nyc-assume')||'null'); if(s){A.psf=s.psf||A.psf; if(Array.isArray(s.trades)){const t=s.trades.filter(k=>TRADES[k]);if(t.length)A.trades=t}else if(TRADES[s.trade])A.trades=[s.trade]; if(WINDOWS.includes(s.days))A.days=s.days; if(BOROS.includes(s.boro))A.boro=s.boro; if(['open','pre','permit'].includes(s.stage))A.stage=s.stage;}}catch(e){}
 if(D.trades&&D.trades.length){const t=D.trades.filter(k=>TRADES[k]);if(t.length)A.trades=t;}  // the account's trades win over this browser's
 let PREV='';
-try{const today=NOW.toISOString().slice(0,10), v=JSON.parse(localStorage.getItem('nyc-visit')||'null')||{}; PREV=v.last===today?(v.prev||''):(v.last||''); localStorage.setItem('nyc-visit',JSON.stringify({last:today,prev:PREV}));}catch(e){}
+try{const today=new Date(TODAY).toISOString().slice(0,10), v=JSON.parse(localStorage.getItem('nyc-visit')||'null')||{}; PREV=v.last===today?(v.prev||''):(v.last||''); localStorage.setItem('nyc-visit',JSON.stringify({last:today,prev:PREV}));}catch(e){}
 const PUBLIC = /NYC Agency|NYCHA|School Construction|Government|HPD/;
 const fmt$ = v => v>=1e9? '$'+(v/1e9).toFixed(2)+'B' : v>=1e6? '$'+(v/1e6).toFixed(1)+'M' : v>=1e3? '$'+Math.round(v/1e3)+'K' : '$'+Math.round(v);
 const fmtN = v => Math.round(v).toLocaleString('en-US');
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fdate = iso => { if(!iso) return ''; const [y,m,d]=iso.split('-').map(Number); return d+' '+MON[m-1]+' '+y; };
-const daysAgo = iso => { const [y,m,d]=iso.split('-').map(Number); return Math.max(0,Math.round((TODAY-Date.UTC(y,m-1,d))/864e5)); };
+const daysAgo = iso => { if(!iso) return 9999; const [y,m,d]=iso.split('-').map(Number); return Math.max(0,Math.round((TODAY-Date.UTC(y,m-1,d))/864e5)); };
 const STAGES = ['Filed','In plan review','Approved','Permit issued','Signed off'];
 function stageOf(status, permitDate, gc){
   if(/Withdrawn|Revoke|Denied/i.test(status)) return -1;
@@ -85,7 +85,7 @@ function compute(){
     j.c1 = !PUBLIC.test(j.ownerType) && j.stage>=0;
     j.c2 = j.c1 && (j.sqfa>=5000 || j.newUnits>=5 || j.cost>=SRC.altMinCost);
     j.c3 = j.c2 && j.sqfa<=250000 && j.cost<=50e6;
-    j.inWin = j.age<=A.days;
+    j.inWin = j.age<A.days;  // "last 7 days" is today and the 6 before it
     j.c4 = j.c3 && j.inWin && j.stage<4 && (!A.boro||j.boro===A.boro) && (A.stage==='open' || (A.stage==='pre'?j.stage<3:j.stage===3));
     j.score = j.c4 ? Math.round(Math.max(0,35-j.age/A.days*35) + Math.min(35,Math.max(0,(Math.log10(Math.max(j.value,1e5))-5.5)*14)) + j.kind.w + (j.newUnits>0?5:0)) : 0;
   });
@@ -107,7 +107,8 @@ function linksOf(j){
   L.push({t:'Look up the owner',s:'Search for '+ownerName(j)+' and this address',u:gsearch('"'+ownerName(j)+'" '+j.addr+' '+j.boro+' NY')});
   return L;
 }
-function sheetRow(j){return [j.date,j.id,j.addr,j.boro,j.nta,j.kind.t,j.status,j.sqfa||'',j.units||'',j.stories||'',Math.round(j.value),j.fromCost?'filed cost':'floor area estimate',j.ownerBiz,j.owner,j.ownerType,proTitle(j),j.applicant,j.appBiz,j.appAddr,j.rep,j.repC?j.repC[0]:'',j.repC?j.repC[1]:'',j.gc?j.gc[0]:'',j.gc?j.gc[1]:'',j.gc?j.gc[4]:'',j.gc?j.gc[5]:'',j.desc,bisLink(j)].map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(',')}
+const cell = v => '"'+(typeof v==='string'&&/^[=+\-@\t\r]/.test(v)?"'"+v:String(v==null?'':v)).replace(/"/g,'""')+'"';  // a leading = + - @ would run as a spreadsheet formula
+function sheetRow(j){return [j.date,j.id,j.addr,j.boro,j.nta,j.kind.t,j.status,j.sqfa||'',j.units||'',j.stories||'',Math.round(j.value),j.fromCost?'filed cost':'floor area estimate',j.ownerBiz,j.owner,j.ownerType,proTitle(j),j.applicant,j.appBiz,j.appAddr,j.rep,j.repC?j.repC[0]:'',j.repC?j.repC[1]:'',j.gc?j.gc[0]:'',j.gc?j.gc[1]:'',j.gc?j.gc[4]:'',j.gc?j.gc[5]:'',j.desc,bisLink(j)].map(cell).join(',')}
 function sheet(list){return ['Filed,DOB job,Address,Borough,Neighborhood,Type,DOB status,Sq ft,Units,Stories,Est. value,Value source,Owner business,Owner contact,Owner type,Design pro,Design pro name,Design firm,Design firm address,Filing rep,Filing rep phone,Filing rep email,Contractor on permit,Contractor contact,Contractor phone,Contractor email,Description,DOB profile'].concat(list.map(sheetRow)).join('\n')}
 
 const KEYS={
@@ -126,6 +127,7 @@ function sentences(t){return (t.match(/[^.!?]+(?:\.\d+[^.!?]*)*[.!?]*(\s|$)/g)||
 function evidence(j,k){const re=KEYS[k];return sentences(j.desc).filter(x=>re.test(x)).slice(0,3)}
 const TYPICAL=/(usually|likely|typical|common|est\.|often|Low voltage|New drywall|Kitchen and bath exhaust|Flat membrane|plan for)/;
 
+const paintArea = a => a*3<10000 ? Math.max(100,Math.round(a*3/100)*100) : Math.round(a*3/1000)*1000;  // walls and ceilings, about 3x floor area
 function tradeNeeds(j){
   const d=j.desc.toLowerCase(), has=re=>re.test(d), n=fmtN, f=j.f;
   const st=Math.max(1,j.stories||1), foot=j.sqfa?Math.round(j.sqfa/st):0;
@@ -170,7 +172,7 @@ function tradeNeeds(j){
     isNew&&st>=3?'New roofs over 3 stories usually need a sustainable roofing zone (solar or green roof).':null ];
   out.windows=[ multi?`Windows for ${j.units} apartments across ${st} floors (often 5 to 8 openings per unit).`:house?'Full window and exterior door package.':(has(/window|storefront|fa[cç]ade/)?'Window, storefront or facade work is mentioned in the description.':'Interior doors and frames; exterior openings not stated.'),
     has(/storefront|retail|commercial|store/)?'Storefront glazing at street level.':null ];
-  out.paint=[ j.sqfa?`Roughly ${n(Math.round(j.sqfa*3/1000)*1000)} sq ft of walls and ceilings to paint (about 3× the ${n(j.sqfa)} sq ft floor area).`:'Interior walls and ceilings; floor area not stated.',
+  out.paint=[ j.sqfa?`Roughly ${n(paintArea(j.sqfa))} sq ft of walls and ceilings to paint (about 3× the ${n(j.sqfa)} sq ft floor area).`:'Interior walls and ceilings; floor area not stated.',
     multi?`${j.units} apartment interiors plus corridors, stairwells and lobby.`:null,
     isNew?'New drywall: prime, two finish coats, and touch-up at turnover.':'Alteration: patch, prep and repaint after demo and new partitions.' ];
   for(const k in out) out[k]=out[k].filter(Boolean);
@@ -201,7 +203,7 @@ function emailPro(j){
 
 Hi ${first},
 
-${toGC?`I saw ${j.gc[0]} pulled the ${j.gc[2].toLowerCase()} permit at ${j.addr} (DOB job ${j.id}).`:`I saw your filing for ${ownerName(j)} at ${j.addr} (DOB job ${j.id}).`} We're a ${isGC()?'[general contractor]':`[${tlabel()}] contractor`} working across the five boroughs.
+${toGC?`I saw ${j.gc[0]} pulled the ${j.gc[2].toLowerCase()} permit at ${j.addr} (DOB job ${j.id}).`:`I saw your filing${j.ownerBiz||j.owner?' for '+ownerName(j):''} at ${j.addr} (DOB job ${j.id}).`} We're a ${isGC()?'[general contractor]':`[${tlabel()}] contractor`} working across the five boroughs.
 
 ${toGC?`Are you still taking ${tdo()} numbers on this one? We can turn a price around in [3 days] from the drawings.`:`When the owner is ready to price ${isGC()?'the job':tlabel()}, could you pass along our name, or tell me who is running the bid? We can also give budget pricing now if it helps the design.`}
 
@@ -287,9 +289,10 @@ function allJobs(){
   list.sort((x,y)=>{const a=val(x),bb=val(y);return (a>bb?1:a<bb?-1:0)*sortDir});
   $('#f-count').textContent=fmtN(list.length)+' filings';
   const cols=[['age','Filed'],['name','Project'],['kind','Type and stage'],['sqfa','Sq ft','num'],['newUnits','New units','num'],['tv','Est. '+tcol(),'num'],['score','Score','num']];
-  $('#alltable').innerHTML='<thead><tr>'+cols.map(k=>`<th class="${k[2]||''}" data-k="${k[0]}">${esc(k[1])}${sortK===k[0]?(sortDir>0?' ↑':' ↓'):''}</th>`).join('')+'</tr></thead><tbody>'+list.slice(0,allShown).map(j=>row(j)).join('')+'</tbody>';
+  $('#alltable').innerHTML='<thead><tr>'+cols.map(k=>`<th class="${k[2]||''}" data-k="${k[0]}" tabindex="0" aria-sort="${sortK===k[0]?(sortDir>0?'ascending':'descending'):'none'}">${esc(k[1])}${sortK===k[0]?(sortDir>0?' ↑':' ↓'):''}</th>`).join('')+'</tr></thead><tbody>'+list.slice(0,allShown).map(j=>row(j)).join('')+'</tbody>';
   $('#allmore').innerHTML=more('allmorebtn',allShown,list.length);
   if($('#allmorebtn')) $('#allmorebtn').onclick=()=>{allShown+=PAGE;allJobs()};
+  document.querySelectorAll('#alltable th').forEach(th=>th.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();th.click()}});
   document.querySelectorAll('#alltable th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=(k==='name'||k==='age'||k==='kind')?1:-1}allJobs()});
   bind('#alltable');
 }
@@ -310,7 +313,7 @@ function jobView(id){
   if(!j){$('#v-job').innerHTML='<section><h2>Project not found</h2><p><a href="#jobs">Back to all filings</a></p></section>';return}
   const T=TS();
   const why=j.stage<0?'The filing was withdrawn.':PUBLIC.test(j.ownerType)?'Public owner: goes to public bid.':!j.c2?'Under 5,000 sq ft, under 5 units and under '+fmt$(SRC.altMinCost)+' filed cost.':!j.c3?'Over 250,000 sq ft or $50M: a major-GC job.':!j.inWin?`Filed ${j.age} days ago, outside the last ${A.days} days.`:j.stage>=4?'Already signed off.':A.boro&&j.boro!==A.boro?'Outside the selected borough.':'Filtered out by the stage setting.';
-  const sameOwner=jobs.filter(x=>x!==j&&(j.ownerBiz?x.ownerBiz===j.ownerBiz:x.owner===j.owner&&!x.ownerBiz)).slice(0,10);
+  const sameOwner=jobs.filter(x=>x!==j&&(j.ownerBiz?x.ownerBiz===j.ownerBiz:!!j.owner&&x.owner===j.owner&&!x.ownerBiz)).slice(0,10);
   const steps=STAGES.map((s,i)=>`<div class="${i<=j.stage?'on':''}">${s}${i===0?' · '+fdate(j.date):i===2&&j.approved?' · '+fdate(j.approved):i===3&&j.permitDate?' · '+fdate(j.permitDate):''}</div>`).join('');
   const N=tradeNeeds(j);
   const keys=[...A.trades,...Object.keys(TRADES).filter(k=>!A.trades.includes(k))];
@@ -359,7 +362,7 @@ function jobView(id){
   <section>
     <div class="panel pad">
       <h3>Open the filing</h3>
-      <div class="cards">${linksOf(j).map(l=>`<a class="card" href="${esc(l.u)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;${l.hot?'border-color:var(--accent)':''}"><b>${esc(l.t)} ↗</b><span>${esc(l.s)}</span></a>`).join('')}</div>
+      <div class="cards">${linksOf(j).filter(l=>/^https:\/\//i.test(l.u)).map(l=>`<a class="card" href="${esc(l.u)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;${l.hot?'border-color:var(--accent)':''}"><b>${esc(l.t)} ↗</b><span>${esc(l.s)}</span></a>`).join('')}</div>
     </div>
   </section>
   <section style="padding-top:0">
@@ -397,7 +400,7 @@ function route(){
   const v=h.startsWith('job-')?'job':(['home','call-list','jobs','people','how'].includes(h)?h:'home');
   document.querySelectorAll('.view').forEach(e=>e.classList.add('hide'));
   $('#v-'+v).classList.remove('hide');
-  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  document.querySelectorAll('#tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   if(v==='home')home();if(v==='call-list')callList();if(v==='jobs')allJobs();if(v==='people')people();if(v==='how')shareTable();if(v==='job')jobView(h.slice(4));
 }
 function init(){

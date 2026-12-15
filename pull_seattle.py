@@ -170,6 +170,8 @@ def main():
             "gc": [gc, lic.get(key(gc), "")] if gc else 0,
         })
     out.sort(key=lambda x: x["date"], reverse=True)
+    if not out:
+        sys.exit("No rows came back; keeping the existing data/seattle.json")
     (R / "data/seattle.json").write_text(json.dumps({"pulled": today.isoformat(), "since": since, "luSince": lu_since, "minCost": MIN_COST, "rows": out},
                                                     separators=(",", ":"), ensure_ascii=False))
     bp = [x for x in out if x["src"] == "bp"]

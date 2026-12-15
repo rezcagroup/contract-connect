@@ -152,6 +152,8 @@ def main():
                 if rings:
                     shapes.setdefault(name, []).append(rings)
                     npts += sum(len(r) for r in rings)
+        if not shapes:
+            sys.exit(f"{region}: no areas came back; keeping the existing shapes file")
         out[region] = dict(sorted(shapes.items()))
         print(f"{region}: {len(shapes)} areas, {npts} points")
     path.write_text(json.dumps(out, separators=(",", ":")))

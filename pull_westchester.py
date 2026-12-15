@@ -127,6 +127,8 @@ def main():
             if pdfs:
                 att[by_oid[g["parentObjectId"]]] = [g["parentObjectId"], pdfs[0]["id"]]
 
+    if not data:
+        sys.exit("No referrals came back; keeping the existing data files")
     dump = lambda name, obj: (R / "data" / name).write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False))
     dump("data.json", data)
     dump("ev.json", ev)

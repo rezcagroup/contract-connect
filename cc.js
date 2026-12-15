@@ -84,9 +84,18 @@ CC.saveTrades = trades => {
   for(const key of CC.ASSUME_KEYS){ try{ const a=JSON.parse(localStorage.getItem(key)||'null')||{}; a.trades=trades; delete a.trade; localStorage.setItem(key, JSON.stringify(a)); }catch(e){} }
   CC._pending = trades; clearTimeout(CC._tt); CC._tt = setTimeout(CC.flushTrades, 300);
 };
+// A failed save is kept and tried again (a newer pick replaces it), and the trade picker says it didn't reach the account.
+CC.TP_FOOT = 'Pick every trade you sell. Estimates add them up.';
+CC._tradeNote = msg => document.querySelectorAll('.cc-tp-foot').forEach(f => f.textContent = msg || CC.TP_FOOT);
 CC.flushTrades = () => {
   clearTimeout(CC._tt); const t = CC._pending; CC._pending = null;
-  if(t && CC.user) CC.saveProfile(CC.user, {trades:t}).catch(()=>{});
+  if(!t || !CC.user) return;
+  CC.saveProfile(CC.user, {trades:t}).then(() => { CC._tradeFails = 0; CC._tradeNote(''); }, () => {
+    if(!CC._pending) CC._pending = t;
+    CC._tradeFails = (CC._tradeFails||0) + 1;
+    CC._tradeNote("Couldn't save your trades to your account. They're kept on this device" + (CC._tradeFails < 5 ? '; trying again.' : '.'));
+    if(CC._tradeFails < 5) CC._tt = setTimeout(CC.flushTrades, 5000 * CC._tradeFails);
+  });
 };
 addEventListener('pagehide', () => CC.flushTrades());
 document.addEventListener('visibilitychange', () => { if(document.visibilityState==='hidden') CC.flushTrades(); });
@@ -98,7 +107,7 @@ CC.tradePicker = (el, TRADES, selected, onChange) => {
     <button type="button" class="cc-tp-btn" aria-haspopup="true" aria-expanded="false"><span class="cc-tp-val"></span><i aria-hidden="true">▾</i></button>
     <div class="cc-tp-menu hide" role="group" aria-label="Trades you sell">
       ${Object.entries(TRADES).map(([k,t])=>`<label><input type="checkbox" value="${k}"><span>${esc(t.n)}</span></label>`).join('')}
-      <div class="cc-tp-foot">Pick every trade you sell. Estimates add them up.</div></div></div>`;
+      <div class="cc-tp-foot" aria-live="polite">${CC.TP_FOOT}</div></div></div>`;
   const btn = el.querySelector('.cc-tp-btn'), menu = el.querySelector('.cc-tp-menu'), boxes = [...menu.querySelectorAll('input')];
   const sync = () => { el.querySelector('.cc-tp-val').textContent = cur.map(k=>TRADES[k].n).join(' + '); boxes.forEach(b=>b.checked=cur.includes(b.value)); };
   const open = on => { menu.classList.toggle('hide', !on); btn.setAttribute('aria-expanded', on); };

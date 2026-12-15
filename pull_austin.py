@@ -224,6 +224,8 @@ def main():
         if s["folderrsn"] in used_sp or day(s.get("application_start_date")) < sp_since:
             continue
         p = sp_part(s)
+        if re.search(r"\btest\b", p["name"], re.I) and re.search(r"\b(sp|timeline)\b", p["name"], re.I):
+            continue  # the city's own test records ("SP Timeline Test 3")
         out.append({
             "id": p["num"], "src": "sp", "name": p["name"], "addr": addr_sp(s),
             "dist": district(s.get("council_district")), "zip": clean(s.get("zip_code"))[:5],
@@ -235,6 +237,8 @@ def main():
         })
 
     out.sort(key=lambda x: x["date"], reverse=True)
+    if not out:
+        sys.exit("No rows came back; keeping the existing data/austin.json")
     (R / "data/austin.json").write_text(json.dumps(
         {"pulled": today.isoformat(), "since": since, "spSince": sp_since, "minCost": MIN_COST, "rows": out},
         separators=(",", ":"), ensure_ascii=False))

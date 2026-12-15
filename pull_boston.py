@@ -119,6 +119,8 @@ def main():
                        f"https://www.cityofboston.gov/assessing/search/?pid={pid}"]],
         })
     out.sort(key=lambda x: x["date"], reverse=True)
+    if not out:
+        sys.exit("No rows came back; keeping the existing data/boston.json")
     (R / "data/boston.json").write_text(json.dumps({"pulled": today.isoformat(), "since": since, "minCost": MIN_COST, "rows": out},
                                                    separators=(",", ":"), ensure_ascii=False))
     print(f"Wrote data/boston.json: {len(out)} permits approved since {since}; "

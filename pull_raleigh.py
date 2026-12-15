@@ -139,6 +139,8 @@ def main():
         })
     out.sort(key=lambda x: x["date"], reverse=True)
     since = min((x["date"] for x in out), default=today.isoformat())
+    if not out:
+        sys.exit("No rows came back; keeping the existing data/raleigh.json")
     (R / "data/raleigh.json").write_text(json.dumps({"pulled": today.isoformat(), "since": since, "minCost": MIN_COST, "rows": out},
                                                     separators=(",", ":"), ensure_ascii=False))
     print(f"Wrote data/raleigh.json: {len(out)} permits issued since {since}; "

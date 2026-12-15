@@ -31,7 +31,7 @@ const A = {trades:['concrete'], days:30, area:'', stage:'open', res:'all'};
 try{const s=JSON.parse(localStorage.getItem('sea-assume')||'null'); if(s){ if(Array.isArray(s.trades)){const t=s.trades.filter(k=>TRADES[k]);if(t.length)A.trades=t} if(WINDOWS.includes(s.days))A.days=s.days; if(AREAS.includes(s.area))A.area=s.area; if(['open','pre','permit'].includes(s.stage))A.stage=s.stage; if(['all','com','res'].includes(s.res))A.res=s.res;}}catch(e){}
 if(D.trades&&D.trades.length){const t=D.trades.filter(k=>TRADES[k]);if(t.length)A.trades=t;}  // the account's trades win over this browser's
 let PREV='';
-try{const today=NOW.toISOString().slice(0,10), v=JSON.parse(localStorage.getItem('sea-visit')||'null')||{}; PREV=v.last===today?(v.prev||''):(v.last||''); localStorage.setItem('sea-visit',JSON.stringify({last:today,prev:PREV}));}catch(e){}
+try{const today=new Date(TODAY).toISOString().slice(0,10), v=JSON.parse(localStorage.getItem('sea-visit')||'null')||{}; PREV=v.last===today?(v.prev||''):(v.last||''); localStorage.setItem('sea-visit',JSON.stringify({last:today,prev:PREV}));}catch(e){}
 // Public work goes to public bid. Seattle doesn't publish the owner, so this reads the description.
 const PUBLIC = /\b(Sound Transit|Seattle Public Utilities|\bSPU\b|Seattle City Light|City Light|Seattle Public Schools|\bSPS\b|University of Washington|\bUW\b|King County|Port of Seattle|SDOT|Seattle Department of Transportation|Seattle Housing Authority|WSDOT|Washington State|Seattle Parks|Seattle Center|Seattle Public Library|City of Seattle|Fire Station|Light Rail)\b/i;
 const fmt$ = v => v>=1e9? '$'+(v/1e9).toFixed(2)+'B' : v>=1e6? '$'+(v/1e6).toFixed(1)+'M' : v>=1e3? '$'+Math.round(v/1e3)+'K' : '$'+Math.round(v);
@@ -84,7 +84,7 @@ function compute(){
     j.c1 = !j.pub && j.stage>=0;
     j.c2 = j.c1 && (j.cost>=SRC.minCost || j.newUnits>=5);
     j.c3 = j.c2 && j.cost<=50e6;
-    j.inWin = j.age<=A.days;
+    j.inWin = j.age<A.days;  // "last 7 days" is today and the 6 before it
     j.c4 = j.c3 && j.inWin && j.stage<4 && (!A.area||j.dist===A.area) && (A.stage==='open' || (A.stage==='pre'?j.stage<3:j.stage===3)) && (A.res==='all' || (A.res==='res')===j.res);
     j.score = j.c4 ? Math.round(Math.max(0,35-j.age/A.days*35) + Math.min(35,Math.max(0,(Math.log10(Math.max(j.value,1e5))-5.5)*14)) + j.kind.w + (j.newUnits>0?5:0)) : 0;
   });
@@ -103,7 +103,7 @@ function linksOf(j){
   L.push({t:'Look up the project',s:'Search the address for the developer, architect or news',u:gsearch('"'+j.addr+'" Seattle '+(j.kind.k==='new'||j.kind.k==='early'?'development':'project'))});
   return L;
 }
-const cell = v => '"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+const cell = v => '"'+(typeof v==='string'&&/^[=+\-@\t\r]/.test(v)?"'"+v:String(v==null?'':v)).replace(/"/g,'""')+'"';  // a leading = + - @ would run as a spreadsheet formula
 function sheetRow(j){return [j.date,j.stage<0?j.status:STAGES[j.stage],j.status,j.id,j.addr,j.dist,j.cls,j.kind.t,j.units||'',j.stories||'',Math.round(j.value),j.gc?j.gc[0]:'',j.gc?j.gc[1]:'',j.mup,j.descS,j.link||PORTAL(j.id)].map(cell).join(',')}
 function sheet(list){return ['Applied,Stage,SDCI status,Permit,Address,District,Class,Type,Units added,Stories,Est. cost,Contractor,Contractor phone,Land use case,Description,Seattle record'].concat(list.map(sheetRow)).join('\n')}
 
@@ -123,6 +123,7 @@ function sentences(t){return (t.replace(/\s\/\s/g,'. ').match(/[^.!?]+(?:\.\d+[^
 function evidence(j,k){const re=KEYS[k];return sentences(j.descS).filter(x=>re.test(x)).slice(0,3)}
 const TYPICAL=/(usually|likely|typical|common|est\.|often|Low voltage|New drywall|plan for)/;
 
+const paintArea = a => a*3<10000 ? Math.max(100,Math.round(a*3/100)*100) : Math.round(a*3/1000)*1000;  // walls and ceilings, about 3x floor area
 function tradeNeeds(j){
   const d=j.desc.toLowerCase(), has=re=>re.test(d), n=fmtN;
   const st=Math.max(1,j.stories||1), isNew=j.kind.k==='new'||j.kind.k==='early', multi=j.units>=4, tall=st>=4, house=j.house;
@@ -156,7 +157,7 @@ function tradeNeeds(j){
     has(/green roof|roof deck|amenity/)?'A green roof, roof deck or rooftop amenity is mentioned.':null ];
   out.windows=[ multi?`Windows for ${j.units} units${j.stories?' across '+st+' floors':''}.`:house?'Full window and exterior door package.':(has(/window|storefront|fa[cç]ade|glass/)?'Window, storefront or facade work is mentioned.':'Exterior openings not stated.'),
     has(/storefront|retail|restaurant/)?'Storefront glazing at street level.':null ];
-  out.paint=[ j.sqft?`Roughly ${n(Math.round(j.sqft*3/1000)*1000)} sq ft of walls and ceilings to paint (about 3× the floor area).`:'Interior walls and ceilings; floor area not stated.',
+  out.paint=[ j.sqft?`Roughly ${n(paintArea(j.sqft))} sq ft of walls and ceilings to paint (about 3× the floor area).`:'Interior walls and ceilings; floor area not stated.',
     isNew?'New drywall: prime, two finish coats, and touch-up at turnover.':'Patch, prep and repaint after demo and new partitions.' ];
   for(const k in out) out[k]=out[k].filter(Boolean);
   return out;
@@ -265,9 +266,10 @@ function allJobs(){
   list.sort((x,y)=>{const a=val(x),bb=val(y);return (a>bb?1:a<bb?-1:0)*sortDir});
   $('#f-count').textContent=fmtN(list.length)+' projects';
   const cols=[['age','Date'],['name','Project'],['kind','Type and stage'],['sqft','Sq ft','num'],['units','Units','num'],['tv','Est. '+tcol(),'num'],['score','Score','num']];
-  $('#alltable').innerHTML='<thead><tr>'+cols.map(k=>`<th class="${k[2]||''}" data-k="${k[0]}">${esc(k[1])}${sortK===k[0]?(sortDir>0?' ↑':' ↓'):''}</th>`).join('')+'</tr></thead><tbody>'+list.slice(0,allShown).map(j=>row(j)).join('')+'</tbody>';
+  $('#alltable').innerHTML='<thead><tr>'+cols.map(k=>`<th class="${k[2]||''}" data-k="${k[0]}" tabindex="0" aria-sort="${sortK===k[0]?(sortDir>0?'ascending':'descending'):'none'}">${esc(k[1])}${sortK===k[0]?(sortDir>0?' ↑':' ↓'):''}</th>`).join('')+'</tr></thead><tbody>'+list.slice(0,allShown).map(j=>row(j)).join('')+'</tbody>';
   $('#allmore').innerHTML=more('allmorebtn',allShown,list.length);
   if($('#allmorebtn')) $('#allmorebtn').onclick=()=>{allShown+=PAGE;allJobs()};
+  document.querySelectorAll('#alltable th').forEach(th=>th.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();th.click()}});
   document.querySelectorAll('#alltable th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=(k==='name'||k==='age'||k==='kind')?1:-1}allJobs()});
   bind('#alltable');
 }
@@ -333,7 +335,7 @@ function jobView(id){
   <section>
     <div class="panel pad">
       <h3>Open the records</h3>
-      <div class="cards">${linksOf(j).map(l=>`<a class="card" href="${esc(l.u)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;${l.hot?'border-color:var(--accent)':''}"><b>${esc(l.t)} ↗</b><span>${esc(l.s)}</span></a>`).join('')}</div>
+      <div class="cards">${linksOf(j).filter(l=>/^https:\/\//i.test(l.u)).map(l=>`<a class="card" href="${esc(l.u)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;${l.hot?'border-color:var(--accent)':''}"><b>${esc(l.t)} ↗</b><span>${esc(l.s)}</span></a>`).join('')}</div>
     </div>
   </section>
   <section style="padding-top:0">
@@ -365,8 +367,8 @@ function route(){
   const v=h.startsWith('job-')?'job':(['home','call-list','jobs','people','how'].includes(h)?h:'home');
   document.querySelectorAll('.view').forEach(e=>e.classList.add('hide'));
   $('#v-'+v).classList.remove('hide');
-  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
-  if(v==='home')home();if(v==='call-list')callList();if(v==='jobs')allJobs();if(v==='people')people();if(v==='how')shareTable();if(v==='job')jobView(decodeURIComponent(h.slice(4)));
+  document.querySelectorAll('#tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+  if(v==='home')home();if(v==='call-list')callList();if(v==='jobs')allJobs();if(v==='people')people();if(v==='how')shareTable();if(v==='job')jobView((()=>{try{return decodeURIComponent(h.slice(4))}catch(e){return h.slice(4)}})());
 }
 function init(){
   AREAS.forEach(b=>$('#f-b').insertAdjacentHTML('beforeend',`<option>${esc(b)}</option>`));

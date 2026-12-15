@@ -133,6 +133,8 @@ def main():
             "links": links,
         })
     out.sort(key=lambda x: x["date"], reverse=True)
+    if not out:
+        sys.exit("No rows came back; keeping the existing data/mesa.json")
     (R / "data/mesa.json").write_text(json.dumps({"pulled": today.isoformat(), "since": since, "minCost": MIN_COST, "rows": out},
                                                  separators=(",", ":"), ensure_ascii=False))
     print(f"Wrote data/mesa.json: {len(out)} permits opened since {since} ({skipped} without a council district or of another type left out); "

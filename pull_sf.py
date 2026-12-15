@@ -143,6 +143,8 @@ def main():
             "contacts": cs,
         })
     out.sort(key=lambda x: x["date"], reverse=True)
+    if not out:
+        sys.exit("No rows came back; keeping the existing data/sf.json")
     (R / "data/sf.json").write_text(json.dumps({"pulled": today.isoformat(), "since": since, "minCost": MIN_COST, "rows": out},
                                                separators=(",", ":"), ensure_ascii=False))
     named = lambda role: sum(1 for x in out if any(c[0] == role for c in x["contacts"]))

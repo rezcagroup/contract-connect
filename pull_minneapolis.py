@@ -188,6 +188,8 @@ def main():
                        "https://www16.co.hennepin.mn.us/pins/"]] if apn else [],
         })
     out.sort(key=lambda x: x["date"], reverse=True)
+    if not out:
+        sys.exit("No rows came back; keeping the existing data/minneapolis.json")
     (R / "data/minneapolis.json").write_text(json.dumps({"pulled": today.isoformat(), "since": since, "minCost": MIN_COST, "rows": out},
                                                         separators=(",", ":"), ensure_ascii=False))
     print(f"Wrote data/minneapolis.json: {len(out)} building permits issued since {since} ({unplaced} not placed in a ward left out); "

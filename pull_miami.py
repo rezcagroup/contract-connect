@@ -191,9 +191,11 @@ def main():
             "permits": len(grp),
             "master": clean(r.get("MasterPermitNumber")).strip("0") and clean(r.get("MasterPermitNumber")),
             "links": [["Miami-Dade Property Appraiser", f"Folio {folio}: owner, mailing address, building and sales history",
-                       f"https://www.miamidade.gov/Apps/PA/propertysearch/#/?folio={folio}"]] if folio else [],
+                       f"https://www.miamidade.gov/Apps/PA/propertysearch/#/?folio={urllib.parse.quote(folio)}"]] if folio else [],
         })
     out.sort(key=lambda x: x["date"], reverse=True)
+    if not out:
+        sys.exit("No rows came back; keeping the existing data/miami.json")
     (R / "data/miami.json").write_text(json.dumps({"pulled": today.isoformat(), "since": since, "minCost": MIN_COST, "rows": out},
                                                   separators=(",", ":"), ensure_ascii=False))
     print(f"Wrote data/miami.json: {len(out)} projects ({len(keep)} permits) issued since {since}, {missing} with no location left out; "

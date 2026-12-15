@@ -140,6 +140,8 @@ def main():
             gc.get(job) or 0, rep_contact.get(key(r.get("filing_representative_business_name"))) or 0,
         ])
     out.sort(key=lambda x: x[12], reverse=True)
+    if not out:
+        sys.exit("No rows came back; keeping the existing data/nyc.json")
     (R / "data/nyc.json").write_text(json.dumps({"pulled": today.isoformat(), "since": since, "altMinCost": ALT_MIN_COST, "rows": out},
                                                 separators=(",", ":"), ensure_ascii=False))
     print(f"Wrote data/nyc.json: {len(out)} filings since {since}, {sum(1 for x in out if x[32])} with a contractor on a permit "
