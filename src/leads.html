@@ -13,6 +13,7 @@
 .leads-wrap .lede{color:var(--mute);max-width:64ch;margin:0 0 24px}
 .box{border-radius:var(--r-panel);background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line);box-shadow:var(--glass-hi),var(--shadow);margin-bottom:18px;overflow:clip}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line)}
+@media (max-width:640px){.tiles .tile:last-child:nth-child(odd){grid-column:1/-1}}
 .tile{background:var(--glass-solid);padding:16px 18px}
 .tile .k{font:500 var(--t-s)/1.3 var(--body);color:var(--mute)}
 .tile .n{font:600 26px/1.1 var(--display);letter-spacing:-.02em;margin-top:6px}
@@ -82,7 +83,7 @@
         <div class="tile"><div class="k">Follow-ups due</div><div class="n ${L.some(isDue)?'bad':''}">${L.filter(isDue).length}</div></div>
         <div class="tile"><div class="k">Bids sent</div><div class="n">${bids.length}</div><div class="sub">${CC.money(sum(bids,'bid'))} bid</div></div>
         <div class="tile"><div class="k">Won</div><div class="n good">${won.length}</div><div class="sub">${CC.money(sum(won,'bid'))} of work</div></div>
-        <div class="tile"><div class="k">Win rate</div><div class="n">${decided?Math.round(won.length/decided*100)+'%':'·'}</div><div class="sub">${decided?`${won.length} won of ${decided} decided`:'after your first result'}</div></div>
+        <div class="tile"><div class="k">Win rate</div><div class="n">${decided?Math.round(won.length/decided*100)+'%':'–'}</div><div class="sub">${decided?`${won.length} won of ${decided} decided`:'after your first result'}</div></div>
       </div></div>
       <div class="box">
         <div class="bar"><div class="filters" role="group" aria-label="Show">${FILTERS.map(([k,n])=>`<button type="button" data-f="${k}" aria-pressed="${filter===k}">${esc(n)}</button>`).join('')}</div>
