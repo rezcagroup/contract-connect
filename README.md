@@ -9,6 +9,7 @@ Early construction leads for New York City, Los Angeles, Chicago, Miami-Dade, Sa
 | `index.html` | Public landing page |
 | `login.html` | Sign up, log in, password reset |
 | `areas.html` | Pick areas (first step after sign-up; "My areas" afterwards) |
+| `leads.html` | My leads: every job the user tracks, with follow-ups due, bids sent, wins and win rate |
 | `nyc.html` | NYC app: Department of Buildings filings |
 | `austin.html` | Austin app: site plans and building permits |
 | `sf.html` | San Francisco app: Department of Building Inspection filings |
@@ -47,10 +48,17 @@ Sources are in `src/`; `python3 build.py` writes the pages above plus `cc.js` an
 - **Map** (`src/ccmap.js`, used by both apps): town and borough outlines, the user's areas lit up, one circle per project sized by the estimate for the user's trades (orange = call list, gray = filtered out). Zoom with the +/− buttons, Ctrl/⌘ + scroll, a double-click or two fingers; drag to move; click a town or borough to zoom to it. Outlines are in `data/shapes.json`, made by `python3 pull_shapes.py` from NYC Open Data (borough boundaries), Westchester County GIS (municipal boundaries) and Austin Open Data (council districts) DataSF (supervisor districts) the Chicago Data Portal (community areas) Nashville Open Data, LA Open Data and City of Seattle GIS (council districts). Boundaries rarely change, so run it only if they do.
 - **Trades**: each account can sell several trades. Estimates, tables and emails add up the selected trades; with one trade everything reads as before. Users pick trades at sign-up (on the areas page) and switch them with the "Selling" menu in the apps. They are saved in `profiles.trades` (add the column with `supabase/2026-11-add-trades.sql` on a database set up before this change).
 
+## Leads, bid timing and contractor profiles
+
+- **Track this lead** (on every job page, from `src/cc.js`): status (to call, called, bid sent, won, lost, passed), a follow-up date, the user's bid and notes. Rows on the lists get a tag for the status and a FOLLOW UP tag when the date comes. `leads.html` lists them all with totals (bids sent, won, win rate) and copies them as a spreadsheet. They are kept in the browser and, once `profiles.leads` exists (run `supabase/2026-12-add-leads.sql` on a database set up before this change), in the account, so they follow the user to other devices; the newer edit of a lead wins.
+- **Is it time to bid?** (on every job page): for each trade the user sells, whether it is usually being bought now, later, or probably already, from the job's stage, how long ago the permit was issued and a rule-of-thumb window per trade (`CC.TRADE_WINDOW` in `src/cc.js`, in months after the permit; renovations use 40% of it). Rows in the bidding window get a BID WINDOW tag. It is labeled as a rule of thumb on the page.
+- **Company profiles** (`#pro-NAME`, linked from Repeat players and from each job page): every company or person a city names on its permits, with their phone where published, all their jobs, where they work and the trade contractors on the jobs they build or own. **Follow** tags their jobs on the lists (saved with the leads). Los Angeles publishes no names, so it has none.
+- Each app script sets `CC.app = {byId, STAGES, trades, people, row, bind, allJobs}` (`people(j)` lists who is named on a job as `[role, name, phone]`); `cc.js` adds the tags, panels and profile pages, so the apps' own layouts don't change.
+
 ## How access works
 
 - **Supabase** handles accounts and stores the data. Tables and rules: `supabase/schema.sql`.
-- `profiles.areas` holds each user's picks (`nyc:Brooklyn`, `atx:District 9`, `wc:Yonkers`, ...) and `profiles.trades` the trades they sell. Users can change only those two columns.
+- `profiles.areas` holds each user's picks (`nyc:Brooklyn`, `atx:District 9`, `wc:Yonkers`, ...), `profiles.trades` the trades they sell and `profiles.leads` the jobs they track. Users can change only those three columns.
 - `profiles.has_access` is the paywall switch. It is `true` for everyone for now; payments will set it later. Users cannot change it.
 - `projects` and `area_info` (town contacts) can be read only by signed-in users with access, and only for their areas. Signed-out visitors can read nothing.
 - `push_supabase.py` uploads the data with the secret key. The daily job runs it after the pulls.

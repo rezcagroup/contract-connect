@@ -70,6 +70,9 @@ const jobs = SRC.rows.map(r=>{
   return j;
 });
 const byId = new Map(jobs.map(j=>[j.id,j]));
+// cc.js adds lead tracking, bid timing and company profiles (#pro-NAME) using these: every job, the stages, the trades
+// picked, who is named on a job ([role, name, phone]), and this page's own row and table code.
+CC.app = {byId, STAGES, trades: () => A.trades, people: j => [['Owner', j.ownerBiz||j.owner], ['Architect or engineer', j.appBiz], ['Contractor', j.gc&&j.gc[0]]], row: j => row(j), bind, allJobs: () => allJobs()};
 
 // New buildings have no filed cost: scale the base cost per sq ft by building type.
 function psfTier(j){return /Family/.test(j.bldg)&&j.units<=3?[.75,'1 to 3 family house']:j.stories>=7?[1.15,'7+ stories']:[1,'low or mid-rise']}

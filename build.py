@@ -6,6 +6,7 @@ Pages (written to the repo root and published by the daily GitHub job; a new pag
   index.html        public landing page
   login.html        sign up, log in, password reset
   areas.html        pick towns, boroughs and districts
+  leads.html        the user's tracked jobs: status, follow-ups, bids and wins
   westchester.html  Westchester app (County Planning Board referrals)
   nyc.html          NYC app (Department of Buildings filings)
   austin.html       Austin app (site plans and building permits)
@@ -275,7 +276,7 @@ FOOTER = FOOTER.replace("__CITY_COUNT__", CITY_COUNT)
 write("index.html", site_page(landing, SHARE))
 for page in ("privacy.html", "terms.html", "accessibility.html", "404.html"):
     write(page, site_page((SRC / page).read_text()))
-for page in ("login.html", "areas.html"):
+for page in ("login.html", "areas.html", "leads.html"):
     write(page, (SRC / page).read_text().replace("<!--CC_HEAD-->", CC_HEAD).replace("__CONTACT_LINK__", CONTACT_LINK))
 if "wc" not in HIDDEN:
   app("westchester.html", "Westchester · Contract Connect", "body.html", "script.js", "wc", [
@@ -530,7 +531,7 @@ for region, c in FL_CITIES.items():
 if "--site" in sys.argv:
     out = R / sys.argv[sys.argv.index("--site") + 1]
     out.mkdir(exist_ok=True)
-    pages = ["index.html", "login.html", "areas.html", "privacy.html", "terms.html", "accessibility.html", "404.html",
+    pages = ["index.html", "login.html", "areas.html", "leads.html", "privacy.html", "terms.html", "accessibility.html", "404.html",
              "cc.js", "cc.css", "ccmap.js"] + [p for r, p in APPS.items() if r not in HIDDEN]
     for p in pages:
         shutil.copy(R / p, out / p)

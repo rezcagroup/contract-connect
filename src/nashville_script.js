@@ -64,6 +64,9 @@ const jobs = SRC.rows.map(r=>{
   return j;
 });
 const byId = new Map(jobs.map(j=>[j.id,j]));
+// cc.js adds lead tracking, bid timing and company profiles (#pro-NAME) using these: every job, the stages, the trades
+// picked, who is named on a job ([role, name, phone]), and this page's own row and table code.
+CC.app = {byId, STAGES, trades: () => A.trades, people: j => [['Permit contact', j.contact], ...j.subs.map(s=>[s[0]+' contractor', s[1], s[2]])], row: j => row(j), bind, allJobs: () => allJobs()};
 
 function tradeValue(j,k){ return j.value*TRADES[k].s; }
 function compute(){

@@ -21,6 +21,9 @@ create table if not exists public.profiles (
 );
 -- Added after launch; safe to run on a database that already has it.
 alter table public.profiles add column if not exists trades text[] not null default '{}';
+-- The jobs a user tracks (status, follow-up date, bid, note), keyed "region:permit id". The pages keep a copy in the
+-- browser and save here once this column exists.
+alter table public.profiles add column if not exists leads jsonb not null default '{}'::jsonb;
 alter table public.profiles enable row level security;
 
 drop policy if exists "read own profile" on public.profiles;
@@ -31,10 +34,10 @@ drop policy if exists "update own profile" on public.profiles;
 create policy "update own profile" on public.profiles
   for update to authenticated using ((select auth.uid()) = id) with check ((select auth.uid()) = id);
 
--- Users may change only their areas and trades, never has_access, email or id.
+-- Users may change only their areas, trades and leads, never has_access, email or id.
 revoke all on public.profiles from anon, authenticated;
 grant select on public.profiles to authenticated;
-grant update (areas, trades) on public.profiles to authenticated;
+grant update (areas, trades, leads) on public.profiles to authenticated;
 
 -- Create the profile when someone signs up.
 create or replace function public.handle_new_user() returns trigger

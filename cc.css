@@ -353,3 +353,25 @@ html.cc-booting main>*:not(.cc-loading),html.cc-booting footer,html.cc-booting #
   .cc-bar .wrap.cc-bar-in,header.top .wrap{max-width:1356px}
   .site-bar{max-width:1356px!important}
 }
+
+/* Lead tracking and bid timing on job pages (added by cc.js under the job's header). */
+.cc-timing,.cc-lead{margin:0 0 20px}
+.cc-timing h3,.cc-lead h3{margin:0 0 8px}
+.cc-tw-list{margin:0;padding-left:18px;display:grid;gap:4px}
+.cc-tw{font-weight:600}.cc-tw-now{color:var(--good)}.cc-tw-early{color:var(--warn)}.cc-tw-late{color:var(--mute)}
+.cc-lead-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.cc-lead-ok{font-size:var(--t-s);color:var(--good)}
+.cc-lead-st{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.cc-lead-st button{font:500 var(--t-s)/1 var(--body);background:var(--well);border:1px solid var(--line);color:var(--mute);min-height:36px;padding:0 14px;border-radius:999px;cursor:pointer;transition:all .2s var(--ease)}
+.cc-lead-st button:hover{color:var(--ink);border-color:var(--line-2)}
+.cc-lead-st button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.cc-lead-st button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cc-lead-f{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px}
+.cc-lead label{display:flex;flex-direction:column;gap:4px;font-size:var(--t-s);color:var(--mute)}
+.cc-lead-n{width:100%}
+.cc-lead input,.cc-lead textarea{font:inherit;font-size:var(--t-m);color:var(--ink);background:var(--well);border:1px solid var(--line);padding:9px 12px;border-radius:var(--r-ctl);min-width:0}
+.cc-lead input[type=date]{color-scheme:dark}
+:root[data-theme="light"] .cc-lead input[type=date]{color-scheme:light}
+.cc-lead textarea{width:100%;resize:vertical;box-sizing:border-box}
+.cc-lead input:focus,.cc-lead textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px rgba(245,166,35,.16)}
+.cc-bar nav i.due{background:var(--bad);color:#fff}
