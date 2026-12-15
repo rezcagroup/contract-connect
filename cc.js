@@ -146,6 +146,237 @@ async function all(table, cols, filter){
   }
 }
 
+// Lead tracking ------------------------------------------------------------------------------------------------------
+// Each job a user works gets a status (to call, called, bid sent, won, lost, passed), a follow-up date, their bid and a
+// note. It is kept in this browser and, once the database has the profiles.leads column (supabase/schema.sql), in the
+// account too, so it follows the user to another device. Records are merged by time: the newer edit wins.
+CC.LEAD = {call:'To call', called:'Called', bid:'Bid sent', won:'Won', lost:'Lost', pass:'Passed'};
+CC.LEAD_PILL = {call:'p-wait', called:'p-rev', bid:'p-rev', won:'p-go', lost:'p-obj', pass:'p-done'};
+const LKEY = 'cc-leads';
+// Read once and kept in memory (every list row asks); another tab's change clears the copy.
+let leadCache = null;
+CC.leads = () => { if(leadCache) return leadCache;
+  try { const v = JSON.parse(localStorage.getItem(LKEY)||'{}'); return leadCache = v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch(e){ return leadCache = {}; } };
+const writeLeads = all => { leadCache = all; try { localStorage.setItem(LKEY, JSON.stringify(all)); } catch(e){} };
+addEventListener('storage', e => { if(e.key === LKEY || e.key === null) leadCache = null; });
+CC.lead = (id, region) => { const l = CC.leads()[(region||CC.here)+':'+id]; return l && (l.s || l.note || l.due || l.bid) ? l : null; };
+CC.leadSyncs = false;  // true once the account has a leads column
+const saveLeadsSoon = (now) => {
+  if(!CC.leadSyncs || !CC.user) return;
+  clearTimeout(CC._lt);
+  const go = () => { CC._lt = null; CC.saveProfile(CC.user, {leads: CC.leads()}).catch(()=>{}); };
+  now ? go() : (CC._lt = setTimeout(go, 800));
+};
+addEventListener('pagehide', () => { if(CC._lt) saveLeadsSoon(true); });
+CC.setLead = (id, fields, region) => {
+  const all = CC.leads(), k = (region||CC.here)+':'+id;
+  all[k] = Object.assign({}, all[k], fields, {at: Date.now()});
+  // Cleared records stay a while (so the clearing reaches other devices), then drop out.
+  const old = Date.now() - 90*864e5;
+  for(const [key, l] of Object.entries(all)) if(!(l.s||l.note||l.due||l.bid||l.f) && (l.at||0) < old) delete all[key];
+  writeLeads(all); saveLeadsSoon();
+  return all[k];
+};
+// Merge the account's copy with this browser's: the newer edit of each lead wins; send back what the account lacks.
+CC.syncLeads = profile => {
+  if(!profile || !('leads' in profile)) return;
+  CC.leadSyncs = true;
+  const remote = profile.leads && typeof profile.leads === 'object' ? profile.leads : {}, local = CC.leads();
+  let pull = false, push = false;
+  for(const [k, l] of Object.entries(remote)) if(!local[k] || (l.at||0) > (local[k].at||0)){ local[k] = l; pull = true; }
+  for(const [k, l] of Object.entries(local)) if(!remote[k] || (l.at||0) > (remote[k].at||0)) push = true;
+  if(pull) writeLeads(local);
+  if(push) saveLeadsSoon();
+};
+// Followed companies are kept with the leads (so they sync the same way), under "region:@NAME".
+CC.following = (name, region) => !!(name && (CC.leads()[(region||CC.here)+':@'+String(name).toUpperCase()]||{}).f);
+CC.follow = (name, on, region) => { CC.setLead('@'+String(name).toUpperCase(), {f: !!on, n: name}, region); return !!on; };
+const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset()*6e4).toISOString().slice(0,10); };
+CC.today = today;
+// Active leads (to call, called, bid sent) and those with a follow-up due today or earlier.
+CC.leadCounts = () => { const L = Object.values(CC.leads()).filter(l=>l.s);
+  return {active: L.filter(l=>['call','called','bid'].includes(l.s)).length, due: L.filter(l=>l.due && l.due <= today() && ['call','called','bid'].includes(l.s)).length}; };
+const money = v => v>=1e6 ? '$'+(v/1e6).toFixed(v>=1e7?0:1)+'M' : v>=1e3 ? '$'+Math.round(v/1e3)+'K' : '$'+Math.round(v||0);
+CC.money = money;
+
+// When a trade is usually bought ---------------------------------------------------------------------------------------
+// Rule of thumb for a new building, in months after the building permit is issued: [from, to]. Before the permit, the
+// owner is still picking the builder: the general contractor and the first trades on site bid then. Renovations move
+// faster (the windows are cut to 40%). It is a rough guide, so the page says so and shows the reasoning.
+CC.TRADE_WINDOW = {gc:[-99,0], site:[-99,1], concrete:[-99,2], frame:[0,4], plumb:[0,5], elec:[0,5], hvac:[0,5], roof:[1,7], windows:[1,7], paint:[3,12]};
+const daysSince = d => { const t = Date.parse(d); return isNaN(t) ? null : Math.max(0, (Date.now() - t) / 864e5); };
+CC.timing = j => {
+  const app = CC.app; if(!app || !j || j.stage < 0) return null;
+  const S = app.STAGES, issuedAt = S.findIndex(s => /permit (issued|approved)|^issued/i.test(s)), done = S.length - 1;
+  if(issuedAt < 0 || (j.stage >= done && done > issuedAt)) return null;
+  const pre = j.stage < issuedAt, isNew = !j.kind || j.kind.k === 'new' || j.kind.k === 'early', f = isNew ? 1 : 0.4;
+  const days = pre ? null : daysSince(j.issued || j.permitDate || j.date);
+  const m = days == null ? null : days / 30.4;
+  const trades = (app.trades() || []).filter(k => CC.TRADE_WINDOW[k]);
+  const rank = {now:0, early:1, late:2};
+  const each = trades.map(k => {
+    const [a0, b0] = CC.TRADE_WINDOW[k], a = a0 < 0 ? a0 : a0 * f, b = Math.max(b0 * f, a0 < 0 ? b0 * f : 1);
+    let st;
+    if(pre) st = a0 < 0 ? 'now' : 'early';
+    else st = m < a ? 'early' : m <= b ? 'now' : 'late';
+    const span = a0 < 0 ? (b0 <= 0 ? 'before the permit is issued' : `before the permit and up to ${Math.round(b)} month${Math.round(b)===1?'':'s'} after it`)
+                        : `about ${Math.max(0,Math.round(a))} to ${Math.max(1,Math.round(b))} months after the permit is issued`;
+    return {k, st, span};
+  }).sort((x, y) => rank[x.st] - rank[y.st]);
+  if(!each.length) return null;
+  return {best: each[0].st, each, pre, months: m, isNew};
+};
+CC.TIMING_TEXT = {now:'Bidding window: now', early:'Early: get on the bid list', late:'Probably bought already'};
+
+// Pills on list rows and the two panels on a job page. Each app sets CC.app = {byId, STAGES, trades} and this code adds
+// them wherever a row or job page appears, so no app's own layout changes.
+const rowPills = j => {
+  let h = '';
+  const l = CC.lead(j.id);
+  if(l && l.s) h += `<span class="pill ${CC.LEAD_PILL[l.s]||'p-wait'}" style="margin-left:6px">${esc(CC.LEAD[l.s].toUpperCase())}</span>`;
+  if(l && l.due && l.due <= today() && ['call','called','bid'].includes(l.s)) h += '<span class="pill p-obj" style="margin-left:6px">FOLLOW UP</span>';
+  if(CC.app.people && (CC.app.people(j)||[]).some(p => p[1] && CC.following(String(p[1]).trim()))) h += '<span class="pill p-rev" style="margin-left:6px">FOLLOWING</span>';
+  const t = CC.timing(j);
+  if(t && t.best === 'now' && !(l && ['won','lost','pass'].includes(l.s))) h += '<span class="pill p-go cc-bidnow" style="margin-left:6px" title="Your trade is usually bought at this stage">BID WINDOW</span>';
+  return h;
+};
+const timingPanel = j => {
+  const t = CC.timing(j); if(!t) return '';
+  const when = t.pre ? 'The permit isn\'t issued yet.' : `The permit was issued ${t.months < 1 ? 'less than a month' : 'about ' + Math.round(t.months) + ' month' + (Math.round(t.months)===1?'':'s')} ago.`;
+  const line = e => `<li><b>${esc(CC.TRADES[e.k])}</b>: <span class="cc-tw cc-tw-${e.st}">${CC.TIMING_TEXT[e.st]}</span>. Usually bought ${e.span}.</li>`;
+  return `<section class="panel pad cc-timing" aria-label="When your trades are usually bought"><h3>Is it time to bid?</h3>
+    <p class="note" style="margin:0 0 8px">${when}${t.isNew ? '' : ' Renovations move faster than new buildings, so the windows are shorter.'}</p>
+    <ul class="cc-tw-list">${t.each.map(line).join('')}</ul>
+    <p class="note" style="margin:8px 0 0">A rule of thumb from typical schedules, not from this job. Ask the contractor where they are in buying out the trades.</p></section>`;
+};
+const leadPanel = (j, id) => {
+  const l = CC.lead(id) || {};
+  return `<section class="panel pad cc-lead" aria-label="Track this lead">
+    <div class="cc-lead-h"><h3>Track this lead</h3><span class="cc-lead-ok" aria-live="polite"></span></div>
+    <div class="cc-lead-st" role="group" aria-label="Status">${Object.entries(CC.LEAD).map(([k,n])=>`<button type="button" data-s="${k}" aria-pressed="${l.s===k}">${n}</button>`).join('')}</div>
+    <div class="cc-lead-f">
+      <label>Follow up on<input type="date" data-f="due" value="${esc(l.due||'')}"></label>
+      <label>Your bid ($)<input type="text" inputmode="numeric" data-f="bid" placeholder="0" value="${l.bid?esc(Math.round(l.bid).toLocaleString('en-US')):''}"></label>
+    </div>
+    <label class="cc-lead-n">Notes<textarea rows="2" data-f="note" maxlength="2000" placeholder="Who you spoke to, what they said">${esc(l.note||'')}</textarea></label>
+    <p class="note" style="margin:8px 0 0">${CC.leadSyncs?'Saved to your account.':'Saved on this device.'} <a href="leads.html">All your leads →</a></p></section>`;
+};
+// Company profiles (#pro-NAME) ---------------------------------------------------------------------------------------
+// Everyone the app names on a job (CC.app.people: [role, name, phone]) gets a page: all their jobs here, where they work,
+// the trade contractors on the jobs they build or own, and a Follow button that tags their jobs on the lists.
+function proIndex(){
+  const app = CC.app; if(app._pro) return app._pro;
+  const g = new Map();
+  for(const j of app.byId.values()) for(const [role, name, phone] of (app.people ? app.people(j) : []) || []){
+    if(!name || typeof name !== 'string') continue;
+    const nm = name.trim(), k = nm.toUpperCase(); if(nm.length < 3) continue;
+    const e = g.get(k) || {name: nm, roles: new Map(), phones: new Set(), jobs: []};
+    e.roles.set(role, (e.roles.get(role)||0) + 1); if(phone) e.phones.add(phone);
+    if(e.jobs[e.jobs.length-1] !== j) e.jobs.push(j);
+    g.set(k, e);
+  }
+  return app._pro = g;
+}
+CC.proHref = name => '#pro-' + encodeURIComponent(name);
+const isSub = role => /\bcontractor$/i.test(role) && !/^(general )?contractor$/i.test(role);
+const BUILDER = /^(contractor|general contractor|owner|permit contact|applicant|builder)/i;
+const fmtD = d => { const t = new Date(String(d).slice(0,10)+'T12:00:00'); return isNaN(t) ? '' : t.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}); };
+function renderPro(v, name){
+  const e = proIndex().get(String(name).toUpperCase());
+  if(!e){ v.innerHTML = '<section><h2>Not found</h2><p><a href="#people">Back to repeat players</a></p></section>'; return; }
+  const app = CC.app, js = e.jobs.slice().sort((a,b) => String(b.date).localeCompare(String(a.date)));
+  const done = app.STAGES.length - 1, open = js.filter(j => j.stage >= 0 && j.stage < done);
+  const roles = [...e.roles.entries()].sort((a,b) => b[1]-a[1]).map(([r,n]) => r + (n>1 ? ` (${n})` : '')).join(' · ');
+  const builds = [...e.roles.keys()].some(r => BUILDER.test(r)) ? js : [];
+  const subs = new Map();
+  builds.forEach(j => (app.people(j)||[]).forEach(([r, n]) => { if(!n || !isSub(r) || n.toUpperCase() === e.name.toUpperCase()) return;
+    const t = r.replace(/ contractor$/i,''), m = subs.get(t) || new Map(); m.set(n, (m.get(n)||0) + 1); subs.set(t, m); }));
+  const where = new Map(); js.forEach(j => { const w = j.dist || j.boro || j.area; if(w) where.set(w, (where.get(w)||0) + 1); });
+  const val = js.reduce((s,j) => s + (j.noval ? 0 : (+j.value || 0)), 0), f = CC.following(e.name);
+  if(!document.querySelector('#alltable thead') && app.allJobs) try { app.allJobs(); } catch(err){}
+  const head = (document.querySelector('#alltable thead') || {outerHTML: ''}).outerHTML.replace(/ (tabindex|aria-sort|data-k)="[^"]*"/g, '').replace(/ [↑↓]/g, '');
+  const gs = 'https://www.google.com/search?q=' + encodeURIComponent(e.name + ' ' + (CC.ALL_REGIONS[CC.here]||{}).name);
+  v.innerHTML = `<section>
+    <div class="crumb"><a href="#people">Repeat players</a> / ${esc(e.name)}</div>
+    <div class="job-hero"><div><h2>${esc(e.name)}</h2><div class="sub" style="margin:-4px 0 8px">${esc(roles)}</div>
+      <div>${[...e.phones].map(p => `<a class="chip" href="tel:${esc(String(p).replace(/[^\d+]/g,''))}">${esc(p)}</a>`).join('')}<a class="chip" href="${esc(gs)}" target="_blank" rel="noopener">Look up ↗</a>
+      <button type="button" class="chip cc-follow" aria-pressed="${f}">${f ? 'Following ✓' : 'Follow'}</button></div></div>
+      <div style="text-align:right"><div class="eyebrow">Jobs here since ${fmtD(js[js.length-1].date)}</div><div class="big">${js.length}</div><div class="sub">${open.length} still open${val ? ' · ' + money(val) + ' est. value' : ''}</div></div></div>
+  </section>
+  <p class="note cc-fnote" style="margin:-6px 0 18px"></p>
+  <div class="grid2" style="margin-bottom:20px">
+    <div class="panel pad"><h3>Where they work</h3>${[...where.entries()].sort((a,b) => b[1]-a[1]).map(([d,n]) => `<span class="chip">${esc(d)} · ${n}</span>`).join('') || '<p class="note" style="margin:0">No area on their jobs.</p>'}</div>
+    <div class="panel pad"><h3>Trade contractors on their jobs</h3>${subs.size ? `<table class="mini"><tbody>${[...subs.entries()].map(([t,m]) => `<tr><td>${esc(t)}</td><td>${[...m.entries()].sort((a,b) => b[1]-a[1]).slice(0,4).map(([n,c]) => `<a href="${CC.proHref(n)}">${esc(n)}</a>${c>1 ? ` <span class="sub">×${c}</span>` : ''}`).join(', ')}</td></tr>`).join('')}</tbody></table><p class="note">The subs already working for them: the ones to beat, or to supply.</p>`
+      : `<p class="note" style="margin:0">${builds.length ? 'No trade permits on their jobs in this data.' : 'They are not the builder or owner on these jobs.'}</p>`}</div>
+  </div>
+  <div class="panel"><div class="maphead"><h3 style="margin:0">Their jobs${js.length > 100 ? ' (latest 100)' : ''}</h3></div><div class="tablewrap"><table id="cc-protbl">${head}<tbody>${js.slice(0,100).map(j => app.row(j)).join('')}</tbody></table></div></div>`;
+  app.bind('#cc-protbl');
+  const btn = v.querySelector('.cc-follow'), note = v.querySelector('.cc-fnote');
+  const say = on => { btn.setAttribute('aria-pressed', on); btn.textContent = on ? 'Following ✓' : 'Follow';
+    note.textContent = on ? 'Their jobs get a FOLLOWING tag on your lists.' : 'Follow to tag their jobs on your lists.'; };
+  say(f); btn.onclick = () => { say(CC.follow(e.name, !CC.following(e.name))); };
+}
+function proRoute(){
+  const m = /^#pro-(.+)$/.exec(location.hash || ''), box = document.getElementById('v-ccpro');
+  if(!m){ if(box) box.classList.add('hide'); return; }
+  if(!CC.app) return;
+  let name = m[1]; try { name = decodeURIComponent(name); } catch(e){}
+  document.querySelectorAll('.view').forEach(e => e.classList.add('hide'));
+  let v = box;
+  if(!v){ v = document.createElement('div'); v.id = 'v-ccpro'; v.className = 'view'; const after = document.getElementById('v-job'); after ? after.after(v) : document.querySelector('main').append(v); }
+  v.classList.remove('hide');
+  document.querySelectorAll('#tabs a').forEach(a => { const on = a.dataset.v === 'people'; a.classList.toggle('on', on); on ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'); });
+  renderPro(v, name);
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', () => setTimeout(proRoute, 0));
+// On a job page: the people on it who have other jobs here.
+const othersLine = j => {
+  if(!CC.app.people) return '';
+  const idx = proIndex(), seen = new Set();
+  const o = (CC.app.people(j)||[]).map(([, n]) => n && idx.get(String(n).trim().toUpperCase())).filter(e => e && e.jobs.length > 1 && !seen.has(e) && seen.add(e));
+  return o.length ? `<p class="note cc-others" style="margin:-8px 0 20px">Also on other jobs here: ${o.map(e => `<a href="${CC.proHref(e.name)}">${esc(e.name)} (${e.jobs.length-1} more)</a>`).join(' · ')}</p>` : '';
+};
+function mountJob(v){
+  let id = (location.hash||'').replace(/^#job-/, '');
+  try { id = decodeURIComponent(id); } catch(e){}
+  const j = CC.app.byId.get(id), hero = v.querySelector('.job-hero');
+  if(!j || !hero) return;
+  const sec = hero.closest('section') || hero;
+  sec.insertAdjacentHTML('afterend', timingPanel(j) + leadPanel(j, id) + othersLine(j));
+  const box = v.querySelector('.cc-lead'), ok = box.querySelector('.cc-lead-ok');
+  const keep = { t: j.title || j.addr || '', a: j.addr || '', v: Math.round(j.value || j.cost || 0) || 0, d: j.date || '', p: location.pathname.split('/').pop() };
+  const save = f => { CC.setLead(id, Object.assign({}, keep, f)); ok.textContent = 'Saved'; clearTimeout(box._t); box._t = setTimeout(()=>ok.textContent='', 1500); };
+  box.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    box.querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', on); save({s: on ? b.dataset.s : ''});
+  });
+  box.querySelector('[data-f=due]').onchange = e => save({due: e.target.value});
+  box.querySelector('[data-f=bid]').onchange = e => { const n = Math.round(parseFloat(String(e.target.value).replace(/[^\d.]/g,''))||0); e.target.value = n ? n.toLocaleString('en-US') : ''; save({bid: n}); };
+  box.querySelector('[data-f=note]').oninput = e => { clearTimeout(box._n); box._n = setTimeout(()=>save({note: e.target.value.slice(0,2000)}), 500); };
+}
+function decorate(){
+  if(!CC.app) return;
+  document.querySelectorAll('tr.row[data-id]:not([data-cc])').forEach(tr => {
+    tr.dataset.cc = '1';
+    const j = CC.app.byId.get(tr.dataset.id), box = tr.querySelector('.addr');
+    if(j && box){ const h = rowPills(j); if(h) box.insertAdjacentHTML('beforeend', h); }
+  });
+  const v = document.getElementById('v-job');
+  if(v && v.querySelector('.job-hero') && !v.querySelector('.cc-lead')) mountJob(v);
+  if(CC.app.people) document.querySelectorAll('#ownertable td.addr:not([data-cc]), #protable td.addr:not([data-cc]), #gctable td.addr:not([data-cc])').forEach(td => {
+    td.dataset.cc = '1';
+    const t = td.firstChild; if(!t || t.nodeType !== 3) return;
+    const e = proIndex().get(t.textContent.trim().toUpperCase()); if(!e) return;
+    const a = document.createElement('a'); a.href = CC.proHref(e.name); a.textContent = t.textContent; td.replaceChild(a, t);
+  });
+  if(!CC._proInit){ CC._proInit = true; if(/^#pro-/.test(location.hash)) setTimeout(proRoute, 0); }
+}
+CC.decorate = decorate;
+new MutationObserver(() => { cancelAnimationFrame(CC._raf); CC._raf = requestAnimationFrame(decorate); })
+  .observe(document.documentElement, {childList: true, subtree: true});
+
 CC.signOut = async () => { await CC.sb.auth.signOut(); location.href = 'index.html'; };
 
 // More than 4 cities don't fit in the bar: one "Cities" menu instead, showing the city you're in and listing the rest.
@@ -165,9 +396,11 @@ CC.accountBar = (current, profile) => {
   bar.setAttribute('aria-label', 'Site and account');
   const n = r => profile.areas.filter(a=>a.startsWith(r+':')).length;
   const shown = Object.entries(CC.REGIONS).filter(([k])=>n(k)>0||k===current);
+  const lc = CC.leadCounts();
   bar.innerHTML = `<div class="wrap cc-bar-in">
     <a class="cc-mark" href="${CC.home(profile)}"><img class="cc-ic" src="assets/icon.png" alt="" width="512" height="512"><span class="c1">Contract</span> <span class="c2">Connect</span></a>
     <nav aria-label="Your cities and account">${shown.length>4 ? cityMenu(shown, current, n) : shown.map(([k,r])=>`<a href="${r.page}" class="${k===current?'on':''}"><span class="lg">${r.name}</span><span class="sm">${r.short}</span><i>${n(k)}</i></a>`).join('')}
+      <a href="leads.html" class="${current==='leads'?'on':''}"${current==='leads'?' aria-current="page"':''}><span class="lg">My leads</span><span class="sm">Leads</span>${lc.due?`<i class="due" title="Follow-ups due">${lc.due}</i>`:lc.active?`<i>${lc.active}</i>`:''}</a>
       <a href="areas.html" class="${current==='areas'?'on':''}"><span class="lg">Trades &amp; areas</span><span class="sm">Areas</span></a>
       <button type="button" id="cc-out">Log out</button>${CC.THEME_BTN}</nav></div>`;
   const skip = document.querySelector('.cc-skip');
@@ -240,7 +473,7 @@ CC.boot = async (region, start) => {
   let user, profile;
   try { user = await CC.requireUser(); profile = await CC.profile(); }
   catch(e){ if(e.message!=='not configured' && e.message!=='signed out') message('Something went wrong', `<p>${esc(e.message)}</p>`); return; }
-  CC.user = user;
+  CC.user = user; CC.here = region; CC.syncLeads(profile);
   if(!CC.setUp(profile)) return location.replace('areas.html');
   CC.accountBar(region, profile);
   const R = CC.ALL_REGIONS[region];
