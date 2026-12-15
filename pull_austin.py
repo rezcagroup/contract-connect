@@ -119,6 +119,33 @@ def addr_sp(r):
     return title(" ".join(clean(r.get(k)) for k in ("street_number", "street_prefix", "street_name", "street_type")))
 
 
+def bp_sqft(b):
+    return num(b.get("total_new_add_sqft")) or num(b.get("remodel_repair_sqft"))
+
+
+def group_cost(g):
+    """A project's stated cost from its building permits. Valuations under $1,000 are placeholders ("1", "2"). The city
+    often puts one figure on every permit of a project: either the whole project's cost repeated on each phase (two
+    phases of 26,839 and 7,451 sq ft, both $23,899,293) or a round placeholder ($1,000,000 on each of 8 permits for a
+    640,000 sq ft apartment complex). A value repeated on permits of different sizes is counted once, and if it is then
+    under $75 a sq ft of the project's floor area it is no real cost: 0 here, so the page estimates from floor area.
+    Identical values on identical sizes (a row of matching townhouses) still add up."""
+    by_value = {}
+    for b in g:
+        v = num(b.get("total_job_valuation"))
+        if v >= 1000:
+            by_value.setdefault(v, []).append(bp_sqft(b))
+    total, repeated = 0.0, False
+    for v, sizes in by_value.items():
+        if len(sizes) > 1 and len(set(sizes)) > 1:
+            total += v
+            repeated = True
+        else:
+            total += v * len(sizes)
+    area = sum(bp_sqft(b) for b in g)
+    return 0 if repeated and area and total < 75 * area else round(total)
+
+
 def main():
     today = datetime.date.today()
     since = (today - datetime.timedelta(days=DAYS)).isoformat()
@@ -208,8 +235,7 @@ def main():
             "work": clean(first.get("work_class")),
             "desc": " / ".join(dict.fromkeys(clean(b.get("description")) for b in g if clean(b.get("description"))))[:1200],
             "status": "Final" if statuses == {"Final"} else "Active" if "Active" in statuses else sorted(statuses)[0] if statuses else "",
-            # Valuations under $1,000 are placeholders ("1", "2"), not a cost.
-            "cost": round(sum(num(b.get("total_job_valuation")) for b in g if num(b.get("total_job_valuation")) >= 1000)),
+            "cost": group_cost(g),
             "sqft": round(sum(num(b.get("total_new_add_sqft")) or num(b.get("remodel_repair_sqft")) for b in g)),
             # Housing units only mean homes on residential building classes ("Five or More Family Bldgs", "Two Family"...).
             "units": int(sum(num(b.get("housing_units")) for b in g if re.search(r"Family|Dwelling|Apartment|Townho", clean(b.get("permit_class")), re.I))),

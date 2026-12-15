@@ -14,6 +14,11 @@ on:
     - cron: "43 11 * * *"   # about 6-7am
     - cron: "43 14 * * *"   # about 9-10am
   workflow_dispatch:
+    inputs:
+      allow_shrink:
+        description: "Upload even if a city's new pull is much smaller than what is live (use after a real drop)"
+        type: boolean
+        default: false
   push:
     branches: [main]
 
@@ -171,6 +176,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          ALLOW_SHRINK: ${{ inputs.allow_shrink && '1' || '' }}
         run: python3 push_supabase.py
       - name: Build pages
         # build.py copies the pages to publish into _site, leaving out any region in "hidden_regions".
