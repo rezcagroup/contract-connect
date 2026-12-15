@@ -10,12 +10,15 @@ Source (Socrata API on data.cityoforlando.net, no key needed; set ORLANDO_APP_TO
 
   US Census Geocoder  (geocoding.geo.census.gov, public batch service) places each address on the map: the
              portal's records carry no coordinates.
+  Orange County address lookups  (ocgis4.ocfl.net, public, no key) place the addresses the Census geocoder misses,
+             mostly new streets around Lake Nona and the airport; a point is kept only if it is in the permit's district.
 
 Kept: building permit applications processed in the window with $500,000+ estimated cost. Rows use the shared
 Florida format read by src/fl_script.js.
 """
 import datetime, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
+from pull_seattle import district_of
 
 R = Path(__file__).parent
 HOST = "https://data.cityoforlando.net/resource/"
@@ -103,6 +106,24 @@ def geocode(addrs):
     return out
 
 
+COUNTY_LOOKUP = "https://ocgis4.ocfl.net/arcgis/rest/services/{}/GeocodeServer/findAddressCandidates?"
+
+
+def county_geocode(addr):
+    """(lat, lng) from Orange County's own address lookups, which know new streets (Lake Nona, the airport area) that the
+    Census geocoder doesn't yet: the county's site-address locator first, then its combined one. None below a 90 score."""
+    for svc in ("PUBLIC_SITUS_ADDRESS_LOC", "PublicCompositeLoc_AGO"):
+        url = COUNTY_LOOKUP.format(svc) + urllib.parse.urlencode({"SingleLine": addr, "outSR": 4326, "maxLocations": 1, "f": "json"})
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "contract-connect-pull"}), timeout=30) as r:
+                c = json.load(r).get("candidates", [])
+        except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError):
+            continue
+        if c and c[0].get("score", 0) >= 90:
+            return round(c[0]["location"]["y"], 5), round(c[0]["location"]["x"], 5)
+    return None
+
+
 def kind_of(work, res):
     w = work.lower()
     if w == "new":
@@ -135,6 +156,20 @@ def main():
                 subs.setdefault(clean(t["parcel_number"]), []).append([TRADES[t["application_type"]], co, clean(t.get("contractor_phone_number")), day(t.get("processed_date"))])
 
     spots = geocode({str(i): clean(r.get("permit_address")).split(",")[0] for i, r in enumerate(rows) if clean(r.get("permit_address"))})
+    # The Census geocoder misses new streets; Orange County's lookup places most of the rest. A point is kept only if it
+    # falls in the commissioner district the city gives the permit, so a wrong match can't put a job in the wrong place.
+    shapes = json.loads((R / "data" / "shapes.json").read_text()).get("orl", {})
+    county, tried = {}, 0
+    for i, r in enumerate(rows):
+        a, d = clean(r.get("permit_address")).split(",")[0], clean(r.get("commissioner_district"))
+        if str(i) in spots or not a or not d.isdigit():
+            continue
+        if a not in county:
+            county[a] = county_geocode(a); tried += 1
+        pt = county[a]
+        if pt and (not shapes or district_of(pt[1], pt[0], shapes) == f"District {int(d)}"):
+            spots[str(i)] = pt
+    print(f"Orange County address lookup: {sum(1 for v in county.values() if v)} of {tried} addresses the Census geocoder missed")
     out = []
     for i, r in enumerate(rows):
         status = clean(r.get("application_status"))
