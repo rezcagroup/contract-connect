@@ -84,12 +84,40 @@ def westchester():
     return projects, counts
 
 
+def kept_live(region, src, file, label):
+    """True when data/<file> is older than what Supabase already holds for the region: this run's pull failed, so the
+    file is the copy committed to the repo, possibly weeks old. Uploading it would replace fresher data, so the
+    region is left as it is (its page warns if the data gets more than 3 days old)."""
+    live = json.loads(api("GET", f"meta?select=payload&key=eq.{region}") or b"[]")
+    live_pulled = (live[0]["payload"] or {}).get("pulled", "") if live else ""
+    if live_pulled and src.get("pulled", "") < live_pulled:
+        print(f"{label}: data/{file} is from {src.get('pulled') or 'an unknown date'}, older than the {live_pulled} data "
+              f"already uploaded (its pull failed this run?): kept the uploaded data")
+        return True
+    return False
+
+
+def live_counts(region):
+    """{area name: projects} from what Supabase holds for the region, for the area list when the region is kept as it is."""
+    counts, offset = {}, 0
+    while True:
+        page = json.loads(api("GET", f"projects?select=area&region=eq.{region}&order=id&limit=1000&offset={offset}") or b"[]")
+        for r in page:
+            name = r["area"].split(":", 1)[1]
+            counts[name] = counts.get(name, 0) + 1
+        if len(page) < 1000:
+            return counts
+        offset += 1000
+
+
 def nyc():
     src = load("nyc.json", {})
     rows = src.get("rows", [])
     if not rows:
         print("NYC: no rows in data/nyc.json, skipped")
         return {}
+    if kept_live("nyc", src, "nyc.json", "NYC"):
+        return live_counts("nyc")
     projects = [{"region": "nyc", "id": r[0], "area": "nyc:" + r[4], "payload": r, "run": RUN} for r in rows]
     upsert("projects", projects, "region,id")
     api("DELETE", f"projects?region=eq.nyc&run=neq.{RUN}")
@@ -109,6 +137,8 @@ def districts(region, file, label, key="dist"):
     if not rows:
         print(f"{label}: no rows in data/{file}, skipped")
         return {}
+    if kept_live(region, src, file, label):
+        return live_counts(region)
     seen, projects = set(), []
     for r in rows:  # one row per permit: Supabase refuses a batch that names the same (region, id) twice
         if r["id"] not in seen:

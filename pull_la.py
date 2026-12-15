@@ -114,10 +114,16 @@ def main():
             "review": clean(r.get("business_unit")), "fire": bool(FIRE.search(desc)),
             "ev": clean(r.get("ev")) == "Y", "solar": clean(r.get("solar")) == "Y",
         })
+    # A plan-check-only record ("plan check fees collected under this permit. do not issue. pc only") shadows the
+    # project's real permit; where that permit is on the list too, the fee record would show the job twice.
+    pc_only = re.compile(r"do not issue|pc only|plan check (?:fees )?only|plan check fees collected", re.I)
+    real = {x["addr"].upper() for x in out if not pc_only.search(x["desc"])}
+    shadow = [x for x in out if pc_only.search(x["desc"]) and x["addr"].upper() in real]
+    out = [x for x in out if x not in shadow]
     out.sort(key=lambda x: x["date"], reverse=True)
     (R / "data/la.json").write_text(json.dumps({"pulled": today.isoformat(), "since": since, "minCost": MIN_COST, "rows": out},
                                                separators=(",", ":"), ensure_ascii=False))
-    print(f"Wrote data/la.json: {len(out)} permits submitted since {since}, {sum(1 for x in out if not x['issued'])} not yet issued, "
+    print(f"Wrote data/la.json: {len(out)} permits submitted since {since} ({len(shadow)} plan-check-only records of a listed project left out), {sum(1 for x in out if not x['issued'])} not yet issued, "
           f"{sum(1 for x in out if x['fire'])} wildfire rebuilds, {sum(1 for x in out if x['sqft'])} with floor area")
 
 
