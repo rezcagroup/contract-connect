@@ -32,11 +32,13 @@ Early construction leads for New York City, Los Angeles, Chicago, Miami-Dade, Sa
 | `louisville.html` | Louisville app: active construction permits |
 | `columbus.html` | Columbus, Ohio app: building permits |
 | `minneapolis.html` | Minneapolis app: building permits |
-| `westchester.html` | Westchester app: County Planning Board referrals (hidden for now) |
+| `westchester.html` | Westchester app: County Planning Board referrals (hidden for now, so not built or committed) |
+| `privacy.html`, `terms.html`, `accessibility.html` | Privacy policy, terms of use and accessibility statement |
+| `404.html` | Not-found page |
 
 ## Hiding a region
 
-`"hidden_regions"` in `site_config.json` lists regions to hide: `wc` (Westchester), `nyc`, `atx` (Austin), `sf` (San Francisco), `chi` (Chicago), `nash` (Nashville), `la` (Los Angeles), `sea` (Seattle), `mia` (Miami-Dade), `orl` (Orlando), `ral` (Raleigh), `sa` (San Antonio), `lv` (Las Vegas), `bos` (Boston), `mesa` (Mesa), `nola` (New Orleans), `pgh` (Pittsburgh), `cin` (Cincinnati), `btr` (Baton Rouge), `den` (Denver), `ftw` (Fort Worth), `lou` (Louisville), `cbus` (Columbus), `mpls` (Minneapolis). Westchester is hidden for now. A hidden region's page is not built or published, it drops out of the menus, the area picker, the landing page and sign-in routing, and the daily job skips its pull and upload. Its code and data stay in the repo, its rows already in Supabase are left alone, and users keep the areas they picked there (saving the area picker doesn't drop them). To bring it back, take it out of the list and push to `main`.
+`"hidden_regions"` in `site_config.json` lists regions to hide: `wc` (Westchester), `nyc`, `atx` (Austin), `sf` (San Francisco), `chi` (Chicago), `nash` (Nashville), `la` (Los Angeles), `sea` (Seattle), `mia` (Miami-Dade), `orl` (Orlando), `ral` (Raleigh), `sa` (San Antonio), `lv` (Las Vegas), `bos` (Boston), `mesa` (Mesa), `nola` (New Orleans), `pgh` (Pittsburgh), `cin` (Cincinnati), `btr` (Baton Rouge), `den` (Denver), `ftw` (Fort Worth), `lou` (Louisville), `cbus` (Columbus), `mpls` (Minneapolis). Westchester is hidden for now. A hidden region's page is not built or published, it drops out of the menus, the area picker, the landing page and sign-in routing, and the daily job leaves its rows out of the upload (Westchester's pull is also skipped; other hidden cities are still pulled, so their copies in the repo stay fresh). Its code and data stay in the repo, its rows already in Supabase are left alone, and users keep the areas they picked there (saving the area picker doesn't drop them). To bring it back, take it out of the list and push to `main`.
 
 Sources are in `src/`; `python3 build.py` writes the pages above plus `cc.js` and `cc.css`. **The built pages contain no project data.** After sign-in, the app pages load data from Supabase, and the database returns only rows in the areas the user picked.
 
@@ -64,11 +66,21 @@ Sources are in `src/`; `python3 build.py` writes the pages above plus `cc.js` an
 
 To look up a user or switch off someone's access: Supabase **Table Editor -> profiles**.
 
+### Deleting an account (privacy requests)
+
+The privacy policy promises to delete an account within 30 days of a request emailed from the account's address, with "Delete my account" in the subject.
+
+1. Check the request came from the email address on the account (Supabase **Authentication -> Users**, search by email).
+2. In **Authentication -> Users**, open the user and choose **Delete user**. The `profiles` row (areas, trades, access flag) is removed with it: `profiles.id` references `auth.users` with `on delete cascade` (`supabase/schema.sql`). No other table holds per-user data.
+3. Reply to confirm the deletion, and keep a note of the date of the request and of the deletion.
+
+For a request to see or correct data, the account's email, areas, trades and access flag are all in **Table Editor -> profiles**.
+
 ---
 
-# Data sources and the two apps
+# Data sources and the apps
 
-Fourteen pages, same idea: find private construction jobs at the earliest public moment, size each trade's slice, and show who to contact.
+Twenty-four city apps, same idea: find private construction jobs at the earliest public moment, size each trade's slice, and show who to contact.
 
 - `westchester.html`: Westchester County, from County Planning Board referrals (described below; hidden for now).
 - `nyc.html`: New York City's five boroughs, from Department of Buildings filings (see "NYC").
@@ -110,13 +122,13 @@ The Westchester app is `westchester.html` (built from `src/body.html` and `src/s
 ## Layout
 
 ```
-westchester.html  built Westchester app (data loads from Supabase after sign-in)
+westchester.html  built Westchester app (data loads from Supabase after sign-in; not built while Westchester is hidden)
 build.py          rebuilds all pages from src/ (no data goes into them)
 src/
   head.html       <head> and font links
   css.txt         styles
   body.html       page markup
-  script.js       app logic (placeholders __DATA__, __EV__, __ATT__, __TEAM__, __CONTACTS__)
+  script.js       app logic (placeholders __DATA__, __EV__, __ATT__, __TEAM__, __CONTACTS__, __PERMITS__)
 data/
   data.json       referral rows (see field order below)
   ev.json         zoning district and county review comments, keyed by county file id
@@ -149,7 +161,7 @@ There is no automated lookup: citysquared.com blocks automated browsers, so perm
 
 ## Automatic refresh
 
-`.github/workflows/refresh.yml` runs every morning at 10:17 UTC (about 5 to 6 am New York), on every push to `main`, and on demand from the Actions tab. It pulls fresh NYC filings (`pull_nyc.py`), Austin site plans and permits (`pull_austin.py`), San Francisco filings (`pull_sf.py`), Chicago permits (`pull_chicago.py`), Nashville permits (`pull_nashville.py`), Los Angeles submissions (`pull_la.py`), Seattle permits (`pull_seattle.py`), Miami-Dade permits (`pull_miami.py`), Orlando applications (`pull_orlando.py`), Raleigh permits (`pull_raleigh.py`), San Antonio (`pull_sanantonio.py`), Las Vegas (`pull_lasvegas.py`), Boston (`pull_boston.py`), Mesa and New Orleans permits (`pull_mesa.py`, `pull_neworleans.py`), Pittsburgh, Cincinnati and Baton Rouge permits (`pull_pittsburgh.py`, `pull_cincinnati.py`, `pull_batonrouge.py`), Denver permits (`pull_denver.py`), Fort Worth and Louisville permits (`pull_fortworth.py`, `pull_louisville.py`), Columbus and Minneapolis permits (`pull_columbus.py`, `pull_minneapolis.py`) and, unless Westchester is hidden, Westchester referrals (`pull_westchester.py`), uploads them to Supabase, rebuilds the pages and publishes them to GitHub Pages at https://rezcagroup.github.io/contract-connect/. Nothing is committed back; the fresh data goes only to the published site. If the county service is down, the Westchester page is published from the data already in the repo. Publishing to GitHub Pages sometimes fails on GitHub's side ("No artifacts named github-pages were found"); the workflow then tries again after 1 minute and after 3 more, and only a failed third try fails the run. If a run still fails, start a new run from the Actions tab rather than re-running the failed one: a re-run finds two copies of the site files and fails. Running the pull scripts by hand and committing is only needed to update the copies in the repo.
+`.github/workflows/refresh.yml` runs three times a day, at 08:43, 11:43 and 14:43 UTC (about 3-4, 6-7 and 9-10 am New York; GitHub often starts scheduled runs late, so a later run just republishes with the latest data), on every push to `main`, and on demand from the Actions tab. It pulls fresh NYC filings (`pull_nyc.py`), Austin site plans and permits (`pull_austin.py`), San Francisco filings (`pull_sf.py`), Chicago permits (`pull_chicago.py`), Nashville permits (`pull_nashville.py`), Los Angeles submissions (`pull_la.py`), Seattle permits (`pull_seattle.py`), Miami-Dade permits (`pull_miami.py`), Orlando applications (`pull_orlando.py`), Raleigh permits (`pull_raleigh.py`), San Antonio (`pull_sanantonio.py`), Las Vegas (`pull_lasvegas.py`), Boston (`pull_boston.py`), Mesa and New Orleans permits (`pull_mesa.py`, `pull_neworleans.py`), Pittsburgh, Cincinnati and Baton Rouge permits (`pull_pittsburgh.py`, `pull_cincinnati.py`, `pull_batonrouge.py`), Denver permits (`pull_denver.py`), Fort Worth and Louisville permits (`pull_fortworth.py`, `pull_louisville.py`), Columbus and Minneapolis permits (`pull_columbus.py`, `pull_minneapolis.py`) and, unless Westchester is hidden, Westchester referrals (`pull_westchester.py`), uploads them to Supabase, rebuilds the pages and publishes them to GitHub Pages at https://rezcagroup.github.io/contract-connect/. Nothing is committed back; the fresh data goes only to the published site. If the county service is down, the Westchester page is published from the data already in the repo. Publishing to GitHub Pages sometimes fails on GitHub's side ("No artifacts named github-pages were found"); the workflow then tries again after 1 minute and after 3 more, and only a failed third try fails the run. If a run still fails, start a new run from the Actions tab rather than re-running the failed one: a re-run finds two copies of the site files and fails. Running the pull scripts by hand and committing is only needed to update the copies in the repo.
 
 ## Estimates
 

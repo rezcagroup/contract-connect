@@ -43,7 +43,7 @@ const A = {trades:['concrete'], days:30, area:'', stage:'open', res:'all'};
 try{const s=JSON.parse(localStorage.getItem(CFG.key+'-assume')||'null'); if(s){ if(Array.isArray(s.trades)){const t=s.trades.filter(k=>TRADES[k]);if(t.length)A.trades=t} if(WINDOWS.includes(s.days))A.days=s.days; if(AREAS.includes(s.area))A.area=s.area; if(['open','pre','permit'].includes(s.stage))A.stage=s.stage; if(['all','com','res'].includes(s.res))A.res=s.res;}}catch(e){}
 if(D.trades&&D.trades.length){const t=D.trades.filter(k=>TRADES[k]);if(t.length)A.trades=t;}  // the account's trades win over this browser's
 let PREV='';
-try{const today=NOW.toISOString().slice(0,10), v=JSON.parse(localStorage.getItem(CFG.key+'-visit')||'null')||{}; PREV=v.last===today?(v.prev||''):(v.last||''); localStorage.setItem(CFG.key+'-visit',JSON.stringify({last:today,prev:PREV}));}catch(e){}
+try{const today=new Date(TODAY).toISOString().slice(0,10), v=JSON.parse(localStorage.getItem(CFG.key+'-visit')||'null')||{}; PREV=v.last===today?(v.prev||''):(v.last||''); localStorage.setItem(CFG.key+'-visit',JSON.stringify({last:today,prev:PREV}));}catch(e){}
 const fmt$ = v => v>=1e9? '$'+(v/1e9).toFixed(2)+'B' : v>=1e6? '$'+(v/1e6).toFixed(1)+'M' : v>=1e3? '$'+Math.round(v/1e3)+'K' : '$'+Math.round(v);
 const fmtN = v => Math.round(v).toLocaleString('en-US');
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -73,9 +73,9 @@ function compute(){
     j.value = j.cost;
     j.tv = isGC() ? tradeValue(j,'gc') : A.trades.reduce((a,k)=>a+tradeValue(j,k),0);
     j.c1 = !j.pub && j.stage>=0;
-    j.c2 = j.c1 && (j.cost>=SRC.minCost || j.units>=5);
+    j.c2 = j.c1 && (j.cost>=SRC.minCost || (j.units>=5 && j.cost>0));  // no cost means no estimate to show
     j.c3 = j.c2 && j.cost<=50e6;
-    j.inWin = j.age<=A.days;
+    j.inWin = j.age<A.days;  // "last 7 days" is today and the 6 before it
     j.c4 = j.c3 && j.inWin && j.stage<DONE && (!A.area||j.dist===A.area) && (A.stage==='open' || (A.stage==='pre'?j.stage<CFG.issuedAt:j.stage>=CFG.issuedAt)) && (A.res==='all' || (A.res==='res')===j.res);
     j.score = j.c4 ? Math.round(Math.max(0,35-j.age/A.days*35) + Math.min(35,Math.max(0,(Math.log10(Math.max(j.value,1e5))-5.5)*14)) + j.kind.w + (j.units>1?5:0)) : 0;
   });
@@ -91,7 +91,7 @@ function linksOf(j){
     {t:CFG.agency+' permit search',s:`Look up permit ${j.id} for its status, plans review and inspections`,u:CFG.permitSearch},
     {t:'Look up the project',s:'Search the address for the developer, architect or news',u:gsearch('"'+j.addr+'" '+CFG.city+(j.kind.k==='new'?' development':''))}]).map((l,i)=>Object.assign(l,{hot:i===0}));
 }
-const cell = v => '"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+const cell = v => '"'+(typeof v==='string'&&/^[=+\-@\t\r]/.test(v)?"'"+v:String(v==null?'':v)).replace(/"/g,'""')+'"';  // a leading = + - @ would run as a spreadsheet formula
 const C = (c,i) => c?c[i]:'';
 function sheetRow(j){return [j.date,j.stage<0?j.status:STAGES[j.stage],j.id,j.title,j.addr,j.dist,j.city,j.kind.t,j.use,j.sqft||'',j.units||'',j.stories||'',Math.round(j.value),C(j.owner,1),C(j.owner,3).replace(/^Mailing address: /,''),C(j.arch,1),C(j.gc,1),C(j.gc,2),C(j.gc,3),j.subs.map(s=>s[0]+': '+s[1]+(s[2]?' '+s[2]:'')).join('; '),j.desc].map(cell).join(',')}
 function sheet(list){return ['Date,Stage,Permit,Project,Address,District,Area,Type,Use,Sq ft,Units,Floors,Est. value,Owner,Owner mailing address,Architect,Contractor,Contractor phone,Contractor details,Trade contractors,Description'].concat(list.map(sheetRow)).join('\n')}
@@ -261,9 +261,10 @@ function allJobs(){
   list.sort((x,y)=>{const a=val(x),bb=val(y);return (a>bb?1:a<bb?-1:0)*sortDir});
   $('#f-count').textContent=fmtN(list.length)+' permits';
   const cols=[['age','Date'],['name','Project'],['kind','Type and stage'],['sqft','Sq ft','num'],['units','Units','num'],['tv','Est. '+tcol(),'num'],['score','Score','num']];
-  $('#alltable').innerHTML='<thead><tr>'+cols.map(k=>`<th class="${k[2]||''}" data-k="${k[0]}">${esc(k[1])}${sortK===k[0]?(sortDir>0?' ↑':' ↓'):''}</th>`).join('')+'</tr></thead><tbody>'+list.slice(0,allShown).map(j=>row(j)).join('')+'</tbody>';
+  $('#alltable').innerHTML='<thead><tr>'+cols.map(k=>`<th class="${k[2]||''}" data-k="${k[0]}" tabindex="0" aria-sort="${sortK===k[0]?(sortDir>0?'ascending':'descending'):'none'}">${esc(k[1])}${sortK===k[0]?(sortDir>0?' ↑':' ↓'):''}</th>`).join('')+'</tr></thead><tbody>'+list.slice(0,allShown).map(j=>row(j)).join('')+'</tbody>';
   $('#allmore').innerHTML=more('allmorebtn',allShown,list.length);
   if($('#allmorebtn')) $('#allmorebtn').onclick=()=>{allShown+=PAGE;allJobs()};
+  document.querySelectorAll('#alltable th').forEach(th=>th.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();th.click()}});
   document.querySelectorAll('#alltable th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=(k==='name'||k==='age'||k==='kind')?1:-1}allJobs()});
   bind('#alltable');
 }
@@ -278,6 +279,7 @@ function people(){
 }
 function shareTable(){
   $('#sharetable').innerHTML='<thead><tr><th>Trade</th><th class="num">Share of cost</th><th>What it covers</th></tr></thead><tbody>'+Object.values(TRADES).map(t=>`<tr><td>${t.n}</td><td class="num">${Math.round(t.s*100)}%</td><td>${esc(t.need)}</td></tr>`).join('')+'</tbody>';
+  $('#how-min').textContent=fmt$(SRC.minCost);
   $('#how-pull').textContent=`This page holds ${fmtN(jobs.length)} permits ${CFG.early?'filed':'issued'} ${fdate(SINCE)} to ${fdate(PULLED)} with an estimated value of ${fmt$(SRC.minCost)} or more: ${fmtN(jobs.filter(hasPhone).length)} of them with a contractor phone number.`;
 }
 function jobView(id){
@@ -334,7 +336,7 @@ function jobView(id){
   <section>
     <div class="panel pad">
       <h3>Open the records</h3>
-      <div class="cards">${linksOf(j).map(l=>`<a class="card" href="${esc(l.u)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;${l.hot?'border-color:var(--accent)':''}"><b>${esc(l.t)} ↗</b><span>${esc(l.s)}</span></a>`).join('')}</div>
+      <div class="cards">${linksOf(j).filter(l=>/^https:\/\//i.test(l.u)).map(l=>`<a class="card" href="${esc(l.u)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;${l.hot?'border-color:var(--accent)':''}"><b>${esc(l.t)} ↗</b><span>${esc(l.s)}</span></a>`).join('')}</div>
     </div>
   </section>
   <section style="padding-top:0">
@@ -371,8 +373,8 @@ function route(){
   const v=h.startsWith('job-')?'job':(['home','call-list','jobs','people','how'].includes(h)?h:'home');
   document.querySelectorAll('.view').forEach(e=>e.classList.add('hide'));
   $('#v-'+v).classList.remove('hide');
-  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
-  if(v==='home')home();if(v==='call-list')callList();if(v==='jobs')allJobs();if(v==='people')people();if(v==='how')shareTable();if(v==='job')jobView(decodeURIComponent(h.slice(4)));
+  document.querySelectorAll('#tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+  if(v==='home')home();if(v==='call-list')callList();if(v==='jobs')allJobs();if(v==='people')people();if(v==='how')shareTable();if(v==='job')jobView((()=>{try{return decodeURIComponent(h.slice(4))}catch(e){return h.slice(4)}})());
 }
 function init(){
   AREAS.forEach(b=>$('#f-b').insertAdjacentHTML('beforeend',`<option>${esc(b)}</option>`));

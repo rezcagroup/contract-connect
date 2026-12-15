@@ -72,7 +72,7 @@ function compute(){
     j.c1 = !PUBLIC.test(j.use);
     j.c2 = j.c1 && (j.area>=5000 || j.units>=5);
     j.c3 = j.c2 && j.area<=250000 && !(j.noArea && j.units>MAX_UNITS);
-    j.c4 = j.c3 && j.age<=A.days;
+    j.c4 = j.c3 && j.age<A.days;
     j.score = j.c4 ? Math.round(Math.max(0,35-j.age/A.days*35) + Math.min(35,Math.max(0,(Math.log10(Math.max(j.area,1000))-3.5)*18)) + j.kind.w + (j.units>0?5:0)) : 0;
   });
 }
@@ -83,7 +83,7 @@ function kindPill(j){return `<span class="pill p-${j.kind.k==='new'?'go':j.kind.
 function contactOf(j){return CONTACTS[j.town]||{}}
 function linksOf(j){
   const C=contactOf(j), L=[];
-  if(ATT[j.id]) L.push({t:'County file (PDF)',s:'Plans or letter attached to county file '+j.id,u:FS+ATT[j.id][0]+'/attachments/'+ATT[j.id][1],hot:1});
+  if(ATT[j.id]) L.push({t:'County file (PDF)',s:'Plans or letter attached to county file '+j.id,u:FS+encodeURIComponent(ATT[j.id][0])+'/attachments/'+encodeURIComponent(ATT[j.id][1]),hot:1});
   if(C.page) L.push({t:C.pageLabel,s:'Town page with agendas and application documents',u:C.page});
   if(C.page2) L.push({t:C.page2Label,s:'Official project map',u:C.page2});
   L.push({t:'Find the filing online',s:'Search for this project\'s agenda, plans and applicant',u:gsearch('"'+j.name.trim()+'" '+j.town+' NY planning board')});
@@ -101,7 +101,8 @@ function stageOf(j){const p=townRec(j);if(!p)return null;const has=k=>p.r.some(r
 function stagePill(j){const st=stageOf(j);return st&&st.c?`<span class="pill p-${st.c}" style="margin-left:6px">${esc(st.t.toUpperCase())}</span>`:''}
 function townApplicant(j){const p=townRec(j);const r=p&&p.r.find(r=>r[6]);return r?r[6]:''}
 function teamText(j){const t=TEAM[j.id];return t?t.people.map(p=>p[0]+': '+p[1]+(p[2]?' ('+p[2]+')':'')).join('; '):''}
-function sheetRow(j){const C=contactOf(j);const l=linksOf(j)[0];return [j.date,j.name,j.town,j.addr,j.sqfa||'',j.units||'',j.kind.t,(stageOf(j)||{}).t||'',j.desc,teamText(j)||townApplicant(j),j.rec||'',j.recTitle||'',C.email||'',C.plan||'',C.bld||'',l.u].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')}
+const cell = v => '"'+(typeof v==='string'&&/^[=+\-@\t\r]/.test(v)?"'"+v:String(v==null?'':v)).replace(/"/g,'""')+'"';  // a leading = + - @ would run as a spreadsheet formula
+function sheetRow(j){const C=contactOf(j);const l=linksOf(j)[0];return [j.date,j.name,j.town,j.addr,j.sqfa||'',j.units||'',j.kind.t,(stageOf(j)||{}).t||'',j.desc,teamText(j)||townApplicant(j),j.rec||'',j.recTitle||'',C.email||'',C.plan||'',C.bld||'',l.u].map(cell).join(',')}
 function sheet(list){return ['Filed,Project,Town,Address,Sq ft,Units,Type,Town permit stage,Filing description,Team on file,Planning contact,Title,Email,Planning phone,Building dept phone,Filing link'].concat(list.map(sheetRow)).join('\n')}
 
 
@@ -127,6 +128,7 @@ function evidence(j,k){
 }
 const TYPICAL=/(usually|likely|typical|common|est\.|often|Low voltage|New water, sewer|New drywall|Kitchen and bath exhaust|Flat membrane|Pitched shingle|Flat or low-slope|plan for grading)/;
 
+const paintArea = a => a*3<10000 ? Math.max(100,Math.round(a*3/100)*100) : Math.round(a*3/1000)*1000;  // walls and ceilings, about 3x floor area
 function tradeNeeds(j){
   const d=(j.name+' '+j.desc+' '+j.cm.filter(c=>!BOILER.test(c[0])).map(c=>c[2]).join(' ')).toLowerCase(), has=re=>re.test(d);
   const st=Math.max(1,j.stories||(j.units>20?4:2)), foot=j.sqfa?Math.round(j.sqfa/st):0;
@@ -180,7 +182,7 @@ function tradeNeeds(j){
     j.comm||f.retail?'Storefront glazing at street level for the commercial space.':null,
     f.garage?'Garage doors or overhead doors.':null,
     f.storage?'Roll-up doors for storage units.':null ];
-  out.paint=[ j.sqfa?`Roughly ${n(Math.round(j.sqfa*3/1000)*1000)} sq ft of walls and ceilings to paint (about 3× the ${n(j.sqfa)} sq ft floor area).`:'Interior walls and ceilings; floor area not stated in the filing.',
+  out.paint=[ j.sqfa?`Roughly ${n(paintArea(j.sqfa))} sq ft of walls and ceilings to paint (about 3× the ${n(j.sqfa)} sq ft floor area).`:'Interior walls and ceilings; floor area not stated in the filing.',
     multi?`${j.units} apartment interiors plus corridors, stairwells and lobby.`:house?'Full interior of a new house plus exterior trim, doors and siding if not prefinished.':`${j.use} interiors${j.comm?', including '+n(j.comm)+' sq ft of commercial space':''}.`,
     f.reno?'Renovation: repaint existing surfaces, patch and prep after demo.':'New drywall: prime, two finish coats, and touch-up at turnover.',
     f.garage||j.parking>40?'Garage or deck: concrete sealers, wall and column paint, line striping.':null,
@@ -248,7 +250,7 @@ function home(){
   $('#tiles').innerHTML=[
     ['New construction',newc.length,`ground-up projects on the call list`],
     ['Housing units',fmtN(units),'apartments and homes on the call list'],
-    ['Filed this week',jobs.filter(j=>j.c3&&j.age<=7).length,'private projects filed in the last 7 days'],
+    ['Filed this week',jobs.filter(j=>j.c3&&j.age<7).length,'private projects filed in the last 7 days'],
     ['Busiest town',topT?topT[1]:0,topT?topT[0]+' projects on the list':'']
   ].map(t=>`<div class="panel tile"><div class="eyebrow">${t[0]}</div><div class="v">${t[1]}</div><div class="s">${t[2]}</div></div>`).join('');
   const top=c.slice().sort((a,b)=>a.age-b.age||b.score-a.score).slice(0,5);
@@ -277,7 +279,8 @@ function allJobs(){
   list.sort((x,y)=>{const a=val(x),bb=val(y);return (a>bb?1:a<bb?-1:0)*sortDir});
   $('#f-count').textContent=list.length+' projects';
   const cols=[['age','Filed'],['name','Project'],['kind','Type of work'],['sqfa','Sq ft','num'],['units','Units','num'],['tv','Est. '+tcol(),'num'],['score','Score','num']];
-  $('#alltable').innerHTML='<thead><tr>'+cols.map(k=>`<th class="${k[2]||''}" data-k="${k[0]}">${esc(k[1])}${sortK===k[0]?(sortDir>0?' ↑':' ↓'):''}</th>`).join('')+'</tr></thead><tbody>'+list.map(j=>row(j)).join('')+'</tbody>';
+  $('#alltable').innerHTML='<thead><tr>'+cols.map(k=>`<th class="${k[2]||''}" data-k="${k[0]}" tabindex="0" aria-sort="${sortK===k[0]?(sortDir>0?'ascending':'descending'):'none'}">${esc(k[1])}${sortK===k[0]?(sortDir>0?' ↑':' ↓'):''}</th>`).join('')+'</tr></thead><tbody>'+list.map(j=>row(j)).join('')+'</tbody>';
+  document.querySelectorAll('#alltable th').forEach(th=>th.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();th.click()}});
   document.querySelectorAll('#alltable th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=(k==='name'||k==='age'||k==='kind')?1:-1}allJobs()});
   bind('#alltable');
 }
@@ -350,13 +353,13 @@ function jobView(id){
     <h3>Who's on the project</h3>
     ${TEAM[j.id].people.length?`<div class="cards">${TEAM[j.id].people.map(p=>`<a class="card" href="${gsearch(p[1]+' '+(p[0].includes('Owner')||p[0].includes('Developer')?'developer':p[0])+' NY')}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span>${esc(p[0])}</span><b>${esc(p[1])} ↗</b>${p[2]?`<span>${esc(p[2])}</span>`:''}</a>`).join('')}</div>`:''}
     <p class="note">${esc(TEAM[j.id].note)}</p>
-    ${TEAM[j.id].src.length?`<p class="note">From public records: ${TEAM[j.id].src.map(x=>`<a href="${x[1]}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}. Tap a name to look up the firm's contact info.</p>`:''}
+    ${TEAM[j.id].src.length?`<p class="note">From public records: ${TEAM[j.id].src.filter(x=>/^https:\/\//i.test(x[1])).map(x=>`<a href="${x[1]}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}. Tap a name to look up the firm's contact info.</p>`:''}
   </div></section>`:''}
   <section>
     <div class="grid2">
       <div class="panel pad">
         <h3>Open the filing</h3>
-        <div class="cards" style="grid-template-columns:1fr">${linksOf(j).map(l=>`<a class="card" href="${l.u}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;${l.hot?'border-color:var(--accent)':''}"><b>${esc(l.t)} ↗</b><span>${esc(l.s)}</span></a>`).join('')}</div>
+        <div class="cards" style="grid-template-columns:1fr">${linksOf(j).filter(l=>/^https:\/\//i.test(l.u)).map(l=>`<a class="card" href="${l.u}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;${l.hot?'border-color:var(--accent)':''}"><b>${esc(l.t)} ↗</b><span>${esc(l.s)}</span></a>`).join('')}</div>
       </div>
       <div class="panel pad">
         <h3>Who to contact</h3>
@@ -406,7 +409,7 @@ function route(){
   const v=h.startsWith('job-')?'job':(['home','call-list','jobs','towns','how'].includes(h)?h:'home');
   document.querySelectorAll('.view').forEach(e=>e.classList.add('hide'));
   $('#v-'+v).classList.remove('hide');
-  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  document.querySelectorAll('#tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   if(v==='home')home();if(v==='call-list')callList();if(v==='jobs')allJobs();if(v==='towns')towns();if(v==='how')shareTable();if(v==='job')jobView(h.slice(4));
 }
 function init(){

@@ -123,6 +123,8 @@ def main():
                        "https://maps.clarkcountynv.gov/assessor/AssessorParcelDetail/site.aspx"]],
         })
     out.sort(key=lambda x: x["date"], reverse=True)
+    if not out:
+        sys.exit("No rows came back; keeping the existing data/lasvegas.json")
     (R / "data/lasvegas.json").write_text(json.dumps({"pulled": today.isoformat(), "since": since, "minCost": MIN_COST, "rows": out},
                                                      separators=(",", ":"), ensure_ascii=False))
     print(f"Wrote data/lasvegas.json: {len(out)} permits issued since {since} ({missing} not matched to a ward left out); "

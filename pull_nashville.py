@@ -142,6 +142,8 @@ def main():
             "subs": list({s[0]: s for s in sorted(subs.get(parcel, []), key=lambda s: s[2], reverse=True) if s[2] >= entered}.values()),
         })
     out.sort(key=lambda x: x["date"], reverse=True)
+    if not out:
+        sys.exit("No rows came back; keeping the existing data/nashville.json")
     (R / "data/nashville.json").write_text(json.dumps({"pulled": today.isoformat(), "since": since.isoformat(), "minCost": MIN_COST, "rows": out},
                                                       separators=(",", ":"), ensure_ascii=False))
     print(f"Wrote data/nashville.json: {len(out)} building permits since {since} ({sum(1 for x in out if not x['issued'])} still in review), "

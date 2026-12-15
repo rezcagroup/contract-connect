@@ -148,6 +148,8 @@ def main():
             "scope": [], "contacts": contacts, "subs": subs, "pub": bool(PUBLIC.search(owner)), "links": links,
         })
     out.sort(key=lambda x: x["date"], reverse=True)
+    if not out:
+        sys.exit("No rows came back; keeping the existing data/neworleans.json")
     (R / "data/neworleans.json").write_text(json.dumps({"pulled": today.isoformat(), "since": since, "minCost": MIN_COST, "rows": out},
                                                        separators=(",", ":"), ensure_ascii=False))
     print(f"Wrote data/neworleans.json: {len(out)} building permits issued since {since} ({unplaced} not placed in a district left out); "

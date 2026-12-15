@@ -140,6 +140,8 @@ def main():
                        "https://bexar.trueautomation.com/clientdb/?cid=110"]],
         })
     out.sort(key=lambda x: x["date"], reverse=True)
+    if not out:
+        sys.exit("No rows came back; keeping the existing data/sanantonio.json")
     (R / "data/sanantonio.json").write_text(json.dumps({"pulled": today.isoformat(), "since": since, "minCost": MIN_COST, "rows": out},
                                                        separators=(",", ":"), ensure_ascii=False))
     print(f"Wrote data/sanantonio.json: {len(out)} projects since {since} ({sum(1 for x in out if x['stage'] == 0)} applications not yet issued); "

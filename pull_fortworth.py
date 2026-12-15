@@ -134,11 +134,17 @@ def geocode(addrs):
                 f"--{b}\r\nContent-Disposition: form-data; name=\"addressFile\"; filename=\"a.csv\"\r\nContent-Type: text/csv\r\n\r\n{csv}\r\n--{b}--\r\n").encode()
         req = urllib.request.Request("https://geocoding.geo.census.gov/geocoder/locations/addressbatch", data=body,
                                      headers={"Content-Type": f"multipart/form-data; boundary={b}"})
-        try:
-            text_ = urllib.request.urlopen(req, timeout=600).read().decode()
-        except (urllib.error.URLError, TimeoutError) as e:
-            print(f"Census geocoder failed ({e}); permits the city didn't place stay off", file=sys.stderr)
-            return out
+        text_ = ""
+        for attempt in range(3):
+            try:
+                text_ = urllib.request.urlopen(req, timeout=600).read().decode()
+                break
+            except (urllib.error.URLError, TimeoutError) as e:
+                print(f"Census geocoder failed on batch {i // 9000 + 1}, try {attempt + 1} of 3 ({e})", file=sys.stderr)
+                time.sleep(20 * (attempt + 1))
+        else:
+            print("Census geocoder gave up on this batch; earlier map locations are kept where there are any", file=sys.stderr)
+            continue
         for line in text_.splitlines():
             parts = [x.strip('"') for x in line.split('","')]
             if len(parts) >= 6 and parts[2] == "Match":
@@ -191,6 +197,12 @@ def main():
         if clean(r.get("Permit_No")) in found:
             r["Latitude"], r["Longitude"] = found[clean(r.get("Permit_No"))]
     print(f"Census geocoder placed {len(found)} of {len(missing)} permits the city left unplaced")
+    # If the geocoder failed, keep the location an earlier pull found rather than drop the permit off the map.
+    prev = R / "data/fortworth.json"
+    before = {x["id"]: (x["lat"], x["lng"]) for x in json.loads(prev.read_text())["rows"] if x.get("lat")} if prev.exists() else {}
+    for r in rows:
+        if not r.get("Latitude") and clean(r.get("Permit_No")) in before:
+            r["Latitude"], r["Longitude"] = before[clean(r.get("Permit_No"))]
     out, unplaced = [], 0
     for grp in groups.values():
         grp.sort(key=lambda r: (not r.get("Latitude"), -num(r.get("JobValue")), clean(r.get("Permit_No"))))  # a located permit leads
@@ -228,6 +240,8 @@ def main():
             "links": [["Tarrant Appraisal District", f"{addr_of(r)}: owner, mailing address and property records", "https://www.tad.org/"]],
         })
     out.sort(key=lambda x: x["date"], reverse=True)
+    if not out:
+        sys.exit("No rows came back; keeping the existing data/fortworth.json")
     (R / "data/fortworth.json").write_text(json.dumps({"pulled": today.isoformat(), "since": since, "minCost": MIN_COST, "rows": out},
                                                       separators=(",", ":"), ensure_ascii=False))
     print(f"Wrote data/fortworth.json: {len(out)} projects ({len(rows)} permits) filed since {since} ({unplaced} with no address or location yet, listed under '{UNMAPPED}'); "

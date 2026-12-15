@@ -101,11 +101,17 @@ def geocode(addrs):
                 f"--{b}\r\nContent-Disposition: form-data; name=\"addressFile\"; filename=\"a.csv\"\r\nContent-Type: text/csv\r\n\r\n{csv}\r\n--{b}--\r\n").encode()
         req = urllib.request.Request("https://geocoding.geo.census.gov/geocoder/locations/addressbatch", data=body,
                                      headers={"Content-Type": f"multipart/form-data; boundary={b}"})
-        try:
-            text = urllib.request.urlopen(req, timeout=600).read().decode()
-        except (urllib.error.URLError, TimeoutError) as e:
-            print(f"Census geocoder failed ({e}); Orlando jobs will have no map location", file=sys.stderr)
-            return out
+        text = ""
+        for attempt in range(3):
+            try:
+                text = urllib.request.urlopen(req, timeout=600).read().decode()
+                break
+            except (urllib.error.URLError, TimeoutError) as e:
+                print(f"Census geocoder failed on batch {i // 9000 + 1}, try {attempt + 1} of 3 ({e})", file=sys.stderr)
+                time.sleep(20 * (attempt + 1))
+        else:
+            print("Census geocoder gave up on this batch; earlier map locations are kept where there are any", file=sys.stderr)
+            continue
         for line in text.splitlines():
             parts = [x.strip('"') for x in line.split('","')]
             if len(parts) >= 6 and parts[2] == "Match":
@@ -178,13 +184,15 @@ def main():
         if pt and (not shapes or district_of(pt[1], pt[0], shapes) == f"District {int(d)}"):
             spots[str(i)] = pt
     print(f"Orange County address lookup: {sum(1 for v in county.values() if v)} of {tried} addresses the Census geocoder missed")
+    prev = R / "data/orlando.json"
+    before = {x["id"]: (x["lat"], x["lng"]) for x in json.loads(prev.read_text())["rows"] if x.get("lat")} if prev.exists() else {}
     out = []
     for i, r in enumerate(rows):
         status = clean(r.get("application_status"))
         d = clean(r.get("commissioner_district"))
         if not d.isdigit():
             continue
-        lat, lng = spots.get(str(i), (0, 0))
+        lat, lng = spots.get(str(i)) or before.get(clean(r.get("permit_number")), (0, 0))  # an earlier pull's location if this one failed
         issued = day(r.get("issue_permit_date"))
         done = day(r.get("final_date")) or day(r.get("coo_date")) or day(r.get("coc_date"))
         if done and done > today.isoformat():
@@ -223,9 +231,11 @@ def main():
             "sqft": round(num(r.get("square_footage"))), "units": 0, "stories": 0, "scope": [],
             "contacts": contacts, "subs": list({s[0]: s[:3] for s in mine}.values()), "pub": bool(PUBLIC.search(owner)),
             "links": [["Orange County Property Appraiser", f"Parcel {parcel}: owner, mailing address, building and sales history",
-                       f"https://ocpaweb.ocpafl.org/parcelsearch/Parcel%20ID/{parcel}"]] if parcel else [],
+                       f"https://ocpaweb.ocpafl.org/parcelsearch/Parcel%20ID/{urllib.parse.quote(parcel, safe='')}"]] if parcel else [],
         })
     out.sort(key=lambda x: x["date"], reverse=True)
+    if not out:
+        sys.exit("No rows came back; keeping the existing data/orlando.json")
     (R / "data/orlando.json").write_text(json.dumps({"pulled": today.isoformat(), "since": since, "minCost": MIN_COST, "rows": out},
                                                     separators=(",", ":"), ensure_ascii=False))
     print(f"Wrote data/orlando.json: {len(out)} building permit applications since {since} ({sum(1 for x in out if x['stage'] in (0, 1))} not yet issued); "

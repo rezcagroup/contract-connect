@@ -33,7 +33,7 @@ const A = {trades:['concrete'], days:30, area:'', stage:'open'};
 try{const s=JSON.parse(localStorage.getItem('chi-assume')||'null'); if(s){ if(Array.isArray(s.trades)){const t=s.trades.filter(k=>TRADES[k]);if(t.length)A.trades=t} if(WINDOWS.includes(s.days))A.days=s.days; if(AREAS.includes(s.area))A.area=s.area; if(['open','pre','permit'].includes(s.stage))A.stage=s.stage;}}catch(e){}
 if(D.trades&&D.trades.length){const t=D.trades.filter(k=>TRADES[k]);if(t.length)A.trades=t;}  // the account's trades win over this browser's
 let PREV='';
-try{const today=NOW.toISOString().slice(0,10), v=JSON.parse(localStorage.getItem('chi-visit')||'null')||{}; PREV=v.last===today?(v.prev||''):(v.last||''); localStorage.setItem('chi-visit',JSON.stringify({last:today,prev:PREV}));}catch(e){}
+try{const today=new Date(TODAY).toISOString().slice(0,10), v=JSON.parse(localStorage.getItem('chi-visit')||'null')||{}; PREV=v.last===today?(v.prev||''):(v.last||''); localStorage.setItem('chi-visit',JSON.stringify({last:today,prev:PREV}));}catch(e){}
 // Public owners go to public bid.
 const PUBLIC = /\b(City of Chicago|Chicago Housing Authority|\bCHA\b|Chicago Public Schools|Board of Education|Chicago Park District|Chicago Transit Authority|\bCTA\b|Cook County|State of Illinois|University of Illinois|Public Building Commission|Metropolitan Water Reclamation|Department of Aviation|City Colleges|Chicago Public Library|United States of America)\b/i;
 const fmt$ = v => v>=1e9? '$'+(v/1e9).toFixed(2)+'B' : v>=1e6? '$'+(v/1e6).toFixed(1)+'M' : v>=1e3? '$'+Math.round(v/1e3)+'K' : '$'+Math.round(v);
@@ -80,7 +80,7 @@ function compute(){
     j.c1 = !j.pub;
     j.c2 = j.c1 && (j.cost>=SRC.minCost || j.newUnits>=5);
     j.c3 = j.c2 && j.cost<=50e6;
-    j.inWin = j.age<=A.days;
+    j.inWin = j.age<A.days;  // "last 7 days" is today and the 6 before it
     j.c4 = j.c3 && j.inWin && j.stage<3 && (!A.area||j.area===A.area) && (A.stage==='open' || (A.stage==='pre'?j.stage===1:j.stage===2));
     j.score = j.c4 ? Math.round(Math.max(0,35-j.age/A.days*35) + Math.min(35,Math.max(0,(Math.log10(Math.max(j.value,1e5))-5.5)*14)) + j.kind.w + (j.newUnits>0?5:0)) : 0;
   });
@@ -101,7 +101,7 @@ function linksOf(j){
   L.push({t:'Look up the owner',s:'Search for '+ownerName(j)+' and this address',u:gsearch('"'+ownerName(j)+'" '+j.addr+' Chicago')});
   return L;
 }
-const cell = v => '"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+const cell = v => '"'+(typeof v==='string'&&/^[=+\-@\t\r]/.test(v)?"'"+v:String(v==null?'':v)).replace(/"/g,'""')+'"';  // a leading = + - @ would run as a spreadsheet formula
 const C = (c,i) => c?c[i]:'';
 const role = (j,r) => j.contacts.filter(c=>c[0]===r).map(c=>c[1]).join('; ');
 function sheetRow(j){return [j.date,j.id,j.addr,j.area,j.ward,j.kind.t,j.status,j.newUnits||'',j.stories||'',Math.round(j.value),C(j.owner,1),C(j.arch,1),C(j.gc,1),role(j,'Electrical contractor'),role(j,'Plumbing contractor'),role(j,'HVAC contractor'),role(j,'Masonry contractor'),C(j.exp,1),j.descS].map(cell).join(',')}
@@ -275,9 +275,10 @@ function allJobs(){
   list.sort((x,y)=>{const a=val(x),bb=val(y);return (a>bb?1:a<bb?-1:0)*sortDir});
   $('#f-count').textContent=fmtN(list.length)+' projects';
   const cols=[['age','Issued'],['name','Project'],['kind','Type and stage'],['stories','Stories','num'],['newUnits','New units','num'],['tv','Est. '+tcol(),'num'],['score','Score','num']];
-  $('#alltable').innerHTML='<thead><tr>'+cols.map(k=>`<th class="${k[2]||''}" data-k="${k[0]}">${esc(k[1])}${sortK===k[0]?(sortDir>0?' ↑':' ↓'):''}</th>`).join('')+'</tr></thead><tbody>'+list.slice(0,allShown).map(j=>row(j)).join('')+'</tbody>';
+  $('#alltable').innerHTML='<thead><tr>'+cols.map(k=>`<th class="${k[2]||''}" data-k="${k[0]}" tabindex="0" aria-sort="${sortK===k[0]?(sortDir>0?'ascending':'descending'):'none'}">${esc(k[1])}${sortK===k[0]?(sortDir>0?' ↑':' ↓'):''}</th>`).join('')+'</tr></thead><tbody>'+list.slice(0,allShown).map(j=>row(j)).join('')+'</tbody>';
   $('#allmore').innerHTML=more('allmorebtn',allShown,list.length);
   if($('#allmorebtn')) $('#allmorebtn').onclick=()=>{allShown+=PAGE;allJobs()};
+  document.querySelectorAll('#alltable th').forEach(th=>th.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();th.click()}});
   document.querySelectorAll('#alltable th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=(k==='name'||k==='age'||k==='kind')?1:-1}allJobs()});
   bind('#alltable');
 }
@@ -346,7 +347,7 @@ function jobView(id){
   <section>
     <div class="panel pad">
       <h3>Open the records</h3>
-      <div class="cards">${linksOf(j).map(l=>`<a class="card" href="${esc(l.u)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;${l.hot?'border-color:var(--accent)':''}"><b>${esc(l.t)} ↗</b><span>${esc(l.s)}</span></a>`).join('')}</div>
+      <div class="cards">${linksOf(j).filter(l=>/^https:\/\//i.test(l.u)).map(l=>`<a class="card" href="${esc(l.u)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;${l.hot?'border-color:var(--accent)':''}"><b>${esc(l.t)} ↗</b><span>${esc(l.s)}</span></a>`).join('')}</div>
     </div>
   </section>
   <section style="padding-top:0">
@@ -384,8 +385,8 @@ function route(){
   const v=h.startsWith('job-')?'job':(['home','call-list','jobs','people','how'].includes(h)?h:'home');
   document.querySelectorAll('.view').forEach(e=>e.classList.add('hide'));
   $('#v-'+v).classList.remove('hide');
-  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
-  if(v==='home')home();if(v==='call-list')callList();if(v==='jobs')allJobs();if(v==='people')people();if(v==='how')shareTable();if(v==='job')jobView(decodeURIComponent(h.slice(4)));
+  document.querySelectorAll('#tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+  if(v==='home')home();if(v==='call-list')callList();if(v==='jobs')allJobs();if(v==='people')people();if(v==='how')shareTable();if(v==='job')jobView((()=>{try{return decodeURIComponent(h.slice(4))}catch(e){return h.slice(4)}})());
 }
 function init(){
   AREAS.forEach(b=>$('#f-b').insertAdjacentHTML('beforeend',`<option>${esc(b)}</option>`));

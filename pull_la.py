@@ -121,6 +121,8 @@ def main():
     shadow = [x for x in out if pc_only.search(x["desc"]) and x["addr"].upper() in real]
     out = [x for x in out if x not in shadow]
     out.sort(key=lambda x: x["date"], reverse=True)
+    if not out:
+        sys.exit("No rows came back; keeping the existing data/la.json")
     (R / "data/la.json").write_text(json.dumps({"pulled": today.isoformat(), "since": since, "minCost": MIN_COST, "rows": out},
                                                separators=(",", ":"), ensure_ascii=False))
     print(f"Wrote data/la.json: {len(out)} permits submitted since {since} ({len(shadow)} plan-check-only records of a listed project left out), {sum(1 for x in out if not x['issued'])} not yet issued, "

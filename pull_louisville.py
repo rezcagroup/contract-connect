@@ -115,6 +115,8 @@ def main():
             "links": [["Jefferson County PVA", f"{title(addr)}: owner, mailing address and property records", "https://jeffersonpva.ky.gov/"]],
         })
     out.sort(key=lambda x: x["date"], reverse=True)
+    if not out:
+        sys.exit("No rows came back; keeping the existing data/louisville.json")
     (R / "data/louisville.json").write_text(json.dumps({"pulled": today.isoformat(), "since": since, "minCost": MIN_COST, "rows": out},
                                                        separators=(",", ":"), ensure_ascii=False))
     print(f"Wrote data/louisville.json: {len(out)} active permits issued since {since} ({missing} without a council district left out); "

@@ -146,6 +146,8 @@ def main():
             "links": [["EBR Assessor", f"{title(addr)}: owner, mailing address and property records", "https://www.ebrpa.org/"]],
         })
     out.sort(key=lambda x: x["date"], reverse=True)
+    if not out:
+        sys.exit("No rows came back; keeping the existing data/batonrouge.json")
     (R / "data/batonrouge.json").write_text(json.dumps({"pulled": today.isoformat(), "since": since, "minCost": MIN_COST, "rows": out},
                                                        separators=(",", ":"), ensure_ascii=False))
     print(f"Wrote data/batonrouge.json: {len(out)} building permits issued since {since} ({unplaced} not placed in a council district left out); "
