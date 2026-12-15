@@ -110,13 +110,26 @@ def live_counts(region):
         offset += 1000
 
 
+def shrunk(region, n, label):
+    """True when this run's pull has far fewer rows than Supabase holds for the region (under 80%; day to day a region moves about 1%), which is how a source
+    that answers with partial results looks (NYC Open Data did on 5 Dec 2026: 2,858 filings for the usual 4,150). The
+    region keeps its uploaded data and the run shows a warning; its page warns users once the data is more than 3 days old.
+    Set ALLOW_SHRINK=1 to upload a smaller pull on purpose."""
+    live = sum(live_counts(region).values())
+    if live >= 50 and n < 0.8 * live and not os.environ.get("ALLOW_SHRINK"):
+        print(f"::warning title={label} data kept::{label}: this pull has {n} rows, under 80% of the {live} already uploaded; "
+              f"kept the uploaded data (set ALLOW_SHRINK=1 to upload it anyway)")
+        return True
+    return False
+
+
 def nyc():
     src = load("nyc.json", {})
     rows = src.get("rows", [])
     if not rows:
         print("NYC: no rows in data/nyc.json, skipped")
-        return {}
-    if kept_live("nyc", src, "nyc.json", "NYC"):
+        return live_counts("nyc")
+    if kept_live("nyc", src, "nyc.json", "NYC") or shrunk("nyc", len(rows), "NYC"):
         return live_counts("nyc")
     projects = [{"region": "nyc", "id": r[0], "area": "nyc:" + r[4], "payload": r, "run": RUN} for r in rows]
     upsert("projects", projects, "region,id")
@@ -136,8 +149,8 @@ def districts(region, file, label, key="dist"):
     rows = src.get("rows", [])
     if not rows:
         print(f"{label}: no rows in data/{file}, skipped")
-        return {}
-    if kept_live(region, src, file, label):
+        return live_counts(region)
+    if kept_live(region, src, file, label) or shrunk(region, len({r["id"] for r in rows}), label):
         return live_counts(region)
     seen, projects = set(), []
     for r in rows:  # one row per permit: Supabase refuses a batch that names the same (region, id) twice
