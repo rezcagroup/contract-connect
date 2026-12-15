@@ -72,6 +72,14 @@ def clean(v):
     return " ".join(str(v or "").replace("\\,", ",").split())
 
 
+def phone(v):
+    """"(954)917-7107", "954 917 7107" -> "(954) 917-7107", the format every city page uses; an extension is kept ("ext. 123").
+    Anything that isn't a 10-digit US number is returned as written."""
+    v = clean(v)
+    m = re.fullmatch(r"\(?(\d{3})\)?[\s.-]*(\d{3})[\s.-]*(\d{4})\s*(?:x|ext\.?|extension)?\s*(\d+)?", v, re.I)
+    return f"({m[1]}) {m[2]}-{m[3]}" + (f" ext. {m[4]}" if m[4] else "") if m else v
+
+
 def title(v):
     v = clean(v)
     if v.upper() in ("", "NOT LISTED", "NONE", "N/A", "NA", "OWNER", "SAME"):
@@ -158,13 +166,13 @@ def main():
         main_trade = trade_of(clean(r.get("DetailDescriptionComments")) + " " + clean(r.get("CategoryDescription1")))
         if gc:
             where = ", ".join(x for x in (title(r.get("ContractorCity")), clean(r.get("ContractorState"))) if x)
-            contacts.append(["Contractor" if main_trade == "Other work" else main_trade + " contractor", gc, clean(r.get("ContractorPhone")), " · ".join(x for x in (f"FL license {lic}" if lic else "", where) if x)])
+            contacts.append(["Contractor" if main_trade == "Other work" else main_trade + " contractor", gc, phone(r.get("ContractorPhone")), " · ".join(x for x in (f"FL license {lic}" if lic else "", where) if x)])
         scope = list(dict.fromkeys(clean(x.get(f"CategoryDescription{i}")).capitalize() for x in grp for i in range(1, 11) if clean(x.get(f"CategoryDescription{i}"))))
         subs = {}
         for x in others:
             co = title(x.get("ContractorName"))
             if co and co != gc:
-                subs.setdefault(trade_of(clean(x.get("DetailDescriptionComments")) + " " + clean(x.get("CategoryDescription1"))), [co, clean(x.get("ContractorPhone"))])
+                subs.setdefault(trade_of(clean(x.get("DetailDescriptionComments")) + " " + clean(x.get("CategoryDescription1"))), [co, phone(x.get("ContractorPhone"))])
         insp = day(r.get("LastApprovedInspDate"))
         co = day(r.get("CoCcDate"))
         stage = 2 if co else 1 if insp else 0

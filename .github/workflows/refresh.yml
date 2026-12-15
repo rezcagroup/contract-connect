@@ -38,99 +38,123 @@ jobs:
         with:
           python-version: "3.12"
       - name: Pull NYC DOB filings
+        id: pull_nyc
         # If NYC Open Data is down, publish with the NYC data already in the repo.
         continue-on-error: true
         env:
           NYC_APP_TOKEN: ${{ secrets.NYC_APP_TOKEN }}
         run: python3 pull_nyc.py
       - name: Pull Austin site plans and building permits
+        id: pull_austin
         # If Austin Open Data is down, publish with the Austin data already in the repo.
         continue-on-error: true
         env:
           AUSTIN_APP_TOKEN: ${{ secrets.AUSTIN_APP_TOKEN }}
         run: python3 pull_austin.py
       - name: Pull San Francisco building permit filings
+        id: pull_sf
         # If DataSF is down, publish with the San Francisco data already in the repo.
         continue-on-error: true
         env:
           SF_APP_TOKEN: ${{ secrets.SF_APP_TOKEN }}
         run: python3 pull_sf.py
       - name: Pull Chicago building permits
+        id: pull_chicago
         # If the Chicago Data Portal is down, publish with the Chicago data already in the repo.
         continue-on-error: true
         env:
           CHICAGO_APP_TOKEN: ${{ secrets.CHICAGO_APP_TOKEN }}
         run: python3 pull_chicago.py
       - name: Pull Nashville building permits
+        id: pull_nashville
         # If Nashville Open Data is down, publish with the Nashville data already in the repo.
         continue-on-error: true
         run: python3 pull_nashville.py
       - name: Pull Los Angeles building permit submissions
+        id: pull_la
         # If LA Open Data is down, publish with the Los Angeles data already in the repo.
         continue-on-error: true
         env:
           LA_APP_TOKEN: ${{ secrets.LA_APP_TOKEN }}
         run: python3 pull_la.py
       - name: Pull Seattle building permits and land use applications
+        id: pull_seattle
         # If Seattle Open Data is down, publish with the Seattle data already in the repo.
         continue-on-error: true
         env:
           SEATTLE_APP_TOKEN: ${{ secrets.SEATTLE_APP_TOKEN }}
         run: python3 pull_seattle.py
       - name: Pull Miami-Dade County building permits
+        id: pull_miami
         # If the county service is down, publish with the Miami-Dade data already in the repo.
         continue-on-error: true
         run: python3 pull_miami.py
       - name: Pull Orlando permit applications
+        id: pull_orlando
         # If Orlando's portal is down, publish with the Orlando data already in the repo.
         continue-on-error: true
         env:
           ORLANDO_APP_TOKEN: ${{ secrets.ORLANDO_APP_TOKEN }}
         run: python3 pull_orlando.py
       - name: Pull Raleigh building permits
+        id: pull_raleigh
         # If Raleigh's service is down, publish with the Raleigh data already in the repo.
         continue-on-error: true
         run: python3 pull_raleigh.py
       - name: Pull San Antonio commercial applications and permits
+        id: pull_sanantonio
         continue-on-error: true
         run: python3 pull_sanantonio.py
       - name: Pull Las Vegas building permits
+        id: pull_lasvegas
         continue-on-error: true
         run: python3 pull_lasvegas.py
       - name: Pull Boston approved building permits
+        id: pull_boston
         continue-on-error: true
         run: python3 pull_boston.py
       - name: Pull Mesa building permits
+        id: pull_mesa
         continue-on-error: true
         run: python3 pull_mesa.py
       - name: Pull New Orleans building permits
+        id: pull_neworleans
         continue-on-error: true
         run: python3 pull_neworleans.py
       - name: Pull Pittsburgh building permits
+        id: pull_pittsburgh
         continue-on-error: true
         run: python3 pull_pittsburgh.py
       - name: Pull Cincinnati building permits
+        id: pull_cincinnati
         continue-on-error: true
         run: python3 pull_cincinnati.py
       - name: Pull Baton Rouge building permits
+        id: pull_batonrouge
         continue-on-error: true
         run: python3 pull_batonrouge.py
       - name: Pull Denver construction permits
+        id: pull_denver
         continue-on-error: true
         run: python3 pull_denver.py
       - name: Pull Fort Worth permit applications
+        id: pull_fortworth
         continue-on-error: true
         run: python3 pull_fortworth.py
       - name: Pull Louisville construction permits
+        id: pull_louisville
         continue-on-error: true
         run: python3 pull_louisville.py
       - name: Pull Columbus building permits
+        id: pull_columbus
         continue-on-error: true
         run: python3 pull_columbus.py
       - name: Pull Minneapolis building permits
+        id: pull_minneapolis
         continue-on-error: true
         run: python3 pull_minneapolis.py
       - name: Pull Westchester County referrals
+        id: pull_westchester
         # Skipped while Westchester is in "hidden_regions" in site_config.json.
         # If the county service is down, publish with the Westchester data already in the repo.
         continue-on-error: true
@@ -141,6 +165,7 @@ jobs:
             echo "Westchester is hidden; not pulled"
           fi
       - name: Upload data to Supabase
+        id: upload
         # If Supabase is unreachable, users keep yesterday's data and the pages still publish.
         continue-on-error: true
         env:
@@ -174,3 +199,25 @@ jobs:
       - id: deploy3
         if: steps.deploy.outcome == 'failure' && steps.deploy2.outcome == 'failure'
         uses: actions/deploy-pages@v4
+      # Each pull (and the upload) may fail without stopping the run, so one city's outage doesn't hold back the rest.
+      # This last step, after publishing, names every one that failed and fails the run, so GitHub emails the owner
+      # the same day. (A city whose pull failed keeps its last uploaded data; its page warns after 3 days.)
+      - name: Report failed city updates
+        if: always()
+        env:
+          STEPS: ${{ toJSON(steps) }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          steps = json.loads(os.environ["STEPS"])
+          failed = sorted(k for k, v in steps.items() if (k.startswith("pull_") or k == "upload") and v.get("outcome") == "failure")
+          city = {"nyc": "NYC", "sf": "San Francisco", "la": "Los Angeles", "sanantonio": "San Antonio", "lasvegas": "Las Vegas",
+                  "neworleans": "New Orleans", "batonrouge": "Baton Rouge", "fortworth": "Fort Worth"}
+          names = {"upload": "upload to Supabase"}
+          names.update({k: city.get(k[5:], k[5:].capitalize()) + " pull" for k in failed if k.startswith("pull_")})
+          for k in failed:
+              print(f"::error title=Update failed::{names[k]} failed this run; see its step log above.")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write(("### Failed this run\n" + "".join(f"- {names[k]}\n" for k in failed)) if failed else "All city pulls and the upload succeeded.\n")
+          raise SystemExit(1 if failed else 0)
+          PY

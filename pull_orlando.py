@@ -70,6 +70,14 @@ def clean(v):
     return " ".join(str(v or "").split())
 
 
+def phone(v):
+    """"(954)917-7107", "954 917 7107" -> "(954) 917-7107", the format every city page uses; an extension is kept ("ext. 123").
+    Anything that isn't a 10-digit US number is returned as written."""
+    v = clean(v)
+    m = re.fullmatch(r"\(?(\d{3})\)?[\s.-]*(\d{3})[\s.-]*(\d{4})\s*(?:x|ext\.?|extension)?\s*(\d+)?", v, re.I)
+    return f"({m[1]}) {m[2]}-{m[3]}" + (f" ext. {m[4]}" if m[4] else "") if m else v
+
+
 def title(v):
     v = clean(v)
     if v.upper() in ("", "NONE", "N/A", "NA", "OWNER", "SAME", "TBD"):
@@ -153,7 +161,7 @@ def main():
         if True:
             co = title(t.get("contractor_name"))
             if co:
-                subs.setdefault(clean(t["parcel_number"]), []).append([TRADES[t["application_type"]], co, clean(t.get("contractor_phone_number")), day(t.get("processed_date"))])
+                subs.setdefault(clean(t["parcel_number"]), []).append([TRADES[t["application_type"]], co, phone(t.get("contractor_phone_number")), day(t.get("processed_date"))])
 
     spots = geocode({str(i): clean(r.get("permit_address")).split(",")[0] for i, r in enumerate(rows) if clean(r.get("permit_address"))})
     # The Census geocoder misses new streets; Orange County's lookup places most of the rest. A point is kept only if it
@@ -193,13 +201,13 @@ def main():
             stage = 0
         res = clean(r.get("plan_review_type")).lower().startswith("res")
         owner = title(r.get("property_owner_name")) or title(r.get("parcel_owner_name"))
-        gc, qual, phone = title(r.get("contractor_name")), title(r.get("contractor")), clean(r.get("contractor_phone_number"))
+        gc, qual, tel = title(r.get("contractor_name")), title(r.get("contractor")), phone(r.get("contractor_phone_number"))
         contacts = []
         if owner:
             contacts.append(["Owner", owner, "", "Property owner on the application"])
         if gc or qual:
             qual = re.sub(r"\s*\(.*\)\s*$", "", qual)  # "Scott P Lyons (Dpr Construction...)": the company is shown already
-            contacts.append(["Contractor", gc or qual, phone, " · ".join(x for x in ((("Qualifier " + qual) if gc and qual else ""), title(r.get("contractor_address"))) if x)])
+            contacts.append(["Contractor", gc or qual, tel, " · ".join(x for x in ((("Qualifier " + qual) if gc and qual else ""), title(r.get("contractor_address"))) if x)])
         if clean(r.get("private_provider_company_name")):
             contacts.append(["Private plan reviewer", title(r.get("private_provider_company_name")), "", "Third-party plan review and inspections"])
         parcel = clean(r.get("parcel_number")).split("*")[0].strip()
