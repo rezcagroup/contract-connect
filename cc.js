@@ -484,9 +484,44 @@ function scrollers(){
     w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', (h ? h.textContent.trim() : 'Table') + ' (scrolls sideways)');
   });
 }
+// A person's card on a job page is one link to a web search, so a phone number or email in it searched instead of
+// dialling or writing. A card showing one becomes a box of links: the name (the same search), each number (tap to
+// call) and each email address.
+const PHONE = /^\+?1?[\s.-]*\(?\d{3}\)?[\s.-]*\d{3}[\s.-]*\d{4}$/;
+const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i;
+function contactLink(text, who){
+  const l = document.createElement('a'); l.textContent = text;
+  if(EMAIL.test(text)){ l.href = 'mailto:' + text; l.className = 'cc-mail'; l.setAttribute('aria-label', `Email ${who} at ${text}`); }
+  else { l.href = 'tel:+1' + text.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); l.className = 'cc-tel'; l.setAttribute('aria-label', `Call ${who} at ${text}`); }
+  return l;
+}
+function phoneCards(){
+  document.querySelectorAll('#v-job a.card:not([data-cc])').forEach(a => {
+    a.dataset.cc = '1';
+    const name = a.querySelector('b'), who = name ? name.textContent.replace(/\s*↗\s*$/, '') : 'this contact';
+    let found = 0;
+    if(name && PHONE.test(who)){ name.textContent = ''; name.appendChild(contactLink(who, 'this contact')); found++; }
+    for(const span of [...a.children].filter(e => e.tagName === 'SPAN'))
+      for(const t of [...span.childNodes].filter(n => n.nodeType === 3)){
+        const text = t.textContent.trim();
+        if(PHONE.test(text) || EMAIL.test(text)){ t.replaceWith(contactLink(text, who)); found++; continue; }
+        const parts = t.textContent.split(/(\(\d{3}\) ?\d{3}-\d{4}|\b\d{3}[.-]\d{3}[.-]\d{4}\b)/);
+        if(parts.length < 2) continue;
+        t.replaceWith(...parts.map((x, i) => i % 2 ? contactLink(x, who) : document.createTextNode(x))); found++;
+      }
+    if(!found) return;
+    const d = document.createElement('div');
+    for(const at of a.attributes) if(!['href', 'target', 'rel'].includes(at.name)) d.setAttribute(at.name, at.value);
+    if(name && !name.querySelector('a')){ const l = document.createElement('a'); l.href = a.href; l.target = '_blank'; l.rel = 'noopener'; l.className = 'cc-search';
+      l.setAttribute('aria-label', `Search the web for ${who}`); name.replaceWith(l); l.appendChild(name); }
+    while(a.firstChild) d.appendChild(a.firstChild);
+    a.replaceWith(d);
+  });
+}
 function decorate(){
   if(!CC.app) return;
   setTimeout(scrollers, 0);  // after this pass, so the profile links it adds count as focusable
+  phoneCards();
   seenInit();
   document.querySelectorAll('tr.row[data-id]:not([data-cc])').forEach(tr => {
     tr.dataset.cc = '1';

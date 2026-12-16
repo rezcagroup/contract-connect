@@ -394,3 +394,7 @@ html.cc-booting main>*:not(.cc-loading),html.cc-booting footer,html.cc-booting #
 [data-theme=light] .pill.p-obj{color:#94241d}
 /* A table that scrolls sideways is made keyboard-reachable by cc.js (tabindex=0); show where focus is. */
 .tablewrap[tabindex="0"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* A person's card that shows a phone number or email: the name searches the web, the number dials, the email writes. */
+.card .cc-search{color:inherit;text-decoration:none}
+.card .cc-search:hover b,.card .cc-search:focus-visible b{text-decoration:underline}
+.card .cc-tel,.card .cc-mail{color:var(--accent-text,var(--accent));text-decoration:underline;text-underline-offset:3px;padding:6px 0;overflow-wrap:anywhere}
