@@ -128,6 +128,16 @@ New cities are added only where the city publishes its permit filings as a live,
 
 The landing page's city list, city counts and "before the permit" cities come from `AREA_GROUPS` and `CITY_INFO` in `build.py` (region, whether the records show projects before the permit is issued, the records used, and who they name). A new city needs a line in both; the build stops if `CITY_INFO` is missing one.
 
+## Backups
+
+`.github/workflows/backup.yml` backs up what customers enter every Sunday: `public.profiles` (email, cities, trades, access and saved leads), through `backup_profiles.py`. The permit data is not backed up because every refresh pulls it fresh. Passwords are not backed up either.
+
+- **Where:** Actions → Weekly backup → a run → Artifacts. Each backup is kept 90 days. Run it any time with **Run workflow**.
+- **Encrypted:** the repository is public, so the file is encrypted with the repository secret `BACKUP_PASSPHRASE` before it is stored. Keep that passphrase somewhere safe outside GitHub (a password manager): without it a backup can't be opened. If the secret is missing, the run fails and says so.
+- **Open a backup:** unzip the downloaded artifact, then:
+  `openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 -in contract-connect-backup-DATE.json.enc -out profiles.json` (it asks for the passphrase).
+- **Restore:** `SUPABASE_URL=... SUPABASE_SECRET_KEY=... python3 backup_profiles.py restore profiles.json`. Each account gets its cities, trades, access and leads back, matched by email. Accounts that don't exist yet are listed: once those customers sign up again, run it once more.
+
 ## Westchester
 
 A single-page lead tool built from Westchester County Planning Board referrals. Every town in the county must send bigger land-use cases (site plans with 5,000+ sq ft of floor area, or 10,000+ sq ft of land disturbance) to the County Planning Board, so the referral list is a county-wide feed of new construction projects, months before a building permit.

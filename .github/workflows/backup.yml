@@ -1,0 +1,48 @@
+# Weekly backup of what customers enter (accounts' cities, trades, access and saved leads: public.profiles).
+# The file is encrypted before it is stored, because this repository is public and anyone signed in to GitHub can
+# download a public repository's workflow files. Backups are kept 90 days (Actions -> Weekly backup -> a run -> Artifacts).
+# Needs repository secrets SUPABASE_URL, SUPABASE_SECRET_KEY (as refresh.yml) and BACKUP_PASSPHRASE, a long passphrase
+# kept somewhere safe outside GitHub: without it a backup can't be opened. The README says how to decrypt and restore.
+name: Weekly backup
+
+on:
+  schedule:
+    - cron: "37 6 * * 0"   # Sundays 06:37 UTC, before the morning data refresh
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the passphrase is set
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ "${#BACKUP_PASSPHRASE}" -lt 16 ]; then
+            echo "::error title=Backup not taken::Add a repository secret BACKUP_PASSPHRASE (16+ characters) in Settings -> Secrets and variables -> Actions"
+            exit 1
+          fi
+      - name: Export accounts and saved leads
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: python3 backup_profiles.py export profiles.json
+      - name: Encrypt
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          name="contract-connect-backup-$(date -u +%Y-%m-%d).json.enc"
+          openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 -salt -in profiles.json -out "$name" -pass env:BACKUP_PASSPHRASE
+          shred -u profiles.json
+          echo "NAME=$name" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NAME }}
+          path: ${{ env.NAME }}
+          retention-days: 90
+          if-no-files-found: error
