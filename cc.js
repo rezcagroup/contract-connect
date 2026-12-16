@@ -42,9 +42,9 @@ CC.ASSUME_KEYS = ['wcl-assume','nyc-assume','atx-assume','sf-assume','chi-assume
 
 function notReady(){
   document.body.className = 'cc-page';
-  document.body.innerHTML = `<div class="cc-center"><div class="cc-card">${CC.STACK}<h1>Almost ready</h1>
+  document.body.innerHTML = `<main class="cc-center"><div class="cc-card">${CC.STACK}<h1>Almost ready</h1>
     <p>Accounts aren't switched on yet. Add the Supabase project URL and publishable key to <code>site_config.json</code> and rebuild.</p>
-    <p><a href="index.html">← Back to the home page</a></p></div></div>`;
+    <p><a href="index.html">← Back to the home page</a></p></div></main>`;
 }
 CC.notReady = notReady;
 
@@ -517,7 +517,7 @@ CC.accountBar = (current, profile) => {
   const shown = Object.entries(CC.REGIONS).filter(([k])=>n(k)>0||k===current);
   const lc = CC.leadCounts();
   bar.innerHTML = `<div class="wrap cc-bar-in">
-    <a class="cc-mark" href="${CC.home(profile)}"><img class="cc-ic" src="assets/icon.png" alt="" width="512" height="512"><span class="c1">Contract</span> <span class="c2">Connect</span></a>
+    <a class="cc-mark" href="${CC.home(profile)}" aria-label="Contract Connect home"><img class="cc-ic" src="assets/icon.png" alt="" width="512" height="512"><span class="c1">Contract</span> <span class="c2">Connect</span></a>
     <nav aria-label="Your cities and account">${shown.length>4 ? cityMenu(shown, current, n) : shown.map(([k,r])=>`<a href="${r.page}" class="${k===current?'on':''}"><span class="lg">${r.name}</span><span class="sm">${r.short}</span><i>${n(k)}</i></a>`).join('')}
       <a href="leads.html" class="${current==='leads'?'on':''}"${current==='leads'?' aria-current="page"':''}><span class="lg">My leads</span><span class="sm">Leads</span>${lc.due?`<i class="due" title="Follow-ups due">${lc.due}</i>`:lc.active?`<i>${lc.active}</i>`:''}</a>
       <a href="areas.html" class="${current==='areas'?'on':''}"><span class="lg">Trades &amp; areas</span><span class="sm">Areas</span></a>

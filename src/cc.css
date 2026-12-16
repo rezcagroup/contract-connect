@@ -55,7 +55,7 @@
 /* Light: frosted silver */
 [data-theme="light"]{
   color-scheme:light;
-  --bg:#e4e6ea; --ink:#14161a; --mute:#5e6571; --steel:#8a93a0;
+  --bg:#e4e6ea; --ink:#14161a; --mute:#525964; --steel:#8a93a0;
   --line:rgba(20,22,26,.08); --line-2:rgba(20,22,26,.14);
   --glass:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.48));
   --glass-solid:rgba(246,247,249,.9);
@@ -65,7 +65,7 @@
   --hover:rgba(20,22,26,.04);
   --panel:rgba(255,255,255,.6);
   --shadow:0 1px 1px rgba(20,22,26,.04),0 24px 48px -28px rgba(20,22,26,.28);
-  --accent:#f0a020; --accent-text:#a85f00; --good:#16894b; --warn:#9a6a00; --bad:#c8392f;
+  --accent:#f0a020; --accent-text:#8f5000; --good:#16894b; --warn:#7a5300; --bad:#c8392f;
   --bg-art:radial-gradient(1100px 620px at 12% -8%,rgba(255,255,255,.95),transparent 60%),
            radial-gradient(900px 600px at 95% 4%,rgba(245,166,35,.12),transparent 60%),
            radial-gradient(1000px 700px at 50% 115%,rgba(170,178,192,.45),transparent 60%),
