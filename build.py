@@ -68,7 +68,12 @@ SHARE = ('<meta property="og:type" content="website">\n<meta property="og:site_n
          '<meta property="og:description" content="Early private construction leads in __CITY_COUNT__ US cities, from New York to Los Angeles, sized for your trade, with who to call.">\n'
          f'<meta property="og:url" content="{SITE}">\n<meta property="og:image" content="{SITE}assets/og-image.png">\n'
          '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
-         '<meta name="twitter:card" content="summary_large_image">\n')
+         '<meta name="twitter:card" content="summary_large_image">\n'
+         f'<link rel="canonical" href="{SITE}">\n')
+# Sign-in pages show a search engine nothing but a loading screen: keep them out of search results.
+NOINDEX = '<meta name="robots" content="noindex">\n'
+# The public pages: listed in sitemap.xml, each with its canonical address.
+PUBLIC = ["", "privacy.html", "terms.html", "accessibility.html"]
 CC_HEAD = THEME + ICONS + FONTS + '<link rel="stylesheet" href="cc.css">\n' + SB
 # Landing and legal pages: same look, no sign-in code.
 SITE_HEAD = THEME + ICONS + FONTS + '<link rel="stylesheet" href="cc.css">\n'
@@ -275,9 +280,11 @@ SHARE = SHARE.replace("__CITY_COUNT__", CITY_COUNT)
 FOOTER = FOOTER.replace("__CITY_COUNT__", CITY_COUNT)
 write("index.html", site_page(landing, SHARE))
 for page in ("privacy.html", "terms.html", "accessibility.html", "404.html"):
-    write(page, site_page((SRC / page).read_text()))
+    write(page, site_page((SRC / page).read_text(), f'<link rel="canonical" href="{SITE}{page}">\n' if page in PUBLIC else ""))
 for page in ("login.html", "areas.html", "leads.html"):
-    write(page, (SRC / page).read_text().replace("<!--CC_HEAD-->", CC_HEAD).replace("__CONTACT_LINK__", CONTACT_LINK))
+    write(page, (SRC / page).read_text().replace("<!--CC_HEAD-->", CC_HEAD + ("" if page == "login.html" else NOINDEX)).replace("__CONTACT_LINK__", CONTACT_LINK))
+write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+      + "".join(f"  <url><loc>{SITE}{p}</loc></url>\n" for p in PUBLIC) + "</urlset>\n")
 if "wc" not in HIDDEN:
   app("westchester.html", "Westchester · Contract Connect", "body.html", "script.js", "wc", [
     ("const RAW = __DATA__;", "const RAW = D.RAW;"), ("const CONTACTS = __CONTACTS__;", "const CONTACTS = D.CONTACTS;"),
@@ -532,7 +539,7 @@ if "--site" in sys.argv:
     out = R / sys.argv[sys.argv.index("--site") + 1]
     out.mkdir(exist_ok=True)
     pages = ["index.html", "login.html", "areas.html", "leads.html", "privacy.html", "terms.html", "accessibility.html", "404.html",
-             "cc.js", "cc.css", "ccmap.js"] + [p for r, p in APPS.items() if r not in HIDDEN]
+             "sitemap.xml", "cc.js", "cc.css", "ccmap.js"] + [p for r, p in APPS.items() if r not in HIDDEN]
     for p in pages:
         shutil.copy(R / p, out / p)
     shutil.copytree(R / "assets", out / "assets", dirs_exist_ok=True)
