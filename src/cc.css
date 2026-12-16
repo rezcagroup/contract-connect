@@ -387,3 +387,10 @@ html.cc-booting main>*:not(.cc-loading),html.cc-booting footer,html.cc-booting #
 .cc-lead-cal{font:inherit;color:var(--accent-text,var(--accent));background:none;border:0;padding:0 6px 0 0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .cc-lead-cal[hidden]{display:none}
 .cc-lead-cal:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+/* Light theme: status pills sit on a tint of their own colour, so they need deeper text to reach 4.5:1. */
+[data-theme=light] .pill.p-go{color:#0c5a31}
+[data-theme=light] .pill.p-wait,[data-theme=light] .pill.p-done{color:#454c57}
+[data-theme=light] .pill.p-rev{color:#6b4800}
+[data-theme=light] .pill.p-obj{color:#94241d}
+/* A table that scrolls sideways is made keyboard-reachable by cc.js (tabindex=0); show where focus is. */
+.tablewrap[tabindex="0"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
