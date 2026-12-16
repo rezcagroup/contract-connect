@@ -259,7 +259,32 @@ const leadPanel = (j, id) => {
       <label>Your bid ($)<input type="text" inputmode="numeric" data-f="bid" placeholder="0" value="${l.bid?esc(Math.round(l.bid).toLocaleString('en-US')):''}"></label>
     </div>
     <label class="cc-lead-n">Notes<textarea rows="2" data-f="note" maxlength="2000" placeholder="Who you spoke to, what they said">${esc(l.note||'')}</textarea></label>
-    <p class="note" style="margin:8px 0 0">${CC.leadSyncs?'Saved to your account.':'Saved on this device.'} <a href="leads.html">All your leads →</a></p></section>`;
+    <p class="note" style="margin:8px 0 0">${CC.leadSyncs?'Saved to your account.':'Saved on this device.'} <button type="button" class="cc-lead-cal"${l.due&&['call','called','bid'].includes(l.s)?'':' hidden'}>Add this follow-up to my calendar</button> <a href="leads.html">All your leads →</a></p></section>`;
+};
+// Calendar file (.ics): one all-day event, with a reminder that morning, per open lead with a
+// follow-up date, so follow-ups land in Google, Apple or Outlook calendar without any email.
+// Each lead: {key, id, city, page, t, a, s, due, bid, note}.
+const icsText = v => String(v||'').replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n');
+const fold = line => { const out = []; let s = line; while(s.length > 73){ out.push(s.slice(0,73)); s = ' '+s.slice(73); } out.push(s); return out.join('\r\n'); };
+CC.ics = L => {
+  const stamp = new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const ev = L.filter(l => l.due && ['call','called','bid'].includes(l.s) && /^\d{4}-\d{2}-\d{2}$/.test(l.due)).map(l => {
+    const d = l.due.replace(/-/g,''), n = new Date(l.due+'T12:00:00Z'); n.setUTCDate(n.getUTCDate()+1);
+    const url = new URL(l.page+'#job-'+encodeURIComponent(l.id), location.href).href;
+    return ['BEGIN:VEVENT', 'UID:'+icsText(l.key).replace(/[^A-Za-z0-9:._-]/g,'_')+'@contract-connect', 'DTSTAMP:'+stamp,
+      'DTSTART;VALUE=DATE:'+d, 'DTEND;VALUE=DATE:'+n.toISOString().slice(0,10).replace(/-/g,''),
+      'SUMMARY:'+icsText('Follow up: '+(l.t||l.a||l.id)+' ('+l.city+')'),
+      'DESCRIPTION:'+icsText([l.s?'Status: '+CC.LEAD[l.s]:'', l.bid?'Your bid: '+CC.money(l.bid):'', l.note?'Notes: '+l.note:'', url].filter(Boolean).join('\n')),
+      'URL:'+url, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:'+icsText('Follow up: '+(l.t||l.a||l.id)), 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT'].map(fold).join('\r\n');
+  });
+  return {n: ev.length, text: ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Contract Connect//Leads//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:Lead follow-ups',...ev,'END:VCALENDAR'].join('\r\n')+'\r\n'};
+};
+CC.downloadIcs = (L, file) => {
+  const c = CC.ics(L); if(!c.n) return 0;
+  const a = document.createElement('a');
+  a.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(c.text);
+  a.download = file; document.body.append(a); a.click(); a.remove();
+  return c.n;
 };
 // Company profiles (#pro-NAME) ---------------------------------------------------------------------------------------
 // Everyone the app names on a job (CC.app.people: [role, name, phone]) gets a page: all their jobs here, where they work,
@@ -355,6 +380,14 @@ function mountJob(v){
   box.querySelector('[data-f=due]').onchange = e => save({due: e.target.value});
   box.querySelector('[data-f=bid]').onchange = e => { const n = Math.round(parseFloat(String(e.target.value).replace(/[^\d.]/g,''))||0); e.target.value = n ? n.toLocaleString('en-US') : ''; save({bid: n}); };
   box.querySelector('[data-f=note]').oninput = e => { clearTimeout(box._n); box._n = setTimeout(()=>save({note: e.target.value.slice(0,2000)}), 500); };
+  const cal = box.querySelector('.cc-lead-cal'), R = CC.ALL_REGIONS[CC.here] || {};
+  const calShow = () => { const l = CC.lead(id) || {}; cal.hidden = !(l.due && ['call','called','bid'].includes(l.s)); };
+  box.addEventListener('change', calShow); box.addEventListener('click', e => { if(e.target.dataset.s !== undefined) calShow(); });
+  cal.onclick = () => {
+    const l = CC.lead(id) || {};
+    const n = CC.downloadIcs([Object.assign({key: CC.here+':'+id, id, city: R.name || CC.here, page: keep.p}, l)], 'follow-up-' + String(id).replace(/[^A-Za-z0-9-]/g,'_') + '.ics');
+    ok.textContent = n ? 'Calendar file downloaded' : 'Set a follow-up date first';
+  };
 }
 // "Since your last visit", by job ID: once a day the browser remembers which jobs were on this
 // city's page. Jobs not in the earlier list are new to this user however late the city
