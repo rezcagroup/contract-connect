@@ -74,6 +74,7 @@ How each claim in `src/privacy.html` was checked, so the policy can be kept true
 - **Keys:** the built site holds only the `sb_publishable_` key; no secret or service-role key appears in any built file.
 - **Access:** signed out, the publishable key can read no table (`projects`, `meta`, `area_info` and `profiles` all return 401). The schema lets signed-in users read only their own profile and the projects and area info for their areas (`can_see`), and update only `areas`, `trades` and `leads` on their own profile.
 - **Encryption:** `http://` redirects to `https://`, and GitHub Pages sends `Strict-Transport-Security`.
+- **Database advisor (16 Dec 2026):** Supabase's security and performance checks are clean apart from two expected warnings. `can_see` must stay callable by signed-in users because the data rules use it, and it only answers for the caller's own account. Leaked-password protection is a dashboard setting (Authentication → Providers → Email; on paid plans). The trigger functions `handle_new_user` and Supabase's `rls_auto_enable` were made uncallable through the API. Logs showed no server errors.
 - **Region:** confirmed 16 Dec 2026 through the Supabase project API: `us-east-2` (Ohio), which matches "eastern United States".
 - **Not checkable from outside:** which email service sends sign-in emails is set in the Supabase dashboard, Authentication → Emails (SMTP).
 
