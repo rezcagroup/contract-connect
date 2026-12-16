@@ -311,7 +311,18 @@ const BUILDER = /^(contractor|general contractor|owner|permit contact|applicant|
 const fmtD = d => { const t = new Date(String(d).slice(0,10)+'T12:00:00'); return isNaN(t) ? '' : t.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}); };
 function renderPro(v, name){
   const e = proIndex().get(String(name).toUpperCase());
-  if(!e){ v.innerHTML = '<section><h2>Not found</h2><p><a href="#people">Back to repeat players</a></p></section>'; return; }
+  if(!e){
+    // A bookmark or a followed company whose permits have since left this city's data.
+    const fol = CC.following(name), R = CC.ALL_REGIONS[CC.here] || {};
+    v.innerHTML = `<section><div class="crumb"><a href="#people">Repeat players</a> / ${esc(name)}</div>
+      <h2>No current jobs for ${esc(name)}</h2>
+      <p class="lede">Nobody by this name is on a permit in ${esc(R.name || 'this city')}'s data right now. Their jobs may have closed or aged out of the data, or the name may be spelled differently on newer permits.</p>
+      ${fol ? '<p><button type="button" class="btn ghost cc-follow">Unfollow</button> <span class="sub">You follow this company. If they file new permits here, their jobs will be tagged FOLLOWING again.</span></p>' : ''}
+      <p><a href="#people">Back to repeat players</a></p></section>`;
+    const b = v.querySelector('.cc-follow');
+    if(b) b.onclick = () => { CC.follow(name, false); b.disabled = true; b.textContent = 'Unfollowed'; b.nextElementSibling.textContent = 'Removed from the companies you follow.'; };
+    return;
+  }
   const app = CC.app, js = e.jobs.slice().sort((a,b) => String(b.date).localeCompare(String(a.date)));
   const done = app.STAGES.length - 1, open = js.filter(j => j.stage >= 0 && j.stage < done);
   const roles = [...e.roles.entries()].sort((a,b) => b[1]-a[1]).map(([r,n]) => r + (n>1 ? ` (${n})` : '')).join(' · ');
