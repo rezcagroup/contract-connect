@@ -152,12 +152,12 @@ src/
   css.txt         styles
   body.html       page markup
   script.js       app logic (placeholders __DATA__, __EV__, __ATT__, __TEAM__, __CONTACTS__, __PERMITS__)
-data/
+data/            pulled files are written by each run and not committed (the repo is public; see .gitignore)
   data.json       referral rows (see field order below)
   ev.json         zoning district and county review comments, keyed by county file id
   att.json        county file id -> [objectid, attachment id] for attached PDFs
-  team.json       developer / architect / engineer found in public records (hand-researched)
-  contacts.json   town building and planning phones, verified emails and pages
+  team.json       developer / architect / engineer found in public records (hand-researched, committed)
+  contacts.json   town building and planning phones, verified emails and pages (hand-researched, committed)
 ```
 
 `data.json` row fields, in order: county file id, project name, reviewing board, municipality, approvals sought, floor area (sq ft), land disturbance (sq ft), address, latitude, longitude, county letter date, general land use, housing units, affordable units, commercial sq ft, description, stories, parking spaces, site acres, planning contact, contact title, contact agency.

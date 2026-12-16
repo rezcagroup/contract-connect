@@ -14,3 +14,11 @@ Thumbs.db
 
 # Local copies of the published site (build.py --site)
 _site*/
+
+# Pulled data: every run of the pull scripts writes these fresh and uploads them to Supabase, where only signed-in users
+# can read their areas. They hold owners' and contractors' names and phone numbers, so they are not committed: this
+# repository is public. Kept: the map outlines and the two hand-researched Westchester files the pull reads.
+data/*.json
+!data/shapes.json
+!data/team.json
+!data/contacts.json
