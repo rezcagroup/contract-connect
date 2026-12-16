@@ -473,8 +473,20 @@ function seenBanner(){
     : `<b>Since ${S.day ? 'your visit on ' + esc(when) : esc(when)}:</b> no new jobs here yet. The data refreshes three times a day.`;
   sec.after(d);
 }
+// Tables that scroll sideways on small screens must be reachable by keyboard to be scrolled.
+// Where a table holds nothing focusable, its scroller gets tabindex=0 and a name from its panel's heading.
+function scrollers(){
+  document.querySelectorAll('.tablewrap:not([data-cc])').forEach(w => {
+    if(!w.querySelector('table tbody tr')) return;
+    w.dataset.cc = '1';
+    if(w.querySelector('a[href], button, input, select, textarea, [tabindex]')) return;
+    const h = w.closest('.panel, section')?.querySelector('h2, h3');
+    w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', (h ? h.textContent.trim() : 'Table') + ' (scrolls sideways)');
+  });
+}
 function decorate(){
   if(!CC.app) return;
+  setTimeout(scrollers, 0);  // after this pass, so the profile links it adds count as focusable
   seenInit();
   document.querySelectorAll('tr.row[data-id]:not([data-cc])').forEach(tr => {
     tr.dataset.cc = '1';
