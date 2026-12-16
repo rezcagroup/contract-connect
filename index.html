@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#0b0c0f">
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="cc.css?v=8f4b57f55c">
+<link rel="stylesheet" href="cc.css?v=d82baabf7b">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Contract Connect">
 <meta property="og:title" content="Contract Connect: find the job before everyone else bids it">
@@ -46,6 +46,7 @@ section{padding:64px 0}
 @media (max-width:900px){.hero-grid{grid-template-columns:1fr;gap:40px}}
 .hero h1{font-weight:600;font-size:var(--t-xl);line-height:.98;letter-spacing:-.045em;margin:0 0 22px;text-wrap:balance}
 .hero h1 em{font-style:normal;color:var(--accent)}
+[data-theme=light] .hero h1 em{color:#ad6500}  /* the bright orange is too faint on the light background (3:1 needed for large text) */
 .hero .lede{color:var(--mute);max-width:52ch;margin-bottom:28px}
 .hero .lede b{color:var(--ink);font-weight:600}
 .cta-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -120,6 +121,9 @@ button.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--acc
 .legend .tag,details.city summary .tag{white-space:nowrap}
 .tag.early{color:var(--accent-text)}
 .tag.issued{color:var(--mute)}
+/* Light theme: the tag background is a tint of its own colour, so these need deeper text to stay readable (4.5:1). */
+[data-theme=light] .tag.early,[data-theme=light] .tag.trade{color:#804700}
+[data-theme=light] .tag.new{color:#0f6638}
 .cities{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px;align-items:start}
 @media (max-width:420px){.cities{grid-template-columns:1fr}}
 details.city{--r:var(--r-panel);border-radius:var(--r);padding:16px 18px;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line);box-shadow:var(--glass-hi);transition:border-color .25s var(--ease)}
@@ -170,7 +174,7 @@ details p{color:var(--mute);margin:10px 0 0;max-width:70ch}
 <a class="cc-skip" href="#main">Skip to content</a>
 <header class="site-top">
   <div class="wrap site-bar">
-    <a class="cc-mark" href="index.html"><img class="cc-ic" src="assets/icon.png" alt="" width="512" height="512"><span class="c1">Contract</span> <span class="c2">Connect</span></a>
+    <a class="cc-mark" href="index.html" aria-label="Contract Connect home"><img class="cc-ic" src="assets/icon.png" alt="" width="512" height="512"><span class="c1">Contract</span> <span class="c2">Connect</span></a>
     <nav aria-label="Main">
       <a class="link" href="index.html#how">How it works</a>
       <a class="link" href="index.html#areas">Areas</a>
