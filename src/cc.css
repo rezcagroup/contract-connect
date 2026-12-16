@@ -398,3 +398,15 @@ html.cc-booting main>*:not(.cc-loading),html.cc-booting footer,html.cc-booting #
 .card .cc-search{color:inherit;text-decoration:none}
 .card .cc-search:hover b,.card .cc-search:focus-visible b{text-decoration:underline}
 .card .cc-tel,.card .cc-mail{color:var(--accent-text,var(--accent));text-decoration:underline;text-underline-offset:3px;padding:6px 0;overflow-wrap:anywhere}
+/* Printing: cc.js switches to the light theme while the page prints (paper is white, and printers drop
+   backgrounds), and these rules hide what does nothing on paper. */
+@media print{
+  [data-theme] body:before{display:none}
+  html,body{background:#fff !important}
+  *{box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+  .cc-bar,.cc-skip,nav.tabs,.tradebar,.ticker,.cc-lead,#cc-since,#cc-bnbar,.controls,.site-top nav,button,.btn,select{display:none !important}
+  header.top,.site-top{position:static}
+  .big{background:none !important;color:var(--ink) !important;-webkit-text-fill-color:currentColor}
+  .panel,.card,.step,tr{break-inside:avoid}
+  .tablewrap{overflow:visible}
+}
