@@ -127,31 +127,11 @@
       try { await navigator.clipboard.writeText(rows.join('\n')); $('#csv').textContent = `Copied ${L.length} leads`; } catch(e){ $('#csv').textContent = 'Copy blocked by browser'; }
     };
     $('#ics').onclick = () => {
-      const c = ics(L), btn = $('#ics');
-      if(!c.n){ btn.textContent = 'No follow-up dates on open leads'; return; }
-      const a = document.createElement('a');
-      a.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(c.text);
-      a.download = 'lead-follow-ups.ics'; document.body.append(a); a.click(); a.remove();
-      btn.textContent = `Downloaded ${c.n} follow-up${c.n>1?'s':''}`;
+      const n = CC.downloadIcs(L, 'lead-follow-ups.ics'), btn = $('#ics');
+      btn.textContent = n ? `Downloaded ${n} follow-up${n>1?'s':''}` : 'No follow-up dates on open leads';
     };
   }
-  // Calendar file (.ics): one all-day event per open lead with a follow-up date, so the
-  // reminder lands in Google, Apple or Outlook calendar without us sending any email.
-  const icsText = v => String(v||'').replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n');
-  const fold = line => { const out = []; let s = line; while(s.length > 73){ out.push(s.slice(0,73)); s = ' '+s.slice(73); } out.push(s); return out.join('\r\n'); };
-  function ics(L){
-    const stamp = new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
-    const ev = L.filter(l => l.due && OPEN.includes(l.s) && /^\d{4}-\d{2}-\d{2}$/.test(l.due)).map(l => {
-      const d = l.due.replace(/-/g,''), n = new Date(l.due+'T12:00:00Z'); n.setUTCDate(n.getUTCDate()+1);
-      const url = new URL(l.page+'#job-'+encodeURIComponent(l.id), location.href).href;
-      return ['BEGIN:VEVENT', 'UID:'+icsText(l.key).replace(/[^A-Za-z0-9:._-]/g,'_')+'@contract-connect', 'DTSTAMP:'+stamp,
-        'DTSTART;VALUE=DATE:'+d, 'DTEND;VALUE=DATE:'+n.toISOString().slice(0,10).replace(/-/g,''),
-        'SUMMARY:'+icsText('Follow up: '+(l.t||l.a||l.id)+' ('+l.city+')'),
-        'DESCRIPTION:'+icsText([l.s?'Status: '+CC.LEAD[l.s]:'', l.bid?'Your bid: '+CC.money(l.bid):'', l.note?'Notes: '+l.note:'', url].filter(Boolean).join('\n')),
-        'URL:'+url, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:'+icsText('Follow up: '+(l.t||l.a||l.id)), 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT'].map(fold).join('\r\n');
-    });
-    return {n: ev.length, text: ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Contract Connect//Leads//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:Lead follow-ups',...ev,'END:VCALENDAR'].join('\r\n')+'\r\n'};
-  }
+
   render();
 })();
 </script>
