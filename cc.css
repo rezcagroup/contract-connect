@@ -375,3 +375,8 @@ html.cc-booting main>*:not(.cc-loading),html.cc-booting footer,html.cc-booting #
 .cc-lead textarea{width:100%;resize:vertical;box-sizing:border-box}
 .cc-lead input:focus,.cc-lead textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px rgba(245,166,35,.16)}
 .cc-bar nav i.due{background:var(--bad);color:#fff}
+
+/* Bid-window filter on the call list */
+.cc-bnbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px}
+.cc-bnbar .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.cc-bnonly #calltable tr.row:not(.cc-bn){display:none}

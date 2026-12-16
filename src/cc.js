@@ -356,13 +356,42 @@ function mountJob(v){
   box.querySelector('[data-f=bid]').onchange = e => { const n = Math.round(parseFloat(String(e.target.value).replace(/[^\d.]/g,''))||0); e.target.value = n ? n.toLocaleString('en-US') : ''; save({bid: n}); };
   box.querySelector('[data-f=note]').oninput = e => { clearTimeout(box._n); box._n = setTimeout(()=>save({note: e.target.value.slice(0,2000)}), 500); };
 }
+// "Only jobs in my bid window" toggle on the call list. Rows stay rendered by the app;
+// this only hides the ones that are not in the window for the user's trades.
+const BNKEY = 'cc-bn-only';
+function bidFilter(){
+  const tbl = document.getElementById('calltable'), view = document.getElementById('v-call-list');
+  if(!tbl || !view) return;
+  let bar = document.getElementById('cc-bnbar');
+  if(!bar){
+    const wrap = tbl.closest('.tablewrap'); if(!wrap) return;
+    bar = document.createElement('div'); bar.id = 'cc-bnbar'; bar.className = 'cc-bnbar';
+    bar.innerHTML = '<button type="button" class="btn" aria-pressed="false">Only jobs in my bid window</button><span class="sub"></span>';
+    wrap.before(bar);
+    const btn = bar.querySelector('button');
+    const set = on => { view.classList.toggle('cc-bnonly', on); btn.setAttribute('aria-pressed', on); try { localStorage.setItem(BNKEY, on ? '1' : ''); } catch(e){} bidCount(); };
+    btn.onclick = () => set(!view.classList.contains('cc-bnonly'));
+    let on = false; try { on = localStorage.getItem(BNKEY) === '1'; } catch(e){}
+    set(on);
+  }
+  bidCount();
+}
+function bidCount(){
+  const tbl = document.getElementById('calltable'), bar = document.getElementById('cc-bnbar'); if(!tbl || !bar) return;
+  const n = tbl.querySelectorAll('tr.row.cc-bn').length, all = tbl.querySelectorAll('tr.row').length;
+  const on = document.getElementById('v-call-list').classList.contains('cc-bnonly');
+  bar.querySelector('.sub').textContent = !all ? '' : on
+    ? (n ? `Showing ${n} of ${all} jobs listed. Show more below to find others.` : `None of the ${all} jobs listed are in the window for your trades yet. Show more, or look further back.`)
+    : `${n} of ${all} jobs listed are in the usual buying window for your trades.`;
+}
 function decorate(){
   if(!CC.app) return;
   document.querySelectorAll('tr.row[data-id]:not([data-cc])').forEach(tr => {
     tr.dataset.cc = '1';
     const j = CC.app.byId.get(tr.dataset.id), box = tr.querySelector('.addr');
-    if(j && box){ const h = rowPills(j); if(h) box.insertAdjacentHTML('beforeend', h); }
+    if(j && box){ const h = rowPills(j); if(h) box.insertAdjacentHTML('beforeend', h); if(h.includes('cc-bidnow')) tr.classList.add('cc-bn'); }
   });
+  bidFilter();
   const v = document.getElementById('v-job');
   if(v && v.querySelector('.job-hero') && !v.querySelector('.cc-lead')) mountJob(v);
   if(CC.app.people) document.querySelectorAll('#ownertable td.addr:not([data-cc]), #protable td.addr:not([data-cc]), #gctable td.addr:not([data-cc])').forEach(td => {
