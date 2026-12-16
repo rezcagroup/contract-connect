@@ -36,6 +36,7 @@ Early construction leads for New York City, Los Angeles, Chicago, Miami-Dade, Sa
 | `westchester.html` | Westchester app: County Planning Board referrals (hidden for now, so not built or committed) |
 | `privacy.html`, `terms.html`, `accessibility.html` | Privacy policy, terms of use and accessibility statement |
 | `404.html` | Not-found page |
+| `sitemap.xml` | The public pages, for search engines. `build.py` writes it from `PUBLIC`. The sign-in-only pages are marked noindex. |
 
 ## Hiding a region
 
