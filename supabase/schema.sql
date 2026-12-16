@@ -50,6 +50,8 @@ end; $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute procedure public.handle_new_user();
+-- Only the trigger runs it: not callable through the API (Supabase security advisor, lint 0028/0029).
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
 
 -- Access check used by the data policies ---------------------------------------------------------
 create or replace function public.can_see(a text) returns boolean
