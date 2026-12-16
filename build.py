@@ -60,7 +60,8 @@ SB = (f'<script src="{SUPABASE_JS}" integrity="{SUPABASE_SRI}" crossorigin="anon
       '<script src="cc.js"></script>\n')
 ICONS = ('<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">\n'
          '<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">\n'
-         '<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">\n<meta name="theme-color" content="#0b0c0f">\n')
+         '<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">\n<meta name="theme-color" content="#0b0c0f">\n'
+         '<link rel="manifest" href="manifest.webmanifest">\n')
 SITE = "https://rezcagroup.github.io/contract-connect/"
 # Link previews (texts, Slack, social posts) for the landing page.
 SHARE = ('<meta property="og:type" content="website">\n<meta property="og:site_name" content="Contract Connect">\n'
@@ -283,6 +284,14 @@ for page in ("privacy.html", "terms.html", "accessibility.html", "404.html"):
     write(page, site_page((SRC / page).read_text(), f'<link rel="canonical" href="{SITE}{page}">\n' if page in PUBLIC else ""))
 for page in ("login.html", "areas.html", "leads.html"):
     write(page, (SRC / page).read_text().replace("<!--CC_HEAD-->", CC_HEAD + ("" if page == "login.html" else NOINDEX)).replace("__CONTACT_LINK__", CONTACT_LINK))
+# Lets phone users add the site to their home screen. It opens at sign-in, which sends a signed-in user to their own city.
+write("manifest.webmanifest", json.dumps({
+    "name": "Contract Connect", "short_name": "Contract Connect",
+    "description": "Early construction leads, sized for your trade, with who to call.",
+    "start_url": "login.html", "scope": "./", "display": "standalone",
+    "background_color": "#0b0c0f", "theme_color": "#0b0c0f",
+    "icons": [{"src": "assets/favicon-192.png", "sizes": "192x192", "type": "image/png"},
+              {"src": "assets/icon.png", "sizes": "512x512", "type": "image/png"}]}, indent=1) + "\n")
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
       + "".join(f"  <url><loc>{SITE}{p}</loc></url>\n" for p in PUBLIC) + "</urlset>\n")
 if "wc" not in HIDDEN:
@@ -539,7 +548,7 @@ if "--site" in sys.argv:
     out = R / sys.argv[sys.argv.index("--site") + 1]
     out.mkdir(exist_ok=True)
     pages = ["index.html", "login.html", "areas.html", "leads.html", "privacy.html", "terms.html", "accessibility.html", "404.html",
-             "sitemap.xml", "cc.js", "cc.css", "ccmap.js"] + [p for r, p in APPS.items() if r not in HIDDEN]
+             "sitemap.xml", "manifest.webmanifest", "cc.js", "cc.css", "ccmap.js"] + [p for r, p in APPS.items() if r not in HIDDEN]
     for p in pages:
         shutil.copy(R / p, out / p)
     shutil.copytree(R / "assets", out / "assets", dirs_exist_ok=True)
