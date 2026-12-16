@@ -23,10 +23,14 @@ jobs:
         env:
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
-          if [ "${#BACKUP_PASSPHRASE}" -lt 16 ]; then
-            echo "::error title=Backup not taken::Add a repository secret BACKUP_PASSPHRASE (16+ characters) in Settings -> Secrets and variables -> Actions"
+          if [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error title=Backup not taken::This run can't see a secret named BACKUP_PASSPHRASE. Add it as a repository secret in Settings -> Secrets and variables -> Actions -> Secrets (not Variables, not an environment)"
+            exit 1
+          elif [ "${#BACKUP_PASSPHRASE}" -lt 16 ]; then
+            echo "::error title=Backup not taken::BACKUP_PASSPHRASE is set but shorter than 16 characters. Replace it with a longer one (four or five random words)"
             exit 1
           fi
+          echo "BACKUP_PASSPHRASE is set"
       - name: Export accounts and saved leads
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
