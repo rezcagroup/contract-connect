@@ -86,7 +86,7 @@ def westchester():
 
 def kept_live(region, src, file, label):
     """True when data/<file> is older than what Supabase already holds for the region: this run's pull failed, so the
-    file is the copy committed to the repo, possibly weeks old. Uploading it would replace fresher data, so the
+    file is an old local copy (pulled data is no longer committed to the repo). Uploading it would replace fresher data, so the
     region is left as it is (its page warns if the data gets more than 3 days old)."""
     live = json.loads(api("GET", f"meta?select=payload&key=eq.{region}") or b"[]")
     live_pulled = (live[0]["payload"] or {}).get("pulled", "") if live else ""

@@ -44,66 +44,66 @@ jobs:
           python-version: "3.12"
       - name: Pull NYC DOB filings
         id: pull_nyc
-        # If NYC Open Data is down, publish with the NYC data already in the repo.
+        # If NYC Open Data is down, NYC keeps the data already in Supabase.
         continue-on-error: true
         env:
           NYC_APP_TOKEN: ${{ secrets.NYC_APP_TOKEN }}
         run: python3 pull_nyc.py
       - name: Pull Austin site plans and building permits
         id: pull_austin
-        # If Austin Open Data is down, publish with the Austin data already in the repo.
+        # If Austin Open Data is down, Austin keeps the data already in Supabase.
         continue-on-error: true
         env:
           AUSTIN_APP_TOKEN: ${{ secrets.AUSTIN_APP_TOKEN }}
         run: python3 pull_austin.py
       - name: Pull San Francisco building permit filings
         id: pull_sf
-        # If DataSF is down, publish with the San Francisco data already in the repo.
+        # If DataSF is down, San Francisco keeps the data already in Supabase.
         continue-on-error: true
         env:
           SF_APP_TOKEN: ${{ secrets.SF_APP_TOKEN }}
         run: python3 pull_sf.py
       - name: Pull Chicago building permits
         id: pull_chicago
-        # If the Chicago Data Portal is down, publish with the Chicago data already in the repo.
+        # If the Chicago Data Portal is down, Chicago keeps the data already in Supabase.
         continue-on-error: true
         env:
           CHICAGO_APP_TOKEN: ${{ secrets.CHICAGO_APP_TOKEN }}
         run: python3 pull_chicago.py
       - name: Pull Nashville building permits
         id: pull_nashville
-        # If Nashville Open Data is down, publish with the Nashville data already in the repo.
+        # If Nashville Open Data is down, Nashville keeps the data already in Supabase.
         continue-on-error: true
         run: python3 pull_nashville.py
       - name: Pull Los Angeles building permit submissions
         id: pull_la
-        # If LA Open Data is down, publish with the Los Angeles data already in the repo.
+        # If LA Open Data is down, Los Angeles keeps the data already in Supabase.
         continue-on-error: true
         env:
           LA_APP_TOKEN: ${{ secrets.LA_APP_TOKEN }}
         run: python3 pull_la.py
       - name: Pull Seattle building permits and land use applications
         id: pull_seattle
-        # If Seattle Open Data is down, publish with the Seattle data already in the repo.
+        # If Seattle Open Data is down, Seattle keeps the data already in Supabase.
         continue-on-error: true
         env:
           SEATTLE_APP_TOKEN: ${{ secrets.SEATTLE_APP_TOKEN }}
         run: python3 pull_seattle.py
       - name: Pull Miami-Dade County building permits
         id: pull_miami
-        # If the county service is down, publish with the Miami-Dade data already in the repo.
+        # If the county service is down, Miami-Dade keeps the data already in Supabase.
         continue-on-error: true
         run: python3 pull_miami.py
       - name: Pull Orlando permit applications
         id: pull_orlando
-        # If Orlando's portal is down, publish with the Orlando data already in the repo.
+        # If Orlando's portal is down, Orlando keeps the data already in Supabase.
         continue-on-error: true
         env:
           ORLANDO_APP_TOKEN: ${{ secrets.ORLANDO_APP_TOKEN }}
         run: python3 pull_orlando.py
       - name: Pull Raleigh building permits
         id: pull_raleigh
-        # If Raleigh's service is down, publish with the Raleigh data already in the repo.
+        # If Raleigh's service is down, Raleigh keeps the data already in Supabase.
         continue-on-error: true
         run: python3 pull_raleigh.py
       - name: Pull San Antonio commercial applications and permits
@@ -161,7 +161,7 @@ jobs:
       - name: Pull Westchester County referrals
         id: pull_westchester
         # Skipped while Westchester is in "hidden_regions" in site_config.json.
-        # If the county service is down, publish with the Westchester data already in the repo.
+        # If the county service is down, Westchester keeps the data already in Supabase.
         continue-on-error: true
         run: |
           if python3 -c "import json,sys; sys.exit('wc' in json.load(open('site_config.json')).get('hidden_regions', []))"; then
