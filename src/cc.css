@@ -378,5 +378,8 @@ html.cc-booting main>*:not(.cc-loading),html.cc-booting footer,html.cc-booting #
 
 /* Bid-window filter on the call list */
 .cc-bnbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px}
-.cc-bnbar .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
-.cc-bnonly #calltable tr.row:not(.cc-bn){display:none}
+.cc-bnbar .btn.ghost[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+.cc-bnbar .btn[aria-pressed="true"]::after{content:" ✓";white-space:pre}
+.cc-bnonly #calltable tr.row:not(.cc-bn),.cc-nvonly #calltable tr.row:not(.cc-nv){display:none}
+.cc-since{margin:0 0 14px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--well);font:400 var(--t-s)/1.5 var(--body);color:var(--mute)}
+.cc-since b{color:var(--ink,inherit);font-weight:600}
