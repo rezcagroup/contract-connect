@@ -83,7 +83,7 @@ function tradeValue(j,k){ return j.value*TRADES[k].s; }
 function compute(){
   jobs.forEach(j=>{
     j.age = daysAgo(j.date);
-    j.fresh = !!PREV && j.date>=PREV;
+    j.fresh = (!!PREV && j.date>=PREV) || CC.isFresh(j.id);  // by date, or (cc.js) not on the page at the last visit
     j.fromCost = j.cost>0;
     j.psf = Math.round(A.psf*psfTier(j)[0]);
     j.value = j.fromCost ? j.cost : j.sqft*j.psf;

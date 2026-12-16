@@ -356,11 +356,14 @@ function mountJob(v){
   box.querySelector('[data-f=bid]').onchange = e => { const n = Math.round(parseFloat(String(e.target.value).replace(/[^\d.]/g,''))||0); e.target.value = n ? n.toLocaleString('en-US') : ''; save({bid: n}); };
   box.querySelector('[data-f=note]').oninput = e => { clearTimeout(box._n); box._n = setTimeout(()=>save({note: e.target.value.slice(0,2000)}), 500); };
 }
-// "Since your last visit": the IDs of the jobs on this city's page are remembered in the
-// browser, once per day. Jobs not in the earlier list are new to this user, however late
-// the city published them. The first visit only records the list.
+// "Since your last visit", by job ID: once a day the browser remembers which jobs were on this
+// city's page. Jobs not in the earlier list are new to this user however late the city
+// published them, which a date check misses. The apps mark a job fresh if it is new by date
+// or by this list (j.fresh), so the "SINCE LAST VISIT" tag and the "Since last visit only"
+// choice cover both. The first visit only records the list.
 function seenInit(){
-  if(CC._seen !== undefined || !CC.app || !CC.here) return CC._seen;
+  if(CC._seen !== undefined) return CC._seen;
+  if(!CC.app || !CC.here) return null;
   const key = 'cc-seen:' + CC.here, today = CC.today(), ids = [...CC.app.byId.keys()];
   let st = null; try { st = JSON.parse(localStorage.getItem(key) || 'null'); } catch(e){}
   let base = null, baseDay = null;
@@ -368,14 +371,15 @@ function seenInit(){
   else if(st && st.ids){ base = st.ids; baseDay = st.day; }
   try { localStorage.setItem(key, JSON.stringify({day: today, ids: ids.join('\n'), base, baseDay})); } catch(e){}
   if(!base) return CC._seen = null;
-  const old = new Set(base.split('\n')), fresh = new Set(ids.filter(id => !old.has(id)));
-  return CC._seen = {day: baseDay, ids: fresh};
+  const old = new Set(base.split('\n'));
+  return CC._seen = {day: baseDay, ids: new Set(ids.filter(id => !old.has(id)))};
 }
-const isNew = id => !!(CC._seen && CC._seen.ids.has(id));
+CC.isFresh = id => { const S = seenInit(); return !!(S && S.ids.has(id)); };
 
-// Call-list filters: "New since my last visit" and "Only jobs in my bid window". Rows stay
-// rendered by the app; these only hide the rows that do not match.
-const BNKEY = 'cc-bn-only', NVKEY = 'cc-nv-only';
+// "Only jobs in my bid window" toggle on the call list. Rows stay rendered by the app;
+// this only hides the ones that are not in the window for the user's trades.
+const BNKEY = 'cc-bn-only';
+try { localStorage.removeItem('cc-nv-only'); } catch(e){}  // a filter that briefly existed; its job is now done by the apps' own "Since last visit only"
 function bidFilter(){
   const tbl = document.getElementById('calltable'), view = document.getElementById('v-call-list');
   if(!tbl || !view) return;
@@ -383,29 +387,23 @@ function bidFilter(){
   if(!bar){
     const wrap = tbl.closest('.tablewrap'); if(!wrap) return;
     bar = document.createElement('div'); bar.id = 'cc-bnbar'; bar.className = 'cc-bnbar';
-    bar.innerHTML = (CC._seen ? '<button type="button" class="btn ghost" data-k="nv" aria-pressed="false">New since my last visit</button>' : '')
-      + '<button type="button" class="btn ghost" data-k="bn" aria-pressed="false">Only jobs in my bid window</button><span class="sub" aria-live="polite"></span>';
+    bar.innerHTML = '<button type="button" class="btn ghost" aria-pressed="false">Only jobs in my bid window</button><span class="sub" aria-live="polite"></span>';
     wrap.before(bar);
-    bar.querySelectorAll('button').forEach(btn => {
-      const cls = 'cc-' + btn.dataset.k + 'only', key = btn.dataset.k === 'bn' ? BNKEY : NVKEY;
-      const set = on => { view.classList.toggle(cls, on); btn.setAttribute('aria-pressed', on); try { localStorage.setItem(key, on ? '1' : ''); } catch(e){} bidCount(); };
-      btn.onclick = () => set(!view.classList.contains(cls));
-      let on = false; try { on = localStorage.getItem(key) === '1'; } catch(e){}
-      set(on);
-    });
+    const btn = bar.querySelector('button');
+    const set = on => { view.classList.toggle('cc-bnonly', on); btn.setAttribute('aria-pressed', on); try { localStorage.setItem(BNKEY, on ? '1' : ''); } catch(e){} bidCount(); };
+    btn.onclick = () => set(!view.classList.contains('cc-bnonly'));
+    let on = false; try { on = localStorage.getItem(BNKEY) === '1'; } catch(e){}
+    set(on);
   }
   bidCount();
 }
 function bidCount(){
   const tbl = document.getElementById('calltable'), bar = document.getElementById('cc-bnbar'); if(!tbl || !bar) return;
-  const view = document.getElementById('v-call-list'), bn = view.classList.contains('cc-bnonly'), nv = view.classList.contains('cc-nvonly') && !!CC._seen;
-  const rows = [...tbl.querySelectorAll('tr.row')], all = rows.length;
-  const nBn = rows.filter(r => r.classList.contains('cc-bn')).length, nNv = rows.filter(r => r.classList.contains('cc-nv')).length;
-  const shown = rows.filter(r => (!bn || r.classList.contains('cc-bn')) && (!nv || r.classList.contains('cc-nv'))).length;
-  const what = [nv && 'new since your last visit', bn && 'in the window for your trades'].filter(Boolean).join(' and ');
-  bar.querySelector('.sub').textContent = !all ? '' : (bn || nv)
-    ? (shown ? `Showing ${shown} of ${all} jobs listed. Show more below to find others.` : `None of the ${all} jobs listed are ${what}. Show more, or look further back.`)
-    : [CC._seen && `${nNv} new since your last visit`, `${nBn} in the usual buying window for your trades`].filter(Boolean).join(' · ') + ` (of ${all} listed).`;
+  const n = tbl.querySelectorAll('tr.row.cc-bn').length, all = tbl.querySelectorAll('tr.row').length;
+  const on = document.getElementById('v-call-list').classList.contains('cc-bnonly');
+  bar.querySelector('.sub').textContent = !all ? '' : on
+    ? (n ? `Showing ${n} of ${all} jobs listed. Show more below to find others.` : `None of the ${all} jobs listed are in the window for your trades yet. Show more, or look further back.`)
+    : `${n} of ${all} jobs listed are in the usual buying window for your trades.`;
 }
 
 // Summary at the top of the call list: what changed in this city since the last visit.
@@ -413,7 +411,7 @@ function seenBanner(){
   const S = CC._seen, view = document.getElementById('v-call-list');
   if(!S || !view || document.getElementById('cc-since')) return;
   const sec = view.querySelector('section'); if(!sec) return;
-  const jobs = [...S.ids].map(id => CC.app.byId.get(id)).filter(Boolean);
+  const jobs = [...CC.app.byId.values()].filter(j => j.fresh);
   const open = j => { const t = CC.timing(j); return t && t.best === 'now'; };
   const fol = jobs.filter(j => CC.app.people && (CC.app.people(j)||[]).some(p => p[1] && CC.following(String(p[1]).trim())));
   const nowN = jobs.filter(open).length, val = jobs.reduce((s,j) => s + (+j.tv||0), 0);
@@ -424,7 +422,7 @@ function seenBanner(){
       + (val ? ` worth about ${esc(CC.money(val))} to your trades` : '')
       + (nowN ? ` · ${nowN} in your bid window now` : '')
       + (fol.length ? ` · ${fol.length} from companies you follow` : '')
-      + `. Use “New since my last visit” below to see them.`
+      + `. To list the ones on your call list, set <b>Show</b> to “Since last visit only”.`
     : `<b>Since ${S.day ? 'your visit on ' + esc(when) : esc(when)}:</b> no new jobs here yet. The data refreshes three times a day.`;
   sec.after(d);
 }
@@ -435,7 +433,6 @@ function decorate(){
     tr.dataset.cc = '1';
     const j = CC.app.byId.get(tr.dataset.id), box = tr.querySelector('.addr');
     if(j && box){ const h = rowPills(j); if(h) box.insertAdjacentHTML('beforeend', h); if(h.includes('cc-bidnow')) tr.classList.add('cc-bn'); }
-    if(isNew(tr.dataset.id)) tr.classList.add('cc-nv');
   });
   bidFilter(); seenBanner();
   const v = document.getElementById('v-job');

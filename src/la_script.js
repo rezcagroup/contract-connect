@@ -79,7 +79,7 @@ function tradeValue(j,k){ return j.value*TRADES[k].s; }
 function compute(){
   jobs.forEach(j=>{
     j.age = daysAgo(j.date);
-    j.fresh = !!PREV && j.date>=PREV;
+    j.fresh = (!!PREV && j.date>=PREV) || CC.isFresh(j.id);  // by date, or (cc.js) not on the page at the last visit
     j.value = j.cost;
     j.tv = isGC() ? tradeValue(j,'gc') : A.trades.reduce((a,k)=>a+tradeValue(j,k),0);
     j.c1 = !j.pub && j.stage>=0;
