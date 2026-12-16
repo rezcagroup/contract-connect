@@ -64,6 +64,17 @@ Sources are in `src/`; `python3 build.py` writes the pages above plus `cc.js` an
 - `projects` and `area_info` (town contacts) can be read only by signed-in users with access, and only for their areas. Signed-out visitors can read nothing.
 - `push_supabase.py` uploads the data with the secret key. The daily job runs it after the pulls.
 
+## Privacy policy: what was checked (16 Dec 2026)
+
+How each claim in `src/privacy.html` was checked, so the policy can be kept true as the site changes:
+
+- **Third parties loaded by the browser:** the Content-Security-Policy that `build.py` writes allows scripts only from the site and `cdn.jsdelivr.net`, fonts only from the site, and connections only to the site and the Supabase project. No analytics, ads, trackers or embeds can load. Links to city open-data portals are ordinary links.
+- **jsDelivr:** serves only `@supabase/supabase-js`, pinned to one version with a `sha384` integrity hash, and only on the sign-in and app pages (`login`, `areas`, `leads` and the city pages). The landing, privacy, terms, accessibility and 404 pages load nothing from it.
+- **Keys:** the built site holds only the `sb_publishable_` key; no secret or service-role key appears in any built file.
+- **Access:** signed out, the publishable key can read no table (`projects`, `meta`, `area_info` and `profiles` all return 401). The schema lets signed-in users read only their own profile and the projects and area info for their areas (`can_see`), and update only `areas`, `trades` and `leads` on their own profile.
+- **Encryption:** `http://` redirects to `https://`, and GitHub Pages sends `Strict-Transport-Security`.
+- **Not checkable from outside:** the Supabase project's region ("eastern United States") is shown only in the Supabase dashboard (Project Settings → General), and which email service sends sign-in emails is set in Authentication → Emails (SMTP).
+
 ## One-time setup
 
 1. Create a Supabase project (East US region).
