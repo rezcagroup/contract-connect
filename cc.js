@@ -230,14 +230,17 @@ CC.TIMING_TEXT = {now:'Bidding window: now', early:'Early: get on the bid list',
 
 // Pills on list rows and the two panels on a job page. Each app sets CC.app = {byId, STAGES, trades} and this code adds
 // them wherever a row or job page appears, so no app's own layout changes.
+// In the usual buying window for the user's trades, and not already won, lost or passed.
+CC.inBidWindow = j => { const t = CC.timing(j), l = CC.lead(j.id); return !!(t && t.best === 'now' && !(l && ['won','lost','pass'].includes(l.s))); };
+// What the call list's own export should include: with "Only jobs in my bid window" on, only those.
+CC.listFilter = j => !document.getElementById('v-call-list')?.classList.contains('cc-bnonly') || CC.inBidWindow(j);
 const rowPills = j => {
   let h = '';
   const l = CC.lead(j.id);
   if(l && l.s) h += `<span class="pill ${CC.LEAD_PILL[l.s]||'p-wait'}" style="margin-left:6px">${esc(CC.LEAD[l.s].toUpperCase())}</span>`;
   if(l && l.due && l.due <= today() && ['call','called','bid'].includes(l.s)) h += '<span class="pill p-obj" style="margin-left:6px">FOLLOW UP</span>';
   if(CC.app.people && (CC.app.people(j)||[]).some(p => p[1] && CC.following(String(p[1]).trim()))) h += '<span class="pill p-rev" style="margin-left:6px">FOLLOWING</span>';
-  const t = CC.timing(j);
-  if(t && t.best === 'now' && !(l && ['won','lost','pass'].includes(l.s))) h += '<span class="pill p-go cc-bidnow" style="margin-left:6px" title="Your trade is usually bought at this stage">BID WINDOW</span>';
+  if(CC.inBidWindow(j)) h += '<span class="pill p-go cc-bidnow" style="margin-left:6px" title="Your trade is usually bought at this stage">BID WINDOW</span>';
   return h;
 };
 const timingPanel = j => {

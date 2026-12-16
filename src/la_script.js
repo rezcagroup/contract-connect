@@ -245,7 +245,7 @@ function assumeControls(){
   $('#a-stage').value=A.stage; $('#a-res').value=A.res; $('#a-fire').value=A.fire;
   $('#a-fire').onchange=e=>{A.fire=e.target.value;save();refresh()};
   $('#a-res').onchange=e=>{A.res=e.target.value;save();refresh()};
-  $('#sheetbtn').onclick=async()=>{const c=callJobs().sort((a,b)=>b.score-a.score);try{await navigator.clipboard.writeText(sheet(c));$('#sheetbtn').textContent='Copied '+c.length+' rows'}catch(e){$('#sheetbtn').textContent='Copy blocked by browser'}};
+  $('#sheetbtn').onclick=async()=>{const c=callJobs().filter(j=>(!freshOnly||j.fresh)&&CC.listFilter(j)).sort((a,b)=>b.score-a.score);  /* what the list shows: "Since last visit only" and cc.js's bid-window filter */try{await navigator.clipboard.writeText(sheet(c));$('#sheetbtn').textContent='Copied '+c.length+' rows'}catch(e){$('#sheetbtn').textContent='Copy blocked by browser'}};
   $('#a-days').onchange=e=>{A.days=+e.target.value;save();refresh()};
   if($('#a-fresh')){$('#a-fresh').value=freshOnly?'1':'';$('#a-fresh').onchange=e=>{freshOnly=!!e.target.value;callShown=PAGE;callList()};}
   $('#a-stage').onchange=e=>{A.stage=e.target.value;save();refresh()};

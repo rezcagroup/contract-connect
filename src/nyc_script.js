@@ -266,7 +266,7 @@ function assumeControls(){
   <div class="ctl"><label for="a-psf">Cost per sq ft (new buildings)</label><input type="range" id="a-psf" min="250" max="1000" step="25" value="${A.psf}"><output id="o-psf">$${A.psf}</output></div>
   <button class="btn ghost" id="sheetbtn" style="margin-left:auto">Copy contact sheet (CSV)</button>`;
   $('#a-stage').value=A.stage;
-  $('#sheetbtn').onclick=async()=>{const c=callJobs().sort((a,b)=>b.score-a.score);try{await navigator.clipboard.writeText(sheet(c));$('#sheetbtn').textContent='Copied '+c.length+' rows'}catch(e){$('#sheetbtn').textContent='Copy blocked by browser'}};
+  $('#sheetbtn').onclick=async()=>{const c=callJobs().filter(j=>(!freshOnly||j.fresh)&&CC.listFilter(j)).sort((a,b)=>b.score-a.score);  /* what the list shows: "Since last visit only" and cc.js's bid-window filter */try{await navigator.clipboard.writeText(sheet(c));$('#sheetbtn').textContent='Copied '+c.length+' rows'}catch(e){$('#sheetbtn').textContent='Copy blocked by browser'}};
   $('#a-days').onchange=e=>{A.days=+e.target.value;save();refresh()};
   if($('#a-fresh')){$('#a-fresh').value=freshOnly?'1':'';$('#a-fresh').onchange=e=>{freshOnly=!!e.target.value;callShown=PAGE;callList()};}
   $('#a-stage').onchange=e=>{A.stage=e.target.value;save();refresh()};
